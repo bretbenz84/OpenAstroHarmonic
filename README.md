@@ -1,6 +1,8 @@
 # OpenAstroHarmonic
 
-A printable telescope mount for a harmonic drive head and an EQ6-style tripod. This repository contains **Draft 28 with the 9:1 altitude drive**. Two 16-tooth pulleys each drive a 48-tooth pulley. Nine motor revolutions turn the M8 adjustment screw once. The screw sits 60 mm below the altitude pivot.
+OpenAstroHarmonic is a printable altitude and azimuth adjustment base designed for [Zach Snow’s ZXS17 3D Printable Harmonic Drive Equatorial Telescope Mount](https://www.printables.com/model/1616753-3d-printable-harmonic-drive-equatorial-telescope-m). It connects the ZXS17 head to an EQ6-style tripod.
+
+This repository contains **Draft 28 with the 9:1 altitude drive**. Two 16-tooth pulleys each drive a 48-tooth pulley. Nine motor revolutions turn the M8 adjustment screw once. The screw sits 60 mm below the altitude pivot.
 
 **Prototype status** — The 9:1 assembly has been modeled but has no verified load rating. Check fit and retention on an unloaded bench assembly before considering a payload. The azimuth bearing catch and its lock need particular attention.
 
