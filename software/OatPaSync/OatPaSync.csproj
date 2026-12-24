@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <PathMap>$(MSBuildProjectDirectory)=OatPaSync</PathMap>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyTitle>OAT PA Sync</AssemblyTitle>
+    <Company>Local observatory</Company>
+    <Description>OpenAstroTracker ALT/AZ synchronization for TPPA. Disable OATControl's NINA monitor before selecting OAT PA Sync in TPPA. Requires ASCOM Remote telescope 0.</Description>
+    <Version>1.0.2</Version>
+    <Nina>C:\Program Files\N.I.N.A. - Nighttime Imaging 'N' Astronomy</Nina>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Nina)\System.Text.Json.dll;$(Nina)\System.Text.Encodings.Web.dll" Private="false" />
+    <Compile Remove="Tests\**" />
+    <Reference Include="$(Nina)\NINA.Plugin.dll;$(Nina)\NINA.Core.dll;$(Nina)\System.ComponentModel.Composition.dll;$(Nina)\Newtonsoft.Json.dll" Private="false" />
+  </ItemGroup>
+</Project>

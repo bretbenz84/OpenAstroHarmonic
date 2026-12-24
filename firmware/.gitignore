@@ -1,0 +1,13 @@
+.pio/
+build_cache/
+.vscode/
+UpdateKey.h
+*.pem
+*.key
+*.bin
+*.elf
+*.hex
+*.uf2
+*.oae
+LocalBoard.cs
+*.exe

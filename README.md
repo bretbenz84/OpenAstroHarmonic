@@ -17,7 +17,7 @@ Select a color render to open the detailed, monochrome 3D model on GitHub. Both 
 
 The assembly previews are for viewing only. Use the [print files](#choose-your-screen-side) for fabrication.
 
-[Build guides](#build-guides) · [Quick 3D previews in this README](#quick-3d-previews)
+[Build guides](#build-guides) · [Firmware and software](#firmware-and-software) · [Quick 3D previews in this README](#quick-3d-previews)
 
 ## Choose your screen side
 
@@ -45,9 +45,38 @@ Both versions use the same yoke, tripod saddle 215 and 9:1 drive. If you already
 
 Download the [complete project ZIP](https://github.com/bretbenz84/OpenAstroHarmonic/archive/refs/heads/main.zip) to keep the files together. STL dimensions are in millimeters. Print one of each selected file. See the BOM for optional parts. The small-parts file includes alternative shim pairs and a spare spacer.
 
-The OAE controller uses two TMC2209 modules for RA and DEC and two A4988 modules for ALT and AZ. Check which modules are included with your board. The harmonic drive head, tripod, controller firmware and telescope are external to this project.
+The OAE controller uses two TMC2209 modules for RA and DEC and two A4988 modules for ALT and AZ. Check which modules are included with your board. The harmonic drive head, tripod and telescope are external to this project.
 
 See [credits and geometry terms](NOTICE.md) for the source designs.
+
+## Firmware and software
+
+**The software comes from the earlier working mount. Draft 28 has not yet been printed or tested.** The settings below preserve that build. The new 9:1 altitude drive changes how far the mount moves for a given motor command. Measure the new travel before enabling automatic corrections. See [altitude calibration](docs/validation.md).
+
+### Level the tripod
+
+The [OAE V1 firmware](firmware/esp32) reads the MPU-6050 and sends calibrated tilt to the [Seeed Studio XIAO SAMD21](firmware/xiao). The XIAO draws the round display so the mount controller can keep servicing the motors. With one tripod leg pointed north, the display identifies a leg to raise or lower and estimates the vertical adjustment for a 19-inch center-to-foot radius.
+
+The original right-hand layout puts north on the right. The white dot moves over fixed red markings. The rings represent 0.5°, 1°, 2° and 4° from the center outward. The display shows **LEVEL** within 0.5° and **PERFECT** within 0.1°. It dims when level and sleeps after five stable minutes. Moving the base wakes it. The left-hand prints do not change the firmware orientation.
+
+### Connect and align
+
+The ESP32 runs the two 375:1 harmonic axes, the ALT/AZ adjustment motors and the NEO-6 GPS. A dedicated GPS serial connection leaves the level sensor and display on their own bus. GPS diagnostics distinguish incoming receiver data from a satellite fix.
+
+The [Windows components](software) work together during polar alignment.
+
+| Component | Why it is included |
+| --- | --- |
+| [OpenAstroTracker ASCOM 6.6.8.2](software/ASCOM) | Shares the mount connection. A later status request can recover a lost serial connection without replaying a movement command. Keep the server EXE and telescope DLL together. |
+| [Three Point Polar Alignment 2.2.9.0](software/OatPaSync/TPPA) | N.I.N.A. uses solved images to measure polar error and offers a correction window to the selected controller. |
+| [OAT PA Sync 1.0.2](software/OatPaSync) | Moves ALT and AZ during that window and waits for the motors to stop and settle before requesting the next exposure. This addresses streaked stars and failed plate solves when a correction overlaps a 5–8 second exposure. |
+| [AvalonEdit 6.3.0.90](software/AvalonEdit) | Supplies the missing editor library that caused OATControl 1.3 to crash when opening the firmware dialog. Only needed if the library is missing. |
+
+### Update the electronics in the housing
+
+The [Windows firmware uploader](firmware/uploader) uses the existing mount USB connection. A paired ESP32 can receive a signed application update or relay a display update to the XIAO over I²C. This avoids pulling the ESP32 from its socket to update the assembled base. Initial programming still requires direct access. Each build needs its own pairing, and the default unpaired firmware leaves the updater disabled.
+
+[Controller settings, wiring and builds](firmware/README.md) · [Windows setup and offline tests](software/README.md) · [Pairing and updates](firmware/uploader/README.md)
 
 ## Quick 3D previews
 

@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings><NuGetAudit>false</NuGetAudit>
+    <Nina>C:\Program Files\N.I.N.A. - Nighttime Imaging 'N' Astronomy</Nina>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Nina)\System.Text.Json.dll;$(Nina)\System.Text.Encodings.Web.dll" Private="false" />
+    <ProjectReference Include="..\OatPaSync.csproj" />
+    <Reference Include="$(Nina)\NINA.Core.dll;$(Nina)\NINA.Plugin.dll;$(Nina)\Newtonsoft.Json.dll;$(Nina)\System.ComponentModel.Composition.dll;..\TPPA\NINA.Plugins.PolarAlignment.dll" />
+  </ItemGroup>
+</Project>
