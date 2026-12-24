@@ -6,7 +6,18 @@ This repository contains **Draft 28 with the 9:1 altitude drive**. Two 16-tooth 
 
 **Prototype status** — The 9:1 assembly has been modeled but has no verified load rating. Check fit and retention on an unloaded bench assembly before considering a payload. The azimuth bearing catch and its lock need particular attention.
 
-[Explore the assembled mount in 3D](#assembled-mounts) · [Build guides](#build-guides)
+## Assembled mounts
+
+| Left-hand screen | Right-hand screen |
+| :---: | :---: |
+| [![Left-hand display on the assembled mount](docs/previews/left.png)](docs/previews/left-assembly.stl) | [![Right-hand display on the assembled mount](docs/previews/right.png)](docs/previews/right-assembly.stl) |
+| [Rotate the left assembly in 3D](docs/previews/left-assembly.stl) | [Rotate the right assembly in 3D](docs/previews/right-assembly.stl) |
+
+Select a color render to open the detailed, monochrome 3D model on GitHub. Both views face the screen, so the counterweight appears on opposite sides. The ZXS17 head and tripod are shown for context.
+
+The assembly previews are for viewing only. Use the [print files](#choose-your-screen-side) for fabrication.
+
+[Build guides](#build-guides) · [Quick 3D previews in this README](#quick-3d-previews)
 
 ## Choose your screen side
 
@@ -38,9 +49,12 @@ The OAE controller uses two TMC2209 modules for RA and DEC and two A4988 modules
 
 See [credits and geometry terms](NOTICE.md) for the source designs.
 
-## Assembled mounts
+## Quick 3D previews
 
-Drag to rotate and scroll to zoom. Each preview starts with the display facing the same direction, so the counterweight switches sides. The ZXS17 head and tripod are shown for context. These simplified models are for viewing only. Use the [print files](#choose-your-screen-side) for fabrication.
+<details>
+<summary>Rotate both simplified models here</summary>
+
+Drag to rotate and scroll to zoom. For smoother curves and small hardware, open the [detailed assemblies](#assembled-mounts).
 
 ### Left-hand screen
 
@@ -26571,3 +26585,5 @@ endloop
 endfacet
 endsolid right
 ```
+
+</details>
