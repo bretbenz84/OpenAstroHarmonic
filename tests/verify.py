@@ -1,0 +1,51 @@
+"""Verify binary STL files and compare optional CAD rebuilds against the release."""
+
+from pathlib import Path
+import argparse
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    with path.open("rb") as f:
+        f.seek(80)
+        count = int.from_bytes(f.read(4), "little")
+        assert count and path.stat().st_size == 84 + 50 * count, path
+        triangles = np.fromfile(f, dtype="<3f4,(3,3)<f4,<u2")["f1"].astype(float)
+    assert np.isfinite(triangles).all(), path
+    volume = (
+        np.einsum(
+            "ij,ij->", triangles[:, 0], np.cross(triangles[:, 1], triangles[:, 2])
+        )
+        / 6
+    )
+    low = triangles.min((0, 1))
+    high = triangles.max((0, 1))
+    assert volume > 0 and abs(low[2]) < 0.001, (path, volume, low)
+    return np.r_[low, high], volume
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--rebuilt",
+    action="store_true",
+    help="Also compare bounds and volume of build/stl files",
+)
+args = parser.parse_args()
+errors = []
+for directory, total in [("altitude", 6), ("base", 16)]:
+    files = sorted((ROOT / "stl" / directory).glob("*.stl"))
+    assert len(files) == total, directory
+    for path in files:
+        bounds, volume = read(path)
+        if args.rebuilt:
+            fresh, v = read(ROOT / "build" / "stl" / path.name)
+            delta = np.max(abs(fresh - bounds))
+            diff = abs(v / volume - 1)
+            if delta > 0.02 or diff > 0.0005:
+                errors.append((path.name, delta, diff, bounds, fresh))
+        print(f"{path.name:44} {volume / 1000:8.3f} cm³")
+if errors:
+    raise SystemExit(f"Bounds or volume mismatch: {errors}")
+print("22 STL files passed.")

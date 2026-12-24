@@ -1,0 +1,46 @@
+# Base, electronics and pivot
+
+The [base folder](../stl/base) has 16 files. The numbers are stable part IDs. Gaps in the numbering include purchased hardware. The [altitude guide](altitude.md) covers the six remaining files.
+
+| IDs | Printed parts | Installation |
+| --- | --- | --- |
+| 028, 215 | Electronics housing and tripod saddle | Print the housing floor down and saddle wide mating face down. Join before installing electronics. |
+| 037 | Lid and azimuth bearing bridge | Print face down. Clear the recessed screw seats and wire passages. |
+| 046 | Guided AZ slider | Fit the M5 insert, linear bearing and smooth output pin. |
+| 051, 056 | Inner-race pedestal and two-bolt hub | These support and retain the F6006 inner race. |
+| 164, 183 | Outer and inner locating rings | Dry-fit both against the lower 51111 washer. |
+| 214 | Upper washer catch | Print flat face down. Verify cage clearance and locking before loading. |
+| 079, 081 | East and west pivot washers | Use one on each side of the altitude cradle. |
+| 011, 150 | Antenna cover and GPS carrier | Use unfilled plastic. Print the cap face down and the carrier flat back down. |
+| 175, 177 | USB frame and optional blank | Fit the frame inside and the removable blank outside. |
+| 200 | Display carrier | Check the screen, header and cable clearances before tightening. |
+
+## Tripod and housing
+
+1. Test the saddle against the tripod. The interface assumes a Ø112 mm recess inside a Ø126 mm rim, a 0.5 mm step, a Ø64.7 × 4.4 mm shoulder and a Ø28.8 × 23.5 mm stem. Check both mating lands for rocking.
+2. Insert the M12 tripod nut from above before closing the seam. The measured nut is 18.75 mm across flats and 9.85 mm high. Check drawbolt engagement and clearance for up to 7 mm projection above the rim.
+3. Use six M4 × 8 socket screws from inside the empty housing and six nuts from the tripod side. The model assumes Ø7 × 4 heads and 7 mm across flats × 3.2 mm nuts. Two further sockets accept optional Ø5 × 7 locating pins. One socket is slotted. Check that nothing protrudes below the mating surface.
+
+## Electronics
+
+- Install the MPU6050 with two M2 screws before the main board. The hole spacing is 16.2 mm. Fit the OpenAstroExplorer V1.0 board with three M3 screws before adding its 30-pin ESP32 and drivers. Verify standoff depths.
+- Feed the wired power jack through from outside. The panel hole is Ø7.25 mm and the internal nut is 11 mm across flats × 1.9 mm thick. Check solder clearance. Seat the USB frame around the board connector.
+- Fit the Ø35.3 mm display glass and Ø38.01 mm board from inside, with the tab to the right. Allow for the 8.2 mm headers and the XIAO SAMD21 with USB down. The carrier uses two M3 × 25 screws. Protect the display flex and avoid pressing on the chips.
+- Mount the 36.56 × 25.95 mm GPS board on the inward face of 150 with four M3 × 8 screws and four rear nuts. Direct the header inward at the antenna end. Attach the feet with two M3 × 10 screws. Route the coax clear of the lid and moving parts. The antenna cover takes two M3 × 10 screws and nuts. Its roof over the patch is 0.60 mm thick. Keep pressure off the ceramic.
+- Route the ALT motor lead through the lid toward the yoke. The harmonic drive harness exits at the case side and runs externally. Check cable travel before fitting the six M4 × 16 lid screws.
+
+## Azimuth drive
+
+Use a 5 mm shaft motor, two M3 × 16 screws and nuts, a Ø14 × 22 mm coupler, M5 × 0.8 rod with 54.5 mm exposed, two F5-10M thrust bearings and two thin M5 nuts (2.7 mm modeled). Place the looser washer bores against the fixed bridge, with grooves facing the balls.
+
+Slider 046 has a 6.3 mm pilot for a 10 mm long brass insert measuring 5.9 mm at the root and 6.99 mm over the knurls. Check your insert before installation. The linear bearing is Ø10 × 14 mm with a 5 mm bore. Slide in the Ø4.99 × 59.69 mm guide after setting the thrust bearings and fit the M3 × 25 stop and nut.
+
+Use a Ø5 × 22 mm output pin, seated 9 mm with 13 mm exposed. The yoke track is 8.4 × 5.0 mm. Check free sliding on the cooled print throughout the intended ±8° azimuth range. The nominal slot has no extra width for shrinkage.
+
+## Azimuth bearing stack
+
+1. Fit the two M5 hub nuts under the bridge before access closes. Dry-fit the locator rings and seat the wider-bore 51111 washer flat, groove up. Each washer is Ø78 × 4.74 mm. The lower bore is Ø57 mm. Keep adhesive off the race and flat contact land.
+2. With the yoke inverted, fit the upper washer with the groove visible. Insert the four lugs of 214 and turn 40° clockwise viewed from underneath. Check that each reaches its stop without forcing it.
+3. Check the catch against the real tapered cage through a full turn. The maximum measured cage diameter is 76.45 mm. Test at the seated washer-to-catch gap of about 0.46 mm. **Resolve cage rubbing and provide a positive means to prevent the catch rotating back out before loading.** This retention detail remains experimental.
+4. Assemble the cage and races with grooves facing the balls. Fit the F6006 into the upper washer. Its body is Ø55 mm, flange Ø58.25 mm and overall height 13 mm including a 3.25 mm flange. The 51111 stack is 16 mm tall.
+5. Seat pedestal 051 and hub 056 against the inner race, using two M5 × 35 screws into the captive nuts. Check free rotation, end play, pin engagement and actual lid clearance before fitting the drive block. The target underside gap is approximately 0.5 mm.

@@ -1,0 +1,3 @@
+*.brep binary
+*.stl binary
+*.npy binary
