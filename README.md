@@ -10,6 +10,8 @@ This repository contains **Draft 28 with the 9:1 altitude drive**. Two 16-tooth 
 
 | What you need | Where to go |
 | --- | --- |
+| Source parts for one base | [Bill of materials](docs/bom.md) · [CSV](docs/bom.csv) |
+| Find the OAE controller | [PCB and electronics](https://shop.openastrotech.com/products/openastroexplorer-electronics) · [Board files](https://github.com/OpenAstroTech/OpenAstroExplorer/tree/master/PCB) · [Wiring guide](https://wiki.openastrotech.com/en/Knowledge/Electronics) |
 | Upgrade an existing matching base | [Six altitude print files](stl/altitude) |
 | Build the complete printed mount | Also download the [16 shared base and pivot files](stl/base) |
 | Identify purchased parts and check measurements | [Hardware and base assembly](docs/base.md) |
