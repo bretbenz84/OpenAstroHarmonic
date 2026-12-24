@@ -16,7 +16,7 @@ Bearings,1,"F6006 flanged bearing, 30 × 55 × 13",Required,"AZ hub. Ø58.25 fla
 Rods and traveling nuts,1,Ø5 × 48.3 smooth shaft,Verify,ALT intermediate shaft. Estimated length. Measure pulley stack before cutting.,
 Rods and traveling nuts,1,Ø5 × 38 smooth shaft,Required,ALT stub from coupler to front bearing.,
 Rods and traveling nuts,1,"M8 × 1.25 threaded rod, 80 overall",Verify,"ALT. Confirm usable length, pitch and coupler engagement before cutting.",
-Rods and traveling nuts,1,"M8 × 1.25 cross dowel, Ø11.5 × 20",Required,"ALT. Centered transverse thread, 11.7 cradle pocket.",
+Rods and traveling nuts,1,"M8 × 1.25 barrel nut, Ø11.5 × 20 mm",Required,"ALT. Centered transverse thread, 11.7 cradle pocket.",
 Rods and traveling nuts,1,Ø5 × 59.69 smooth guide,Required,AZ. Measured Ø4.99.,
 Rods and traveling nuts,1,Ø5 × 22 output pin,Required,"AZ. Seat 9 in slider, leave 13 exposed.",
 Rods and traveling nuts,1,M5 × 0.8 threaded rod,Required,AZ. Leave 54.5 exposed beyond coupler. Add engagement length for the cut.,
@@ -41,6 +41,7 @@ Nuts,2,M8 × 1.25 hex nut,Required,"ALT screw thrust stack. 13 across flats, mea
 Nuts,2,M12 hex nut,Required,One tripod captive nut and one ALT pivot nut. 18.75 across flats × 9.85. Match each thread.,
 Controller and power,1,OpenAstroExplorer V1.0 controller PCB,Required,Populated board with headers and terminals. Check the approximately 75 × 80 footprint.,https://shop.openastrotech.com/products/openastroexplorer-electronics
 Controller and power,1,ESP32 development board,Required,30-pin layout. Check USB alignment.,
+Controller and power,2,TMC2209 stepper driver modules,Required,One each for RA and DEC on the OAE controller. Check whether your electronics kit includes them.,https://wiki.openastrotech.com/en/Knowledge/Electronics
 Controller and power,2,A4988 stepper driver modules,Required,"OAE reference configuration for ALT and AZ. Match driver pinout, motor conversion and current settings.",https://wiki.openastrotech.com/en/Knowledge/Electronics
 Controller and power,1,5.5 × 2.1 DC panel jack with nut,Required,"12 V input. Ø7.25 hole, 8 barrel length, internal nut 11 across flats × 1.9.",
 Controller and power,1,Compatible 12 V DC supply,Required,Match jack polarity and size for the installed controller and loads.,
@@ -62,25 +63,28 @@ Workshop supplies,1,Filament supply,Required,Use slicer estimates for your setti
 Workshop supplies,1,Compatible grease,Required,ALT rod and barrel nut.,
 Workshop supplies,1,Thread retention supplies,Required,For the screw retaining nuts. Keep compound away from bearings and plastic. Check compatibility.,
 Workshop supplies,1,Mounting tape,Optional,USB frame. Check fit against the connector.,
-Prints - altitude,1,cover.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/altitude/cover.stl
-Prints - altitude,1,cradle.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/altitude/cradle.stl
-Prints - altitude,1,drive-block.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/altitude/drive-block.stl
-Prints - altitude,1,rear-block.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/altitude/rear-block.stl
-Prints - altitude,1,shims-and-spacers.stl,Required,Select one shim pair and two spacers,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/altitude/shims-and-spacers.stl
-Prints - altitude,1,yoke.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/altitude/yoke.stl
-Prints - base,1,011-GPS-cover-unfilled.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/011-GPS-cover-unfilled.stl
-Prints - base,1,028-electronics-housing.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/028-electronics-housing.stl
-Prints - base,1,037-bridge-face-down.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/037-bridge-face-down.stl
-Prints - base,1,046-az-guided-slider.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/046-az-guided-slider.stl
-Prints - base,1,051-inner-race-pedestal.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/051-inner-race-pedestal.stl
-Prints - base,1,056-two-bolt-hub.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/056-two-bolt-hub.stl
-Prints - base,1,079-east-pivot-washer.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/079-east-pivot-washer.stl
-Prints - base,1,081-west-pivot-washer.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/081-west-pivot-washer.stl
-Prints - base,1,150-GPS-receiver-carrier-unfilled.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/150-GPS-receiver-carrier-unfilled.stl
-Prints - base,1,164-locating-ring.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/164-locating-ring.stl
-Prints - base,1,175-USB-frame.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/175-USB-frame.stl
-Prints - base,1,177-USB-blank.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/177-USB-blank.stl
-Prints - base,1,183-inner-locating-ring.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/183-inner-locating-ring.stl
-Prints - base,1,200-reinforced-display-carrier.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/200-reinforced-display-carrier.stl
-Prints - base,1,214-upper-washer-catch.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/214-upper-washer-catch.stl
-Prints - base,1,215-tripod-saddle.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/base/215-tripod-saddle.stl
+Prints - common,1,011-GPS-cover-unfilled.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/011-GPS-cover-unfilled.stl
+Prints - common,1,046-az-guided-slider.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/046-az-guided-slider.stl
+Prints - common,1,051-inner-race-pedestal.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/051-inner-race-pedestal.stl
+Prints - common,1,056-two-bolt-hub.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/056-two-bolt-hub.stl
+Prints - common,1,079-east-pivot-washer.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/079-east-pivot-washer.stl
+Prints - common,1,081-west-pivot-washer.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/081-west-pivot-washer.stl
+Prints - common,1,150-GPS-receiver-carrier-unfilled.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/150-GPS-receiver-carrier-unfilled.stl
+Prints - common,1,164-locating-ring.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/164-locating-ring.stl
+Prints - common,1,175-USB-frame.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/175-USB-frame.stl
+Prints - common,1,177-USB-blank.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/177-USB-blank.stl
+Prints - common,1,183-inner-locating-ring.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/183-inner-locating-ring.stl
+Prints - common,1,214-upper-washer-catch.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/214-upper-washer-catch.stl
+Prints - common,1,215-tripod-saddle.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/215-tripod-saddle.stl
+Prints - common,1,cover.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/cover.stl
+Prints - common,1,cradle.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/cradle.stl
+Prints - common,1,drive-block.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/drive-block.stl
+Prints - common,1,rear-block.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/rear-block.stl
+Prints - common,1,shims-and-spacers.stl,Required,Select one shim pair and two spacers,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/shims-and-spacers.stl
+Prints - common,1,yoke.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/yoke.stl
+Prints - left,1,028-left-electronics-housing.stl,Choose one side,Left screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/left/028-left-electronics-housing.stl
+Prints - left,1,037-left-lid.stl,Choose one side,Left screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/left/037-left-lid.stl
+Prints - left,1,200-left-display-carrier.stl,Optional,Left screen only · optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/left/200-left-display-carrier.stl
+Prints - right,1,028-electronics-housing.stl,Choose one side,Right screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/028-electronics-housing.stl
+Prints - right,1,037-bridge-face-down.stl,Choose one side,Right screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/037-bridge-face-down.stl
+Prints - right,1,200-reinforced-display-carrier.stl,Optional,Right screen only · optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/200-reinforced-display-carrier.stl

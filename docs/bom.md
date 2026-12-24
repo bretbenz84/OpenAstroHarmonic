@@ -2,7 +2,7 @@
 
 [Download the CSV](https://raw.githubusercontent.com/bretbenz84/OpenAstroHarmonic/main/docs/bom.csv) · [Base assembly](base.md) · [Altitude assembly](altitude.md)
 
-These quantities cover the OpenAstroHarmonic base, yoke, cradle and both adjustment axes. The six screws joining the cradle to the head are included. The ZXS17 head itself, its internal hardware, RA and DEC electronics, tripod and tripod drawbolt are excluded. Count parts you already own before ordering.
+These quantities cover the OpenAstroHarmonic base, yoke, cradle and both adjustment axes. The six screws joining the cradle to the head are included. The ZXS17 head itself, its internal hardware, tripod and tripod drawbolt are excluded. Count parts you already own before ordering.
 
 **Drive summary** — Two geared steppers, no servos, four pulleys and two closed belts. The bearing count is **12 complete units** including the linear bearing and four thrust sets for the adjustment screws. All shaft and fastener dimensions are in millimeters. Screw lengths are measured under the head.
 
@@ -11,7 +11,7 @@ These quantities cover the OpenAstroHarmonic base, yoke, cradle and both adjustm
 - [OpenAstroTech shop — OpenAstroExplorer PCB and electronics](https://shop.openastrotech.com/products/openastroexplorer-electronics). Check the selected option and contents. The PCB and electronics are available separately.
 - [OAE board fabrication files](https://github.com/OpenAstroTech/OpenAstroExplorer/tree/master/PCB) and [OpenAstroTech wiring and motor guide](https://wiki.openastrotech.com/en/Knowledge/Electronics). Check the board revision, motor wiring and driver configuration before connecting power.
 
-The controller list assumes an assembled OAE board. Only the drivers for altitude (ALT) and azimuth (AZ) are counted. The optional display, level sensor and GPS are separate additions. This prototype still needs a physical fit check, particularly the [bearing catch and its lock](base.md#azimuth-bearing-stack). A locking method has yet to be selected.
+The controller list assumes an assembled OAE board. All four OAE driver positions are counted, including the two modules on the controller for right ascension (RA) and declination (DEC). The optional display, level sensor and GPS are separate additions. This prototype still needs a physical fit check, particularly the [bearing catch and its lock](base.md#azimuth-bearing-stack). A locking method has yet to be selected.
 
 
 ## Motors and transmission
@@ -45,7 +45,7 @@ The controller list assumes an assembled OAE board. Only the drivers for altitud
 | 1 | Ø5 × 48.3 smooth shaft | **Verify.** ALT intermediate shaft. Estimated length. Measure pulley stack before cutting. |
 | 1 | Ø5 × 38 smooth shaft | ALT stub from coupler to front bearing. |
 | 1 | M8 × 1.25 threaded rod, 80 overall | **Verify.** ALT. Confirm usable length, pitch and coupler engagement before cutting. |
-| 1 | M8 × 1.25 cross dowel, Ø11.5 × 20 | ALT. Centered transverse thread, 11.7 cradle pocket. |
+| 1 | M8 × 1.25 barrel nut, Ø11.5 × 20 mm | ALT. Centered transverse thread, 11.7 cradle pocket. |
 | 1 | Ø5 × 59.69 smooth guide | AZ. Measured Ø4.99. |
 | 1 | Ø5 × 22 output pin | AZ. Seat 9 in slider, leave 13 exposed. |
 | 1 | M5 × 0.8 threaded rod | AZ. Leave 54.5 exposed beyond coupler. Add engagement length for the cut. |
@@ -54,7 +54,7 @@ The controller list assumes an assembled OAE board. Only the drivers for altitud
 
 ## Screws and bolts
 
-The base uses **37 screws and bolts plus 26 nuts** in the fastener tables, including the six head attachment screws. The full accessory set adds 12 screws and six nuts. These counts exclude the cross dowel, heat-set insert, jack nut and set screws supplied with pulleys and couplers. Rows marked **Verify** are included at their modeled sizes. Check them before ordering.
+The base uses **37 screws and bolts plus 26 nuts** in the fastener tables, including the six head attachment screws. The full accessory set adds 12 screws and six nuts. These counts exclude the barrel nut, heat-set insert, jack nut and set screws supplied with pulleys and couplers. Rows marked **Verify** are included at their modeled sizes. Check them before ordering.
 
 | Qty | Part | Use and fit |
 | ---: | --- | --- |
@@ -87,6 +87,7 @@ The base uses **37 screws and bolts plus 26 nuts** in the fastener tables, inclu
 | ---: | --- | --- |
 | 1 | OpenAstroExplorer V1.0 controller PCB | Populated board with headers and terminals. Check the approximately 75 × 80 footprint. |
 | 1 | ESP32 development board | 30-pin layout. Check USB alignment. |
+| 2 | TMC2209 stepper driver modules | One each for RA and DEC on the OAE controller. Check whether your electronics kit includes them. |
 | 2 | A4988 stepper driver modules | OAE reference configuration for ALT and AZ. Match driver pinout, motor conversion and current settings. |
 | 1 | 5.5 × 2.1 DC panel jack with nut | 12 V input. Ø7.25 hole, 8 barrel length, internal nut 11 across flats × 1.9. |
 | 1 | Compatible 12 V DC supply | Match jack polarity and size for the installed controller and loads. |
@@ -121,29 +122,32 @@ The base uses **37 screws and bolts plus 26 nuts** in the fastener tables, inclu
 
 ## Printed parts
 
-Print each selected STL once in the supplied orientation. The shim file includes five matching pairs from 0.6 to 1.4 mm and three spacer rings. Install one pair and two rings. Start with 1.0 mm shims.
+Select [common](../stl/common) and **one** matching set, [left](../stl/left) or [right](../stl/right). See [screen orientation](base.md#screen-orientation). Print each selected STL once in the supplied orientation. The shim file includes five matching pairs from 0.6 to 1.4 mm and three spacer rings. Install one pair and two rings. Start with 1.0 mm shims.
 
 | Set | File | Use |
 | --- | --- | --- |
-| Altitude | [cover](../stl/altitude/cover.stl) | Print one |
-| Altitude | [cradle](../stl/altitude/cradle.stl) | Print one |
-| Altitude | [drive-block](../stl/altitude/drive-block.stl) | Print one |
-| Altitude | [rear-block](../stl/altitude/rear-block.stl) | Print one |
-| Altitude | [shims-and-spacers](../stl/altitude/shims-and-spacers.stl) | Select one shim pair and two spacers |
-| Altitude | [yoke](../stl/altitude/yoke.stl) | Print one |
-| Base | [011-GPS-cover-unfilled](../stl/base/011-GPS-cover-unfilled.stl) | Optional |
-| Base | [028-electronics-housing](../stl/base/028-electronics-housing.stl) | Print one |
-| Base | [037-bridge-face-down](../stl/base/037-bridge-face-down.stl) | Print one |
-| Base | [046-az-guided-slider](../stl/base/046-az-guided-slider.stl) | Print one |
-| Base | [051-inner-race-pedestal](../stl/base/051-inner-race-pedestal.stl) | Print one |
-| Base | [056-two-bolt-hub](../stl/base/056-two-bolt-hub.stl) | Print one |
-| Base | [079-east-pivot-washer](../stl/base/079-east-pivot-washer.stl) | Print one |
-| Base | [081-west-pivot-washer](../stl/base/081-west-pivot-washer.stl) | Print one |
-| Base | [150-GPS-receiver-carrier-unfilled](../stl/base/150-GPS-receiver-carrier-unfilled.stl) | Optional |
-| Base | [164-locating-ring](../stl/base/164-locating-ring.stl) | Print one |
-| Base | [175-USB-frame](../stl/base/175-USB-frame.stl) | Print one |
-| Base | [177-USB-blank](../stl/base/177-USB-blank.stl) | Optional |
-| Base | [183-inner-locating-ring](../stl/base/183-inner-locating-ring.stl) | Print one |
-| Base | [200-reinforced-display-carrier](../stl/base/200-reinforced-display-carrier.stl) | Optional |
-| Base | [214-upper-washer-catch](../stl/base/214-upper-washer-catch.stl) | Print one |
-| Base | [215-tripod-saddle](../stl/base/215-tripod-saddle.stl) | Print one |
+| Common | [011-GPS-cover-unfilled](../stl/common/011-GPS-cover-unfilled.stl) | Optional |
+| Common | [046-az-guided-slider](../stl/common/046-az-guided-slider.stl) | Print one |
+| Common | [051-inner-race-pedestal](../stl/common/051-inner-race-pedestal.stl) | Print one |
+| Common | [056-two-bolt-hub](../stl/common/056-two-bolt-hub.stl) | Print one |
+| Common | [079-east-pivot-washer](../stl/common/079-east-pivot-washer.stl) | Print one |
+| Common | [081-west-pivot-washer](../stl/common/081-west-pivot-washer.stl) | Print one |
+| Common | [150-GPS-receiver-carrier-unfilled](../stl/common/150-GPS-receiver-carrier-unfilled.stl) | Optional |
+| Common | [164-locating-ring](../stl/common/164-locating-ring.stl) | Print one |
+| Common | [175-USB-frame](../stl/common/175-USB-frame.stl) | Print one |
+| Common | [177-USB-blank](../stl/common/177-USB-blank.stl) | Optional |
+| Common | [183-inner-locating-ring](../stl/common/183-inner-locating-ring.stl) | Print one |
+| Common | [214-upper-washer-catch](../stl/common/214-upper-washer-catch.stl) | Print one |
+| Common | [215-tripod-saddle](../stl/common/215-tripod-saddle.stl) | Print one |
+| Common | [cover](../stl/common/cover.stl) | Print one |
+| Common | [cradle](../stl/common/cradle.stl) | Print one |
+| Common | [drive-block](../stl/common/drive-block.stl) | Print one |
+| Common | [rear-block](../stl/common/rear-block.stl) | Print one |
+| Common | [shims-and-spacers](../stl/common/shims-and-spacers.stl) | Select one shim pair and two spacers |
+| Common | [yoke](../stl/common/yoke.stl) | Print one |
+| Left | [028-left-electronics-housing](../stl/left/028-left-electronics-housing.stl) | Left screen only |
+| Left | [037-left-lid](../stl/left/037-left-lid.stl) | Left screen only |
+| Left | [200-left-display-carrier](../stl/left/200-left-display-carrier.stl) | Left screen only · optional |
+| Right | [028-electronics-housing](../stl/right/028-electronics-housing.stl) | Right screen only |
+| Right | [037-bridge-face-down](../stl/right/037-bridge-face-down.stl) | Right screen only |
+| Right | [200-reinforced-display-carrier](../stl/right/200-reinforced-display-carrier.stl) | Right screen only · optional |

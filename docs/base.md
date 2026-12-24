@@ -1,6 +1,10 @@
 # Base, electronics and pivot
 
-The [base folder](../stl/base) has 16 files. The numbers are stable part IDs. Gaps in the numbering include purchased hardware. The [altitude guide](altitude.md) covers the six remaining files.
+## Screen orientation
+
+Look from the rear thrust block toward the curved motor cover. Use [common](../stl/common) plus either [left](../stl/left) (+Y) or [right](../stl/right) (−Y, original). Parts 028, 037 and 200 must all come from the same side. The [altitude guide](altitude.md) covers the six unnumbered prints in the common folder.
+
+The instructions below describe the original right-hand assembly. For the left-hand assembly, apply the [left-side installation notes](left.md) as you go. The GPS cover, GPS carrier, tripod saddle and yoke are interchangeable.
 
 | IDs | Printed parts | Installation |
 | --- | --- | --- |
@@ -23,7 +27,7 @@ The [base folder](../stl/base) has 16 files. The numbers are stable part IDs. Ga
 
 ## Electronics
 
-- Install the MPU6050 with two M2 screws before the main board. The hole spacing is 16.2 mm. Fit the OpenAstroExplorer V1.0 board with three M3 screws before adding its 30-pin ESP32 and drivers. Verify standoff depths.
+- Install the MPU6050 with two M2 screws before the main board. The hole spacing is 16.2 mm. Fit the OpenAstroExplorer V1.0 board with three M3 screws before adding its 30-pin ESP32 and four driver modules (two TMC2209 and two A4988). Verify standoff depths.
 - Feed the wired power jack through from outside. The panel hole is Ø7.25 mm and the internal nut is 11 mm across flats × 1.9 mm thick. Check solder clearance. Seat the USB frame around the board connector.
 - Fit the Ø35.3 mm display glass and Ø38.01 mm board from inside, with the tab to the right. Allow for the 8.2 mm headers and the XIAO SAMD21 with USB down. The carrier uses two M3 × 25 screws. Protect the display flex and avoid pressing on the chips.
 - Mount the 36.56 × 25.95 mm GPS board on the inward face of 150 with four M3 × 8 screws and four rear nuts. Direct the header inward at the antenna end. Attach the feet with two M3 × 10 screws. Route the coax clear of the lid and moving parts. The antenna cover takes two M3 × 10 screws and nuts. Its roof over the patch is 0.60 mm thick. Keep pressure off the ceramic.

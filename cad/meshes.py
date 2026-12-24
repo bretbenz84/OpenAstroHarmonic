@@ -1,4 +1,4 @@
-"""Writes the six print files in build/stl/ from the STEP files, turned for printing. Fine facets: within 0.005 mm of the CAD, 2 degrees each."""
+"""Writes the six print files in build/stl/common/ from the STEP files, turned for printing. Fine facets: within 0.005 mm of the CAD, 2 degrees each."""
 
 from block import shims, spacer
 from geometry import BUILD, Y, cq, rot, tr
@@ -15,8 +15,8 @@ def export_meshes():
             tr(shims[t], (i * 16, 8, 0)),
         ]  # thinnest pair at the low X end
     small += [tr(spacer, (q, 14, 0)) for q in (0, 12, 24)]
-    OUT = BUILD / "stl"
-    OUT.mkdir(exist_ok=True)
+    OUT = BUILD / "stl" / "common"
+    OUT.mkdir(exist_ok=True, parents=True)
 
     def save(s, n):
         cq.exporters.export(cq.Workplane(obj=flat(s)), str(OUT / f"{n}.stl"), **FINE)

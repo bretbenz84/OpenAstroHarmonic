@@ -1,6 +1,6 @@
 # Building the 9:1 altitude drive
 
-The [six files](../stl/altitude) include the complete upper mechanism for the [matching base](base.md). Use the drive block and yoke together. The motor sits in a pocket in the yoke and the block slides sideways during installation.
+The six unnumbered files in [common](../stl/common) include the complete upper mechanism for the [matching base](base.md). Use the drive block and yoke together. The motor sits in a pocket in the yoke and the block slides sideways during installation.
 
 ## Print settings
 
@@ -25,7 +25,7 @@ These are prototype slicer settings. Check bed contact, shrinkage, supported sur
 | 3 | 625ZZ bearings | 5 × 16 × 5 mm |
 | 2 | Ø5 steel shafts | Middle shaft approximately 48.3 mm and screw-side stub 38 mm |
 | 1 | 5 to 8 mm coupler | Ø14 × 22, screw centers 5 mm from ends |
-| 1 each | M8 × 1.25 rod and cross dowel | Model uses 80 mm total rod length. Confirm engagement before cutting. Ø11.5 × 20 barrel in a nominal 11.7 mm pocket |
+| 1 each | M8 × 1.25 rod and barrel nut | Model uses 80 mm total rod length. Confirm engagement before cutting. Ø11.5 × 20 mm barrel nut in a nominal 11.7 mm pocket |
 | 2 each | F8-16M thrust bearings and M8 nuts | Bearing stack measured 4.89 mm per side, nuts 6.62 mm thick |
 | 2 | Flanged pivot bearings | 12 mm bore, 28 mm body, 30 mm flange, 8 mm overall including 2 mm flange |
 | 1 set | M12 × 100 pivot bolt and nut | Ø18 × 12 head, 60 mm smooth shank. Nut measured 18.75 across flats × 9.85 |
@@ -50,7 +50,7 @@ These assume the rod is 48.3 mm long and that the 16T's teeth are centered 9.8 m
 ## Before installing the drive
 
 1. Remove the telescope. For an upgrade, remove the cradle, rear block and motor, then remove the two M5 hub screws. Retain the bearing stack in order. Install the yoke and verify [bearing retention](base.md#azimuth-bearing-stack) before the drive block obstructs access.
-2. On the bench, test the greased cross dowel and rod. Fit the harmonic drive to the cradle with six M5 screws while the pivot is out. If servicing with both thrust nuts locked, disconnect the coupler and free the rear block. Rock the block and rod together about the barrel to reach the lowest screw. Keep the cartridge unloaded.
+2. On the bench, test the greased barrel nut and rod. Fit the harmonic drive to the cradle with six M5 screws while the pivot is out. If servicing with both thrust nuts locked, disconnect the coupler and free the rear block. Rock the block and rod together about the barrel to reach the lowest screw. Keep the cartridge unloaded.
 3. Fit an F8-16M on each side of the rear block. The looser washer bore goes against the block and the tighter bore against the nut. Both grooves face the balls. Transferring to a new block requires removing the outer nut. Set the nuts for free rotation without end play and secure them.
 
 ## Drive block and belts
@@ -69,7 +69,7 @@ These assume the rod is 48.3 mm long and that the 16T's teeth are centered 9.8 m
 
 ## Final assembly
 
-1. Slide the barrel into the cradle through the open end of the transverse bore (negative Y) until it meets the stop. Align its thread with the screw line, 8.1 mm off center.
+1. Slide the barrel nut into the cradle through the open end of the transverse bore (negative Y) until it meets the stop. Align its thread with the screw line, 8.1 mm off center.
 2. Seat both pivot bearings with the flanges facing out. Slide washers 079 and 081 in from behind with their narrow faces against the inner races. Install the M12 pivot and check that the cradle tilts without binding.
-3. Hold the rear block square. Turn the rod through the barrel until it enters the coupler and the block seats. Install the four M4 screws. Tighten the rear coupler screw with a short hex key.
+3. Hold the rear block square. Turn the rod through the barrel nut until it enters the coupler and the block seats. Install the four M4 screws. Tighten the rear coupler screw with a short hex key.
 4. Check free motion by hand throughout the intended range, then slide the cover on from the front. Check its clearance again before [calibrating](validation.md).

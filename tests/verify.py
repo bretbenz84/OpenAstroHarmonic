@@ -34,13 +34,17 @@ parser.add_argument(
 )
 args = parser.parse_args()
 errors = []
-for directory, total in [("altitude", 6), ("base", 16)]:
+for directory, total in [("common", 19), ("left", 3), ("right", 3)]:
     files = sorted((ROOT / "stl" / directory).glob("*.stl"))
     assert len(files) == total, directory
+    selected = {f.name[:3] for f in files} & {"028", "037", "200"}
+    assert selected == (set() if directory == "common" else {"028", "037", "200"}), (
+        directory
+    )
     for path in files:
         bounds, volume = read(path)
         if args.rebuilt:
-            fresh, v = read(ROOT / "build" / "stl" / path.name)
+            fresh, v = read(ROOT / "build" / "stl" / directory / path.name)
             delta = np.max(abs(fresh - bounds))
             diff = abs(v / volume - 1)
             if delta > 0.02 or diff > 0.0005:
@@ -48,4 +52,4 @@ for directory, total in [("altitude", 6), ("base", 16)]:
         print(f"{path.name:44} {volume / 1000:8.3f} cm³")
 if errors:
     raise SystemExit(f"Bounds or volume mismatch: {errors}")
-print("22 STL files passed.")
+print("25 STL files passed. Each orientation uses 19 common and 3 matching files.")

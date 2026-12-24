@@ -14,13 +14,14 @@ python cad/check.py
 
 On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell. Keep Python assertions enabled. Clearance checks can take several minutes.
 
-The exporter writes assembly-coordinate STEP solids under `build/` and bed-oriented meshes under `build/stl/`. It leaves the distributed STLs untouched. Run `python cad/base.py` for just the 16 shared files. The shim pairs and spacer copies are laid out in Python for a single print.
+The exporter writes assembly-coordinate STEP solids under `build/` and bed-oriented meshes under `build/stl/common/`, `build/stl/left/` and `build/stl/right/`. It leaves the distributed STLs untouched. Run `python cad/base.py` for the 13 numbered common parts and both three-part screen sets. The shim pairs and spacer copies are laid out in Python for a single print.
 
 ## Source map
 
 | Modules in [cad](../cad) | Responsibility |
 | --- | --- |
 | geometry, contour | Common operations, dimensions and curved housing profile |
+| left, fairing_left | Left-side screen housing, moved GPS corner, lid and carrier |
 | foundation | Housing, lid, tripod saddle, locating pins, screw access and seam checks |
 | electronics | GPS plate and cap, USB trim and display bracket |
 | bearings | Hub, pedestal, locating rings, catch, pivot washers and AZ slider |
@@ -36,6 +37,6 @@ Dimensions use millimeters. X follows the screw, Z points up and the screw cente
 
 ## Verification scope
 
-The STL test checks counts, binary lengths, finite coordinates, positive signed volume and bed height. With `--rebuilt` it compares all six bounds to 0.02 mm and volume to 0.05%. This comparison cannot detect every local feature change.
+The base exporter compares the central lid bearing region and saddle contact surface of both versions. The STL test checks the three folder counts, the side-specific part IDs, binary lengths, finite coordinates, positive signed volume and bed height. With `--rebuilt` it compares all six bounds to 0.02 mm and volume to 0.05%. This comparison cannot detect every local feature change.
 
 Run a single group with `python cad/check.py fit`, substituting `alt`, `head`, `asm` or `tools` as needed. A reported gap of −1 indicates overlap beyond the modeled volume tolerance. Review the printed clearances even when checks pass. The head test samples points and discrete angles. Printed tolerances, moving cables, bearing retention and structural performance need physical verification.
