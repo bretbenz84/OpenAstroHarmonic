@@ -33,6 +33,9 @@ def print_socket(x, y, r, small, z):
 by = -57.4
 post = 32.7
 lid = source("lid-shell")
+# Remove the old AZ guide stop boss and fill the bolt bore flush with the deck.
+lid = cut(lid, cz(4.95, 32, 10, -37.9, -42.25))
+lid = union(lid, cz(3.3, 42, 8, -37.9, -42.25))
 lid = cut(lid, cz(2.25, 32, 23, post, by), print_socket(post, by, 4.1, 2.25, 45.6))
 lid = cut(lid, box(-43.5, 57.4, 41, 18, 6.6, 11, 1.2), box(54, 0, 30, 9.5, 19, 30, 1.5))
 

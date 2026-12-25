@@ -45,7 +45,7 @@ The instructions below describe the original right-hand assembly. For the left-h
 
 Use a 5 mm shaft motor, two M3 × 16 screws and nuts, a Ø14 × 22 mm coupler, M5 × 0.8 rod with 54.5 mm exposed, two F5-10M thrust bearings and two thin M5 nuts (2.7 mm modeled). Place the looser washer bores against the fixed bridge, with grooves facing the balls.
 
-Slider 046 has a 6.3 mm pilot for a 10 mm long brass insert measuring 5.9 mm at the root and 6.99 mm over the knurls. Check your insert before installation. The linear bearing is Ø10 × 14 mm with a 5 mm bore. Slide in the Ø4.99 × 59.69 mm guide after setting the thrust bearings and fit the M3 × 25 stop and nut.
+Slider 046 has a 6.3 mm pilot for a 10 mm long brass insert measuring 5.9 mm at the root and 6.99 mm over the knurls. Check your insert before installation. The linear bearing is Ø10 × 14 mm with a 5 mm bore. Slide in the Ø4.99 × 59.69 mm guide after setting the thrust bearings. The guide relies on friction in the printed seats. Check that it stays seated through the full AZ travel.
 
 Use a Ø5 × 22 mm output pin, seated 9 mm with 13 mm exposed. The yoke track is 8.4 × 5.0 mm. Check free sliding on the cooled print throughout the intended ±8° azimuth range. The nominal slot has no extra width for shrinkage.
 

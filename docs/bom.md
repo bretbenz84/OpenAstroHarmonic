@@ -54,14 +54,13 @@ The controller list assumes an assembled OAE board. All four OAE driver position
 
 ## Screws and bolts
 
-The base uses **37 screws and bolts plus 27 nuts** in the fastener tables, including the six head attachment screws. The full accessory set adds 12 screws and six nuts. These counts exclude the barrel nut, heat-set insert, jack nut and set screws supplied with pulleys and couplers. Rows marked **Verify** are included at their modeled sizes. Check them before ordering.
+The base uses **36 screws and bolts plus 26 nuts** in the fastener tables, including the six head attachment screws. The full accessory set adds 12 screws and six nuts. These counts exclude the barrel nut, heat-set insert, jack nut and set screws supplied with pulleys and couplers. Rows marked **Verify** are included at their modeled sizes. Check them before ordering.
 
 | Qty | Part | Use and fit |
 | ---: | --- | --- |
 | 3 | M3 × 8 socket screw | OAE PCB. Check post depth. |
 | 2 | M3 × 8 socket screw | ALT motor ears. |
 | 5 | M3 × 16 socket screw | Two AZ motor and two ALT cover plus one underside GPS post. Tap one cover hole M3. |
-| 1 | M3 × 25 socket screw | AZ guide stop. |
 | 7 | M4 × 8 socket screw | Six saddle joint and one underside AZ lid screw. Ø7 × 4 heads. |
 | 4 | M4 × 16 socket screw | Housing lid from above. |
 | 4 | M4 × 30 socket screw | **Verify.** ALT rear block. Check seating and thread reach. |
@@ -74,7 +73,7 @@ The base uses **37 screws and bolts plus 27 nuts** in the fastener tables, inclu
 
 | Qty | Part | Use and fit |
 | ---: | --- | --- |
-| 7 | M3 hex nut | Two ALT motor, one cover, two AZ motor, one guide stop and one GPS lid post. |
+| 6 | M3 hex nut | Two ALT motor, one cover, two AZ motor and one GPS lid post. |
 | 12 | M4 hex nut | Six saddle, four rear block and two drive block. Saddle requires 7 across flats × 3.2. |
 | 2 | M5 hex nut | AZ hub. 8 across flats × 4. |
 | 2 | M5 × 0.8 thin hex nut | AZ screw thrust stack. 8 across flats × 2.7. |
