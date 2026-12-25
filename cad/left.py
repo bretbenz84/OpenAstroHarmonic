@@ -2,7 +2,7 @@
 
 from geometry import around, box, cq, cut, cx, cz, onx, ony, polygon, tr, union, Z
 from electronics import reinforced
-from foundation import service_housing, lid as original_lid, sites, pocket
+from foundation import lid as original_lid, sites, pocket, service_housing
 import fairing_left as fairing
 
 
@@ -57,7 +57,6 @@ def make_body():
         s = union(s, post)
         if (x, y) != (37.2, -44):
             s = cut(s, cz(1.8, 25, 20, x, y))
-    s = service_housing(s, left=True)
     # Cable mouths kept on the +X wall.
     s = union(s, cx(8.4, 56.8, 5.35, -31, 26))
     s = cut(
@@ -94,6 +93,7 @@ def make_body():
     ]
     for c in cuts:
         s = cut(s, flip(c))
+    s = service_housing(s, left=True)
     print("GPS", s.isValid(), flush=True)
 
     def panel(obj):

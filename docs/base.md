@@ -19,9 +19,11 @@ The instructions below describe the original right-hand assembly. For the left-h
 | 175, 177 | USB frame and optional blank | Fit the frame inside and the removable blank outside. |
 | 200 | Display carrier | Check the screen, header and cable clearances before tightening. |
 
-**Service access.** Use the revised 028 housing and 037 lid as a matched pair. The two tapered extensions move one M4 × 16 screw beside the GPS cover and one beside the AZ motor wire slot. All six lid screws remain the same size. Earlier lids and housings have a different screw pattern.
+**Service access.** Print 028 and 037 as a matched pair for your screen side. The original outline and saddle 215 are unchanged. The four remaining top screws are M4 × 16. Two screws enter from below outside the saddle.
 
-To open the housing, remove the payload and counterweight, disconnect power and support the upper assembly. With the AZ adjustment centered, use a short 3 mm hex key from above. Leave the two GPS cover screws in place. Lift the lid, yoke and head straight up together, stopping to unplug the motor leads if needed. Keep the antenna seated in the housing and avoid pulling the coax. Verify clearance on the printed parts before relying on this procedure.
+- With the lid off, slide a standard M3 hex nut (5.5 mm across flats, 2.4 mm thick) into the lower slot of the GPS post from the USB and power end (+X). Use tweezers and seat the nut against the stop. The slot is 5.85 mm wide and 2.85 mm high. Check alignment through the screw hole before assembly. The upper side slot accepts the separate GPS cover nut.
+- Fit an M3 × 16 socket screw from below the GPS corner with a 2.5 mm hex key. Fit an M4 × 8 from below the AZ motor into the printed pilot with a 3 mm hex key. Check screw length and dry-fit both before installing electronics.
+- For service, disconnect power, unload the mount and take it off the tripod. Leave the saddle attached. Support the upper assembly, remove both underside screws and the four top screws, then lift the lid and yoke together. Watch the loose nut, antenna coax and motor leads. Unplug the leads as needed.
 
 **Lid 037 wiring clearance.** On both versions the five underside ribs now project 3.6 mm below the lid across their outer runs, giving wires 3.4 mm more clearance. The ribs slope back to 7 mm at the central hub. Keep wires away from the hub, screw posts and moving AZ slider. Check that the lid seats flat without screw pressure before tightening.
 
@@ -37,7 +39,7 @@ To open the housing, remove the payload and counterweight, disconnect power and 
 - Feed the wired power jack through from outside. The panel hole is Ø7.25 mm and the internal nut is 11 mm across flats × 1.9 mm thick. Check solder clearance. Seat the USB frame around the board connector.
 - Fit the Ø35.3 mm display glass and Ø38.01 mm board from inside, with the tab to the right. Allow for the 8.2 mm headers and the XIAO SAMD21 with USB down. The carrier uses two M3 × 25 screws. Protect the display flex and avoid pressing on the chips.
 - Mount the 36.56 × 25.95 mm GPS board on the inward face of 150 with four M3 × 8 screws and four rear nuts. Direct the header inward at the antenna end. Attach the feet with two M3 × 10 screws. Route the coax clear of the lid and moving parts. The antenna cover takes two M3 × 10 screws and nuts. Its roof over the patch is 0.60 mm thick. Keep pressure off the ceramic.
-- Route the ALT motor lead through the lid toward the yoke. The harmonic drive harness exits at the case side and runs externally. Check cable travel before fitting the six M4 × 16 lid screws.
+- Route the ALT motor lead through the lid toward the yoke. The harmonic drive harness exits at the case side and runs externally. Check cable travel before fitting the six lid screws.
 
 ## Azimuth drive
 

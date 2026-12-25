@@ -51,48 +51,70 @@ def relieve_lid_ribs(shape):
 
 lid = relieve_lid_ribs(lid)
 
-# Lid screw centers in the common assembly frame. The +X side changes
-# with the screen, while the AZ motor stays in the same corner.
+# Two underside screws outside the 63 mm saddle. Dimensions are in the
+# assembly frame. Only the GPS position mirrors with the display.
+GPS_FIX = (33.55, 58.3)
+AZ_FIX = (-58.1, 34.15)
+GPS_NUT = xy(68.5, 45)
+GPS_NUT = (GPS_NUT[0] - 19.2 / 2**0.5, GPS_NUT[1] + 19.2 / 2**0.5)
+
+
 def lid_sites(left=False):
     sign = -1 if left else 1
-    return [(23, sign * 63.2), (-28.3, 63.2), (-54.75, -40.6),
+    return [(GPS_FIX[0], sign * GPS_FIX[1]), AZ_FIX, (-54.75, -40.6),
             (-32, -57.4), (32.7, -sign * 57.4), (49, -sign * 44)]
 
 
-def service_pad(x, y, top):
-    # Broad arcs at the seam. Ramp out from the side wall below the
-    # blind pilot, leaving the original interior and saddle untouched.
-    side = 1 if y > 0 else -1
-    peak = abs(y) + 6
-    z, h = (42, 8) if top else (12, 30)
-    pad = cz(19, z, h, x, side * (peak - 19))
-    if top:
-        pad = pad.intersect(box(x, side * 71.5, z - 1, 44, 20, h + 2))
-    else:
-        ramp = (cq.Workplane("YZ", origin=(x - 22, 0, 0))
-                .polyline([(side * 59.3, 12), (side * 62, 12),
-                           (side * 71, 27), (side * 71, 43), (side * 59.3, 43)])
-                .close().extrude(44).val())
-        pad = pad.intersect(ramp)
-    if x > 0:
-        # Stop before the GPS cover recess and its captive screw boss.
-        pad = pad.intersect(box(6.5, 0, 0, 45, 170, 55))
-    return pad
+def antenna_keepout():
+    # Clearance for the diagonal PCB edge during vertical extraction.
+    return around(box(65, -19.8, 10, 100, 68.6, 40), 45)
 
 
-def service_housing(shape, left=False):
-    for x, y in lid_sites(left)[:2]:
-        shape = cut(union(shape, service_pad(x, y, False)), cz(1.8, 25, 20, x, y))
-    return shape
+def gps_leg():
+    # The leg leans toward the existing cover nut boss at its upper end.
+    x, y = GPS_FIX
+    u, v = GPS_NUT
+    ramp = (cq.Workplane("XY", origin=(x, y, 25))
+            .circle(4.0).workplane(offset=11.45).center(u-x, v-y)
+            .circle(4.85).loft(ruled=True).val())
+    stem = box(x, y, 16, 8.1, 8.1, 9, 0.5)
+    return cut(union(stem, ramp), antenna_keepout())
 
 
-def service_lid(shape):
+def service_lid(s):
     for x, y in [(37.2, 44), (-16, 57.4)]:
-        shape = union(shape, cz(4.25, 42, 8, x, y))
-    for x, y in lid_sites()[:2]:
-        shape = cut(union(shape, service_pad(x, y, True)),
-                    cz(2.25, 41, 11, x, y), print_socket(x, y, 4.1, 2.25, 45.6))
-    return shape
+        s = union(s, cz(4.25, 42, 8, x, y))
+    # Side-load the existing GPS cover nut before fitting the lid.
+    slot = tr(around(box(5, 0, 36.45, 10, 5.85, 3.25), 165), (*GPS_NUT, 0))
+    # Load the M3 nut from +X (the USB end), flat sides along the slot.
+    x, y = GPS_FIX
+    trap = union(polygon(x, y, 20.1, 5.85, 2.85),
+                 box(x + 5, y, 20.1, 10, 5.85, 2.85))
+    s = cut(union(s, gps_leg()), slot, trap, cz(1.72, 15, 11, x, y))
+    # Extend the AZ bracket to the case floor, clear of the motor bolts.
+    lug = box(-56.65, 33.25, 7, 9.2, 7.5, 13, 1)
+    bevel = (cq.Workplane("XZ", origin=(0, 39, 0))
+             .polyline([(-63, 15.5), (-57, 21.5), (-63, 22)])
+             .close().extrude(12).val())
+    lug = cut(lug, box(-51, 32, 8, 13, 12, 14), bevel)
+    return cut(union(s, lug), cz(1.8, 6, 9, *AZ_FIX))
+
+
+def service_housing(s, left=False):
+    x, y = GPS_FIX
+    u, v = GPS_NUT
+    # The entire leg passes upward through this tapered relief.
+    sweep = (cq.Workplane("XY", origin=(x, y, 25)).circle(4.45)
+             .workplane(offset=11.45).center(u-x, v-y).circle(5.35)
+             .loft(ruled=True).val())
+    gps_cut = union(box(x, y, 16, 9, 9, 28, 0.6), sweep, cz(5.35, 36.45, 8, u, v),
+                    cz(1.72, 7.5, 10, x, y), cz(3.15, -1, 9, x, y))
+    seat = box(x, y, 6, 8.1, 8.1, 10, 0.6)
+    if left:
+        seat, gps_cut = seat.mirror("XZ"), gps_cut.mirror("XZ")
+    s = cut(union(s, seat), gps_cut)
+    return cut(s, box(-57, 33.25, 7, 9.5, 8.5, 37, 1),
+               cz(2.25, 4, 5, *AZ_FIX), cz(3.9, -1, 5.8, *AZ_FIX))
 
 
 lid = service_lid(lid)
@@ -219,3 +241,17 @@ for (x, y), s, n in zip(sites, bolts, nuts):
     assert vol(foot, rot(n, Z, 30, (x, y, 0))) > 1
     assert n.BoundingBox().zmin >= s.BoundingBox().zmin > pad
     assert s.BoundingBox().zmax < 7
+
+def lid_hardware(left=False):
+    """Bottom-entry GPS screw and AZ screw, four top screws, GPS post nut."""
+    gps, az, *above = lid_sites(left)
+    def underside(pt, radius, seat, length, head, height, key):
+        return union(tr(rot(cap(head, 0, height, key), (1, 0, 0), 180),
+                        (*pt, seat)), cz(radius, seat, length, *pt))
+    return [
+        underside(gps, 1.5, 8, 16, 2.75, 3, 2.5),
+        underside(az, 1.75, 4.8, 8, 3.5, 4, 3),
+        *[union(cap(3.5, 45.6, 4, 3, x, y), cz(1.75, 29.6, 16, x, y))
+          for x, y in above],
+        cut(polygon(*gps, 20.1, 5.5, 2.4), cz(1.55, 19, 5, *gps)),
+    ]

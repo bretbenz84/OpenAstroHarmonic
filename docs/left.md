@@ -12,11 +12,13 @@ Use the [common files](../stl/common) with these three [left-side parts](../stl/
 | 037 | 037-left-lid.stl | Top face |
 | 200 | 200-left-display-carrier.stl | Flat upper face |
 
-Each STL is already oriented. The yoke, cradle, belt drive, AZ mechanism, bearing rings and saddle are unchanged. The new lid moves the antenna cutout and mounting holes while retaining the bearing interface. Use the same screws. The port positions and panel hardware are unchanged. The new housing omits the molded connector lettering and has a wider recessed clearance around the power plug.
+Each STL is already oriented. The yoke, cradle, belt drive, AZ mechanism, bearing rings and saddle are unchanged. The new lid moves the antenna cutout and mounting holes while retaining the bearing interface. The port positions and panel hardware are unchanged. The new housing omits the molded connector lettering and has a wider recessed clearance around the power plug.
 
-**Service access.** Use the revised 028 housing and 037 lid as a matched pair. The two tapered extensions move one M4 × 16 screw beside the GPS cover and one beside the AZ motor wire slot. All six lid screws remain the same size. Earlier lids and housings have a different screw pattern.
+**Service access.** Print 028 and 037 as a matched pair for your screen side. The original outline and saddle 215 are unchanged. The four remaining top screws are M4 × 16. Two screws enter from below outside the saddle.
 
-To open the housing, remove the payload and counterweight, disconnect power and support the upper assembly. With the AZ adjustment centered, use a short 3 mm hex key from above. Leave the two GPS cover screws in place. Lift the lid, yoke and head straight up together, stopping to unplug the motor leads if needed. Keep the antenna seated in the housing and avoid pulling the coax. Verify clearance on the printed parts before relying on this procedure.
+- With the lid off, slide a standard M3 hex nut (5.5 mm across flats, 2.4 mm thick) into the lower slot of the GPS post from the USB and power end (+X). Use tweezers and seat the nut against the stop. The slot is 5.85 mm wide and 2.85 mm high. Check alignment through the screw hole before assembly. The upper side slot accepts the separate GPS cover nut.
+- Fit an M3 × 16 socket screw from below the GPS corner with a 2.5 mm hex key. Fit an M4 × 8 from below the AZ motor into the printed pilot with a 3 mm hex key. Check screw length and dry-fit both before installing electronics.
+- For service, disconnect power, unload the mount and take it off the tripod. Leave the saddle attached. Support the upper assembly, remove both underside screws and the four top screws, then lift the lid and yoke together. Watch the loose nut, antenna coax and motor leads. Unplug the leads as needed.
 
 ## Assembly differences
 
