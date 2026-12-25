@@ -28,9 +28,11 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 | Left (+Y) | [19 common files](stl/common) | [Left housing, lid and display carrier](stl/left) |
 | Right (−Y, original) | [19 common files](stl/common) | [Right housing, lid and display carrier](stl/right) |
 
-**Use the common folder plus one side only.** A fully equipped build uses 22 of the 25 STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
+**Use the common folder plus one side only.** A fully equipped build uses 22 of the 25 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
 
 Both versions use the same yoke, tripod saddle 215 and 9:1 drive. If you already built one version, [switching sides](docs/base.md#screen-orientation) requires just the three matching prints. Check the sensor orientation and GPS cable before closing the housing.
+
+**Optional ZXS17 cover** · The [windowless cover without the electronics bay](stl/optional/zxs17-solid-no-bay.stl) fits either screen layout. It replaces the stock head cover and measures 113 × 140 × 118 mm. Check the internal wiring clearance before printing.
 
 ## Build guides
 
