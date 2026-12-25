@@ -81,7 +81,10 @@ def gps_leg():
             .circle(4.0).workplane(offset=11.45).center(u-x, v-y)
             .circle(4.85).loft(ruled=True).val())
     stem = box(x, y, 16, 8.1, 8.1, 9, 0.5)
-    return cut(union(stem, ramp), antenna_keepout())
+    # Face down, layers grow toward decreasing Z. Expand from the round
+    # neck at 1 mm per mm until all four corners of the nut block are supported.
+    shoulder = cq.Solid.makeCone(13, 4, 9, (x, y, 16), Z)
+    return cut(union(stem.intersect(shoulder), ramp), antenna_keepout())
 
 
 def service_lid(s):
