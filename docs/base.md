@@ -19,6 +19,8 @@ The instructions below describe the original right-hand assembly. For the left-h
 | 175, 177 | USB frame and optional blank | Fit the frame inside and the removable blank outside. |
 | 200 | Display carrier | Check the screen, header and cable clearances before tightening. |
 
+**Lid 037 wiring clearance.** On both versions the five underside ribs now project 3.6 mm below the lid across their outer runs, giving wires 3.4 mm more clearance. The ribs slope back to 7 mm at the central hub. Keep wires away from the hub, screw posts and moving AZ slider. Check that the lid seats flat without screw pressure before tightening.
+
 ## Tripod and housing
 
 1. Test the saddle against the tripod. The interface assumes a Ø112 mm recess inside a Ø126 mm rim, a 0.5 mm step, a Ø64.7 × 4.4 mm shoulder and a Ø28.8 × 23.5 mm stem. Check both mating lands for rocking.

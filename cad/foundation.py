@@ -36,6 +36,22 @@ lid = source("lid-shell")
 lid = cut(lid, cz(2.25, 32, 23, post, by), print_socket(post, by, 4.1, 2.25, 45.6))
 lid = cut(lid, box(-43.5, 57.4, 41, 18, 6.6, 11, 1.2), box(54, 0, 30, 9.5, 19, 30, 1.5))
 
+# Five 6 mm wide ribs project 7 mm from the Z42 underside. Keep the
+# hub intact and ramp down to 3.6 mm at 45 degrees for cable clearance.
+def relieve_lid_ribs(shape):
+    tool = (
+        cq.Workplane("XZ", origin=(0, 3.25, 0))
+        .polyline([(17, 34), (50, 34), (50, 38.4), (21.4, 38.4)])
+        .close()
+        .extrude(6.5)
+        .val()
+    )
+    return cut(shape, *(around(tool, angle) for angle in (0, 55, 118, -108, -60)))
+
+
+lid = relieve_lid_ribs(lid)
+
+
 
 def down(s):
     return tr(s, (0, 0, -rise))
