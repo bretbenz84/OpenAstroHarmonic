@@ -19,6 +19,10 @@ The instructions below describe the original right-hand assembly. For the left-h
 | 175, 177 | USB frame and optional blank | Fit the frame inside and the removable blank outside. |
 | 200 | Display carrier | Check the screen, header and cable clearances before tightening. |
 
+**Service access.** Use the revised 028 housing and 037 lid as a matched pair. The two tapered extensions move one M4 × 16 screw beside the GPS cover and one beside the AZ motor wire slot. All six lid screws remain the same size. Earlier lids and housings have a different screw pattern.
+
+To open the housing, remove the payload and counterweight, disconnect power and support the upper assembly. With the AZ adjustment centered, use a short 3 mm hex key from above. Leave the two GPS cover screws in place. Lift the lid, yoke and head straight up together, stopping to unplug the motor leads if needed. Keep the antenna seated in the housing and avoid pulling the coax. Verify clearance on the printed parts before relying on this procedure.
+
 **Lid 037 wiring clearance.** On both versions the five underside ribs now project 3.6 mm below the lid across their outer runs, giving wires 3.4 mm more clearance. The ribs slope back to 7 mm at the central hub. Keep wires away from the hub, screw posts and moving AZ slider. Check that the lid seats flat without screw pressure before tightening.
 
 ## Tripod and housing

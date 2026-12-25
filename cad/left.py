@@ -2,7 +2,7 @@
 
 from geometry import around, box, cq, cut, cx, cz, onx, ony, polygon, tr, union, Z
 from electronics import reinforced
-from foundation import lid as original_lid, sites, pocket, print_socket
+from foundation import service_housing, lid as original_lid, sites, pocket
 import fairing_left as fairing
 
 
@@ -34,13 +34,8 @@ def swap_east(shape):
     return union(shape.cut(half), flip(shape.intersect(half)))
 
 
-tie = (-23.4, 57.7)
-
-
 def make_lid():
-    s = swap_east(original_lid)
-    s = union(s, cz(4.35, 42, 8, -16, 57.4))
-    return cut(s, cz(2.25, 32, 23, *tie), print_socket(*tie, 4.1, 2.25, 45.6))
+    return swap_east(original_lid)
 
 
 def make_body():
@@ -53,16 +48,16 @@ def make_body():
     s = union(s, box(37.2, -51, 6, 9, 18, 24, 1), box(49, 47.5, 6, 7, 9, 36, 1))
     for x, y in [
         (37.2, -44),
-        tie,
         (-54.75, -40.6),
         (-32, -57.4),
         (32.7, 57.4),
         (49, 44),
     ]:
         post = cz(5, 6, 36, x, y)
-        if (x, y) == tie:
-            post = post.intersect(box(-22.95, 58.6, 5, 6.7, 8.5, 40))
-        s = cut(union(s, post), cz(1.8, 25, 20, x, y))
+        s = union(s, post)
+        if (x, y) != (37.2, -44):
+            s = cut(s, cz(1.8, 25, 20, x, y))
+    s = service_housing(s, left=True)
     # Cable mouths kept on the +X wall.
     s = union(s, cx(8.4, 56.8, 5.35, -31, 26))
     s = cut(

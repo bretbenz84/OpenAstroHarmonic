@@ -51,6 +51,53 @@ def relieve_lid_ribs(shape):
 
 lid = relieve_lid_ribs(lid)
 
+# Lid screw centers in the common assembly frame. The +X side changes
+# with the screen, while the AZ motor stays in the same corner.
+def lid_sites(left=False):
+    sign = -1 if left else 1
+    return [(23, sign * 63.2), (-28.3, 63.2), (-54.75, -40.6),
+            (-32, -57.4), (32.7, -sign * 57.4), (49, -sign * 44)]
+
+
+def service_pad(x, y, top):
+    # Broad arcs at the seam. Ramp out from the side wall below the
+    # blind pilot, leaving the original interior and saddle untouched.
+    side = 1 if y > 0 else -1
+    peak = abs(y) + 6
+    z, h = (42, 8) if top else (12, 30)
+    pad = cz(19, z, h, x, side * (peak - 19))
+    if top:
+        pad = pad.intersect(box(x, side * 71.5, z - 1, 44, 20, h + 2))
+    else:
+        ramp = (cq.Workplane("YZ", origin=(x - 22, 0, 0))
+                .polyline([(side * 59.3, 12), (side * 62, 12),
+                           (side * 71, 27), (side * 71, 43), (side * 59.3, 43)])
+                .close().extrude(44).val())
+        pad = pad.intersect(ramp)
+    if x > 0:
+        # Stop before the GPS cover recess and its captive screw boss.
+        pad = pad.intersect(box(6.5, 0, 0, 45, 170, 55))
+    return pad
+
+
+def service_housing(shape, left=False):
+    for x, y in lid_sites(left)[:2]:
+        shape = cut(union(shape, service_pad(x, y, False)), cz(1.8, 25, 20, x, y))
+    return shape
+
+
+def service_lid(shape):
+    for x, y in [(37.2, 44), (-16, 57.4)]:
+        shape = union(shape, cz(4.25, 42, 8, x, y))
+    for x, y in lid_sites()[:2]:
+        shape = cut(union(shape, service_pad(x, y, True)),
+                    cz(2.25, 41, 11, x, y), print_socket(x, y, 4.1, 2.25, 45.6))
+    return shape
+
+
+lid = service_lid(lid)
+
+
 
 
 def down(s):
@@ -77,6 +124,9 @@ rim = pad + 0.5
 angles = [0, 50, 110, 180, 230, 310]
 sites = [xy(46, a) for a in angles]
 deck = source("housing-shell")
+for x, y in [(37.2, 44), (-16, 57.4)]:
+    deck = union(deck, cz(1.95, 24, 18, x, y))
+deck = service_housing(deck)
 deck = union(deck, cz(12, seam, 7 - seam))
 deck = cut(deck, cz(7.2, -1, 3.8))
 valid(deck)
