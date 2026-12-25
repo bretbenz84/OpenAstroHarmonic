@@ -43,6 +43,8 @@ Use a Ø5 × 22 mm output pin, seated 9 mm with 13 mm exposed. The yoke track is
 
 ## Azimuth bearing stack
 
+The upper 51111 washer pocket in the yoke is Ø78.95 mm and 4.90 mm deep. An ASA-CF print measured Ø77.60 mm from the original Ø78.35 mm CAD bore. With similar shrinkage, expect about Ø78.20 mm. Dry-fit the Ø78 mm washer and check for rocking before assembly. If your printer holds nominal dimensions, adjust `UPPER_SEAT_DIAMETER` in the yoke source for your fit.
+
 1. Fit the two M5 hub nuts under the bridge before access closes. Dry-fit the locator rings and seat the wider-bore 51111 washer flat, groove up. Each washer is Ø78 × 4.74 mm. The lower bore is Ø57 mm. Keep adhesive off the race and flat contact land.
 2. With the yoke inverted, fit the upper washer with the groove visible. Insert the four lugs of 214 and turn 40° clockwise viewed from underneath. Check that each reaches its stop without forcing it.
 3. Check the catch against the real tapered cage through a full turn. The maximum measured cage diameter is 76.45 mm. Test at the seated washer-to-catch gap of about 0.46 mm. **Resolve cage rubbing and provide a positive means to prevent the catch rotating back out before loading.** This retention detail remains experimental.

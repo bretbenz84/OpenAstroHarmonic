@@ -23,6 +23,20 @@ near = box(
 hole = max(near.cut(oldyoke).Solids(), key=lambda s: s.BoundingBox().zlen)
 yoke9 = oldyoke.fuse(hole).clean().cut(tr(hole, (3, 3, 0)), pocket, relief).clean()
 yoke9 = max(yoke9.Solids(), key=lambda s: s.Volume())
+# Upper 51111 washer, measured OD 78 mm. ASA-CF printed the original
+# 78.35 mm seat at 77.60 mm. Target about 0.20 mm diametral clearance.
+UPPER_SEAT_DIAMETER = 78.95
+seat_r = UPPER_SEAT_DIAMETER / 2
+# Retain the 0.05 mm entry chamfer and the axial stop at Z66.
+seat_tool = (
+    cq.Workplane("XZ")
+    .polyline([(0, 61.05), (seat_r + 0.05, 61.05), (seat_r, 61.10),
+               (seat_r, 66.0), (0, 66.0)])
+    .close()
+    .revolve()
+    .val()
+)
+yoke9 = yoke9.cut(seat_tool).clean()
 assert yoke9.isValid()
 if __name__ == "__main__":
     print(
