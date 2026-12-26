@@ -26,7 +26,7 @@ The exporter writes assembly-coordinate STEP solids under `build/` and bed-orien
 | electronics | GPS plate and cap, USB trim and display bracket |
 | bearings | Hub, pedestal, locating rings, catch, pivot washers and AZ slider |
 | tower, yoke | Pivot cheeks, rotor, motor pocket and drive-block anchors |
-| layout, block | Belt pitch lengths, pulley alignment, motor slot, bearing seats and shims |
+| layout, block, service, bearing_caps | Belt pitch lengths, pulley alignment, motor slot, bearing seats, shims, removable bearing caps and motor adjustment tools |
 | cradle, rear, cover | Head interface, barrel nut travel, thrust seats and curved motor cover |
 | base, export, meshes | STEP and STL output and print orientation |
 | check | Assembly, tool access and motion checks |

@@ -3,6 +3,8 @@
 import sys
 
 import numpy as np
+from bearing_caps import bridge as cap625
+from bearing_caps import retention_screw
 from block import BD, FEET, IN, OUT, SLIDE, body9
 from cover import hood9
 from cradle import arm
@@ -14,8 +16,6 @@ from layout import (
     HL,
     WL,
     X2,
-    E,
-    F,
     P,
     S,
     at,
@@ -40,6 +40,18 @@ from layout import (
     zz,
 )
 from rear import bridge
+from service import (
+    COVER_SEAT,
+    COVER_Y,
+    COVER_Z,
+    PIVOT,
+    cam_lift,
+    driver,
+    ear_nut,
+    ear_screw,
+    eccentric,
+    keeper,
+)
 from yoke import yoke9
 
 barrel = cut(
@@ -51,8 +63,9 @@ bad = []
 
 
 def gap(n, a, b, need=0.0, tol=0.02):
-    v = a.intersect(b).Volume()
-    g = -1 if v > tol else round(a.distance(b), 2)
+    distance = a.distance(b)
+    v = a.intersect(b).Volume() if distance < 1e-6 else 0.0
+    g = -1 if v > tol else round(distance, 2)
     if g < need:
         bad.append((n, g, round(v, 2), bbox(a.intersect(b)) if v > tol else ""))
     return g
@@ -75,9 +88,40 @@ parts = {
     "coupler": coupler,
 }
 part_ = sys.argv[1] if len(sys.argv) > 1 else "all"
-if part_ not in ("all", "head", "asm", "tools", "fit", "alt"):
-    raise SystemExit("Expected all, head, asm, tools, fit or alt")
+caps = [cap625(False), cap625(True)]
+tops = cq.Compound.makeCompound(caps + [retention_screw(i) for i in range(4)])
+if part_ in ("all", "caps"):
+    for j, bearing in enumerate((mb, mf)):
+        for t in (0.6, 0.8, 1.0, 1.2, 1.4):
+            print(
+                "cap",
+                j,
+                "shim",
+                t,
+                gap(f"cap{j}/{t}", caps[j], mv(bearing, 0, 0, t - 1), 0.19),
+            )
+        gap(f"land{j}", caps[j], body9)
+    for k, obj in {**parts, "cover": hood9, "yoke": yoke9}.items():
+        print("bearing caps", k, gap(f"top / {k}", tops, obj, 0.05), flush=True)
+    for z in (1, 5, 10, 20):
+        gap(
+            f"cap drop{z}",
+            mv(tops, 0, 0, z),
+            cq.Compound.makeCompound(list(parts.values())),
+            0.05,
+        )
+    for i in range(4):
+        gap(f"cap screw{i}", retention_screw(i), caps[i // 2])
+if part_ not in ("all", "caps", "head", "asm", "tools", "fit", "alt"):
+    raise SystemExit("Expected all, caps, head, asm, tools, fit or alt")
 if part_ in ("all", "fit"):
+    # A single valid solid can still have a severed rail if an old side-entry
+    # cut remains. Verify a continuous core from the upright to the M4 pad.
+    core = box(25, -26.8, 78, 34, 2.2, 8)
+    missing = core.Volume() - body9.intersect(core).Volume()
+    if missing > 0.01:
+        bad.append(("interrupted side rail, missing mm³", missing))
+
     for n, s in {"block": body9, "yoke": yoke9, "cover": hood9}.items():
         print(
             n,
@@ -141,6 +185,7 @@ if part_ in ("all", "alt"):
                     "block": body9,
                     "middle 48T": mid48,
                     "rear bearing": mb,
+                    "caps": tops,
                     "middle rod": midrod,
                     "coupler": coupler,
                     "cover": hood9,
@@ -262,8 +307,8 @@ if part_ in ("all", "asm"):
         ],
     )
     print(
-        "screw 48T in from the left",
-        [gap(f"s48{y}", mv(screw48, 0, -y), body9) for y in (1, 4, 10, 20, 35, 55)],
+        "screw 48T from above",
+        [gap(f"s48{y}", mv(screw48, 0, 0, y), body9) for y in (1, 4, 10, 20, 35, 55)],
     )
     print(
         "stub from the front",
@@ -271,13 +316,17 @@ if part_ in ("all", "asm"):
         "screw bearing from the pulley slot",
         [gap(f"sb{x}", mv(at(S, 8, B1, 5), -x), body9) for x in (1, 3, 6)],
     )
+    # Keep the motor inward during the drop. Tension only after seating.
     L = [
+        tops,
         body9,
-        motor9,
+        sl_(motor9, IN),
         mid48,
         mid16,
         screw48,
-        pin1,
+        sl_(pin1, IN),
+        *(keeper(i, IN) for i in (0, 1)),
+        *(ear_screw(i, IN) for i in (0, 1)),
         coupler,
         mb,
         mf,
@@ -289,7 +338,7 @@ if part_ in ("all", "asm"):
         "block down, 5.55 left of its place",
         [
             min(
-                gap(f"drop{z} {i}", mv(s, 0, -SLIDE, z), yoke9, 0.02, 0.3)
+                gap(f"drop{z} {i}", mv(s, 0, -SLIDE, z), yoke9, 0.02, 0.02)
                 for i, s in enumerate(L)
             )
             for z in (0.05, 2, 6, 14, 26, 45, 70)
@@ -329,6 +378,7 @@ if part_ in ("all", "asm"):
 if part_ in ("all", "tools"):
     All = cq.Compound.makeCompound(
         [
+            tops,
             body9,
             motor9,
             mid48,
@@ -346,17 +396,74 @@ if part_ in ("all", "tools"):
     print(
         "M4 feet from above", [gap(f"foot{p}", cz(3.4, 87, 90, *p), All) for p in FEET]
     )
-    for i, p in enumerate(E):
-        print(
-            "motor screw",
-            i,
-            "driver from the rear",
-            gap(
-                f"ear{i}",
-                cx(2.9, -60, F + 59.0, *p),
-                union(motor9.intersect(box(0, 0, 60, 18.6, 100, 80)), body9),
-            ),
+    # Both M3 heads seat on the cover. The shanks intentionally
+    # engage the tapped pilots, so test the wheel and key independently.
+    seat = COVER_SEAT
+    for y, length in ((-COVER_Y, 12), (COVER_Y, 16)):
+        bolt = union(
+            cx(1.5, seat - length, length, y, COVER_Z), cx(2.75, seat, 3, y, COVER_Z)
         )
+        gap(f"cover bolt seat {y}", bolt, hood9)
+        gap(f"cover bolt / wheel {y}", bolt, screw48, 0.5)
+        gap(f"cover bolt / belt {y}", bolt, belt2, 0.5)
+        # Remove the cover and its screws before using the key. Check the
+        # plastic between the tapped bore and the full straight passage.
+        bore = cx(1.5, seat - length, 48.4 - (seat - length), y, COVER_Z)
+        for t in (IN, 0, OUT):
+            gap(f"key passage / thread {y}/{t}", driver(0, t, 1.97), bore, 1.2)
+        for foot in FEET:
+            gap(f"cover bolt / foot {y}/{foot}", bolt, cz(2.22, 75, 12, *foot), 1.0)
+    # Service with the cover removed for the cam and upper driver.
+    for t in (IN, 0, OUT):
+        # The shell must close off the service path with the cover fitted.
+        if driver(0, t).intersect(hood9).Volume() < 20:
+            bad.append(("open lower key hole in cover", t))
+        moving = lambda s, t=t: mv(s, 0, BD[0] * t, BD[1] * t)
+        surroundings = cq.Compound.makeCompound(
+            [
+                tops,
+                body9,
+                yoke9,
+                arm,
+                bridge,
+                mid48,
+                mid16,
+                screw48,
+                belt1,
+                belt2,
+                moving(pin1),
+                moving(motor9),
+                coupler,
+                midrod,
+                mb,
+                mf,
+            ]
+        )
+        for i in (0, 1):
+            print(
+                "cover-side key",
+                t,
+                i,
+                gap(f"driver{i}/{t}", driver(i, t), surroundings, 0.02),
+            )
+            for obj in (keeper(i, t), ear_nut(i, t)):
+                gap(f"nut keeper{i}/{t}", obj, surroundings)
+            for obj in (keeper(i, t), ear_nut(i, t), ear_screw(i, t)):
+                gap(f"fastener{i}/{t}", obj, body9)
+                gap(f"hood{i}/{t}", obj, hood9, 0.05)
+                gap(f"yoke{i}/{t}", obj, yoke9, 0.05)
+            gap(f"keepers moving{i}/{t}", keeper(i, t), moving(motor9), 0.05)
+    for x in (0, 2, 4, 8, 12, 16, 20, 24, 30, 38):
+        gap(f"load cam{x}", mv(eccentric(), x), All)
+    gap("cam handle", cx(1.85, 18, 75, *PIVOT), All, 0.05)
+    for angle in (*range(0, 131, 10), 135, 137):
+        cam = eccentric(angle)
+        gap(f"turn cam{angle}", cam, All)
+        travel = max(IN, cam_lift(angle))
+        gap(f"contact{angle}", cam, ear_screw(1, travel))
+        gap(f"lower key{angle}", cam, driver(0, travel), 1)
+    for z in (0, -2, -5, -10):
+        gap(f"lower bolt entry{z}", mv(ear_screw(0, 0), 8.45, 0, z), body9)
     for n, x, o in (("rod side", 4.1, 1), ("stub side", 16.1, 1)):
         ok = [
             t

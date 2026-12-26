@@ -1,6 +1,6 @@
 # Building the 9:1 altitude drive
 
-The six unnumbered files in [common](../stl/common) include the complete upper mechanism for the [matching base](base.md). Use the drive block and yoke together. The motor sits in a pocket in the yoke and the block slides sideways during installation.
+The seven unnumbered files in [common](../stl/common) include the complete upper mechanism for the [matching base](base.md). Use the drive block and yoke together. The motor sits in a pocket in the yoke and the block slides sideways during installation.
 
 ## Print settings
 
@@ -9,7 +9,8 @@ These are prototype slicer settings. Check bed contact, shrinkage, supported sur
 | File | Print |
 |---|---|
 | yoke | As exported, upright, **6 walls, 50 %**, inspect the cheek and pocket overhangs in your slicer |
-| drive-block | As exported, flat side down, **8 walls, 100 %**. No supports on the outside. The 1.5 mm deep recess underneath, over the azimuth hub, still needs a thin patch |
+| drive-block | As exported, flat side down, **8 walls, 100 %**. Check the hub recess, lower screw window and key tunnel for bridging. Keep supports out of the tool paths. |
+| motor-service | Print all five pieces as oriented, solid with a small brim. Verify the cam socket and nut fit before assembly. |
 | cover | As exported, open side down, 3 walls, 20 %, supports inside |
 | cradle | As exported, round face down, 8 walls, 70 %, supports on |
 | rear-block | As exported, upright, 6 walls, 50 % |
@@ -31,7 +32,7 @@ These are prototype slicer settings. Check bed contact, shrinkage, supported sur
 | 1 set | M12 × 100 pivot bolt and nut | Ø18 × 12 head, 60 mm smooth shank. Nut measured 18.75 across flats × 9.85 |
 | 6 | M5 head screws | Six holes on Ø27 circle. Check threaded depth on your harmonic drive |
 | 2 + 4 | M4 drive-block and rear-block screws with nuts | Starting lengths 35 and 30 mm respectively. Confirm actual seat depth and clearance before tightening |
-| 2 + 2 | M3 × 8 motor screws and M3 × 16 cover screws | Three M3 nuts total. One cover hole is tapped |
+| 6 + 2 | M3 × 8 motor and bearing cap screws and M3 × 12 left and M3 × 16 right cover screws | Two M3 nuts at the motor. Tap both cover pilots M3 |
 
 All dimensions are in millimeters. The belt path is motor 16T → 142 mm belt → middle 48T, then middle 16T → 122 mm belt → screw 48T. Part of the middle pulley remains exposed beneath the cradle. Keep wires clear.
 
@@ -55,17 +56,26 @@ These assume the rod is 48.3 mm long and that the 16T's teeth are centered 9.8 m
 
 ## Drive block and belts
 
-1. Fix a 16T to the motor shaft, hub toward the motor, 3 mm from the motor's mounting face. Tighten its screw onto the flat. You can't reach it later.
-2. Put an M3 nut in the upper slot from the front, and slide the other up the slanted slot from underneath. Fit the motor from behind with the M3x8 screws, loose. Slide it toward the middle shaft.
-3. Push a 625ZZ into the screw bearing seat from the pulley slot. Loop the 122 belt over a 48T, **hub toward the coupler**, and slide the pulley in from the left. Leave the belt hanging out of the top.
-4. On the middle shaft, put a spacer ring and then a 625ZZ on each end. Lay a 1.0 mm curved shim in the round floor of each open bearing seat. Use matching curved shims.
-5. Loop the 142 belt over the motor's 16T. Lower the middle shaft in from above, with the 142 round its 48T and the 122 round its 16T. The belts hold it down in its seats.
-6. Set the coupler in place and push the 38 mm rod in from the front. Tighten the screw 48T with its teeth in line with the middle 16T, then the front coupler screw.
-7. To adjust **screw belt tension**, change both shims together. Thicker is tighter.
-8. To adjust **motor belt tension**, slide the motor away from the middle shaft and tighten its screws. Just snug is enough. Excess tension strains the block.
-9. Turn the motor pulley by hand. Both belts should run straight without climbing a rim.
-10. Put the third M3 nut in its pocket. Lay the motor wires flat in the groove underneath.
-11. Lower the block into the yoke 5.55 mm left of its place, then slide it right until the two M4 holes line up. Fit the screws. The left cover screw threads into the plastic, so tap that hole M3.
+Keep the Draft 28 60 mm drop yoke. Print **drive-block.stl and cover.stl together**. Facing the installed cover, use **M3 × 12 on the left and M3 × 16 on the right**. The centers are 38 mm apart, 19 mm either side of center. The longer screw would run into the left pulley. Only the two mounting holes pierce the cover. Remove it before adjusting tension. The lower motor screw takes a straight 2.5 mm hex key through the drive block. Reuse **motor-service.stl** if already printed. This file contains two bearing caps, two motor nut keepers and a temporary cam tool. Add four M3 × 8 socket-head screws for the caps. Reuse the two motor screws and standard M3 nuts. Have a 2.5 mm ball-end hex key, a straight 3 mm key and an M3 × 0.5 tap ready.
+
+### Install on the bench
+
+1. Disconnect power, remove the payload and support the head. Swapping the drive block requires disassembly once. Check the two key passages, lower loading window and cam socket for stray print material. Tap the four Ø2.6 cap pilots M3, about 7 mm deep on the front pair and 5 mm deep on the rear pair. Finish with a bottoming tap. Avoid punching through the blind holes. Tap both Ø2.6 mm cover pilots M3 × 0.5 before installing the pulley. Use a bottoming tap for 6 mm of full thread on the left (7.85 mm pilot depth) and 10 mm on the right (12 mm pilot depth). Keep chips out of the drive.
+2. Fit the motor 16T hub toward the motor, 3 mm from the mounting face. Seat its set screw against the shaft flat. Orient the block with the cover end facing you. Feed the lower M3 × 8 horizontally through the window in the underside, thread pointing toward the motor. Slide it back into the slot. Insert the upper screw from the front. Both sockets face the cover.
+3. Fit the motor from the rear. Put one standard M3 nut in each keeper, open face against the back of the motor ear, curved relief against the motor can. Engage the screws without tightening fully. Slide the motor toward the middle shaft. Test both keys on the bench before installing the block.
+4. Press the screw-side 625ZZ into its seat from the pulley cavity. Loop the 122 mm belt around the screw 48T, hub toward the coupler. Lower the pulley **from above** with the belt loop pointing up. The continuous side rail runs from the rear leg to the front M4 pad. Its curved relief clears the pulley, but the old side entry is closed. Feed the coupler axially from the rear.
+5. Fit a spacer and a 625ZZ on each end of the middle shaft. Place matched curved shims in the two saddles, starting with 1.0 mm. Loop the 142 mm belt around the motor 16T. Lower the middle shaft into the seats with the 142 around the middle 48T and the 122 around the middle 16T.
+6. Feed the 38 mm stub from the front. Align and secure the screw pulley and coupler. Check the screw belt first. If needed, change both shims together. Thicker shims tighten this belt. Confirm that both bearings sit fully down.
+7. Fit the longer offset cap by the motor and the tapered cap at the cover end, with the low edge toward the cover. Use two M3 × 8 screws per cap. Seat the feet gently on the block. The arches leave clearance over the bearing outer races. Check free rotation and stop if the caps bind. Both coupler screws remain accessible between the brace and the moving parts with the shaft indexed for access.
+8. Tuck the lead into its groove. Keep the motor **inward** for installation so the upper keeper clears the yoke. Hold the slack belt in position. Lower the block 5.55 mm left of its installed position, slide right, and fit the two original M4 foot bolts. Set first-stage tension after seating the block. Seat the M3 × 12 left and M3 × 16 right screws gently in the tapped plastic, facing the cover. Check that the left screw tip clears the pulley through a full rotation before reinstalling the head.
+
+### Adjust the motor belt with the cover removed
+
+1. Disconnect power, unload the telescope and support the head independently. Remove the two cover screws and slide the cover forward. Leave the yoke and bearing caps installed.
+2. Insert a straight 2.5 mm hex key parallel to the motor shaft for the lower screw. Use a slim 2.5 mm ball-end key rated for at least 21° off-axis toward the motor-side cheek for the upper screw. Loosen each only enough to slide, starting at a quarter turn. Keep both nuts engaged.
+3. Put the removable cam on a 3 mm hex key. Looking in from the cover, point the thick side up and left, away from the upper screw. Insert its small round pin into the recess beside that screw. Turn counterclockwise in small increments to take up slack. The eccentric pushes the upper screw head along the slots. Stop when snug. Never force the cam against the slot end.
+4. Hold the cam while snugging the lower screw. Back the cam off, withdraw it in its starting orientation and tighten the upper screw. Recheck both clamps and belt alignment. The screws hold the setting. **Remove the tool before operating the drive.**
+5. Check free travel with the drive unloaded, replace the cover and test slow reversals before adding load. Stop if teeth skip or the shaft lifts. The slots allow 2.8 mm of travel. Use only enough to take up slack.
 
 ## Final assembly
 

@@ -1,6 +1,6 @@
 # Calibration and limitations
 
-The drive is an untested prototype. Start with the head supported and the telescope removed. Verify direction, switch behavior and physical travel before powered operation. Set conservative current and travel limits inside ±5°. The reduction increases the force available in a jam.
+The first 9:1 prototype skipped motor belt teeth on loaded reversal. The reinforced revision and its removable tension tool have CAD checks only. Start with the head supported and the telescope removed. Verify direction, switch behavior and physical travel before powered operation. Set conservative current and travel limits inside ±5°. The reduction increases the force available in a jam.
 
 ## Altitude calibration
 
@@ -14,6 +14,10 @@ If your baseline is a direct-coupled screw with a 48 mm drop, the starting steps
 - Reported minimum gaps include cradle to yoke 0.6 mm, motor belt to block 0.6 mm, middle 48T to screw 48T 0.8 mm, 48T to yoke 0.8 mm, middle 48T to cover 0.85 mm, cradle to coupler 1.0 mm, cradle to cover 6.3 mm, drive block to azimuth hub 1.5 mm
 - The block goes in, the cover slides on, and the screws can be reached with the [assembly sequence](altitude.md)
 - Physical checks still needed include heat, vibration, screws, belt stretch, both axes moving at once, and real sizes of the coupler, motor and 16T
+
+With the cover removed, a Ø3.4 mm driver envelope clears the lower passage at the center and both travel limits. The left M3 × 12 screw tip clears the screw pulley by 3.275 mm in CAD. Check actual screw length and free rotation before applying power.
+
+The new bearing caps are retention stops with clearance. They do not preload the intermediate shaft. The nominal 1 mm shim gives 0.6 mm vertical clearance at the crown, and the 1.4 mm shim gives 0.2 mm. Check the printed cover clearance and clamp security. The CAD checks cannot predict belt tension or load-induced flex.
 
 ## Preliminary engineering estimates
 

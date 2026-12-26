@@ -54,13 +54,15 @@ The controller list assumes an assembled OAE board. All four OAE driver position
 
 ## Screws and bolts
 
-The base uses **36 screws and bolts plus 26 nuts** in the fastener tables, including the six head attachment screws. The full accessory set adds 12 screws and six nuts. These counts exclude the barrel nut, heat-set insert, jack nut and set screws supplied with pulleys and couplers. Rows marked **Verify** are included at their modeled sizes. Check them before ordering.
+The base uses **40 screws and bolts plus 25 nuts** in the fastener tables, including the six head attachment screws. The full accessory set adds 12 screws and six nuts. These counts exclude the barrel nut, heat-set insert, jack nut and set screws supplied with pulleys and couplers. Rows marked **Verify** are included at their modeled sizes. Check them before ordering.
 
 | Qty | Part | Use and fit |
 | ---: | --- | --- |
 | 3 | M3 × 8 socket screw | OAE PCB. Check post depth. |
 | 2 | M3 × 8 socket screw | ALT motor ears. |
-| 5 | M3 × 16 socket screw | Two AZ motor and two ALT cover plus one underside GPS post. Tap one cover hole M3. |
+| 4 | M3 × 8 socket screw | Two per intermediate bearing cap, into tapped plastic. |
+| 1 | M3 × 12 socket screw | Left ALT cover hole when facing the cover. Tap both cover holes M3 in the drive block. |
+| 4 | M3 × 16 socket screw | Two AZ motor, right ALT cover and underside GPS post. |
 | 7 | M4 × 8 socket screw | Six saddle joint and one underside AZ lid screw. Ø7 × 4 heads. |
 | 4 | M4 × 16 socket screw | Housing lid from above. |
 | 4 | M4 × 30 socket screw | **Verify.** ALT rear block. Check seating and thread reach. |
@@ -73,7 +75,7 @@ The base uses **36 screws and bolts plus 26 nuts** in the fastener tables, inclu
 
 | Qty | Part | Use and fit |
 | ---: | --- | --- |
-| 6 | M3 hex nut | Two ALT motor, one cover, two AZ motor and one GPS lid post. |
+| 5 | M3 hex nut | Two ALT motor, two AZ motor and one GPS lid post. |
 | 12 | M4 hex nut | Six saddle, four rear block and two drive block. Saddle requires 7 across flats × 3.2. |
 | 2 | M5 hex nut | AZ hub. 8 across flats × 4. |
 | 2 | M5 × 0.8 thin hex nut | AZ screw thrust stack. 8 across flats × 2.7. |
@@ -141,6 +143,7 @@ Select [common](../stl/common) and **one** matching set, [left](../stl/left) or 
 | Common | [cover](../stl/common/cover.stl) | Print one |
 | Common | [cradle](../stl/common/cradle.stl) | Print one |
 | Common | [drive-block](../stl/common/drive-block.stl) | Print one |
+| Common | [motor-service](../stl/common/motor-service.stl) | Two caps, two nut keepers and the removable cam |
 | Common | [rear-block](../stl/common/rear-block.stl) | Print one |
 | Common | [shims-and-spacers](../stl/common/shims-and-spacers.stl) | Select one shim pair and two spacers |
 | Common | [yoke](../stl/common/yoke.stl) | Print one |

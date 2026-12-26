@@ -1,8 +1,10 @@
 """One-piece drive block for the 9:1 drive. Holds the motor, both middle shaft bearings and the screw's front bearing.
 Goes in from above 5.5 mm left of its place, then slides right into the yoke's motor pocket."""
 
-from geometry import bbox, box, cq, cut, cx, cz, m, onx, polygon, tr, union
+from bearing_caps import with_pilots
+from geometry import bbox, box, cq, cut, cx, cz, m, union
 from layout import C1, QK, X1, X2, XE, E, F, I, K, M, S, at, loop9, yy, zz
+from service import COVER_Y, COVER_Z, PIVOT, SEAT, SLOPES
 
 SLIDE = 5.55  # sideways travel when it goes in
 WF = 17.8  # front of the motor wall
@@ -156,7 +158,45 @@ cap9 = cap9.cut(
     .val()
 )
 brace = yzp([(-1.5, 76), (15.4, 76), (15.4, 92), (-1.5, 92)], 40.2, 4.5)
-body9 = union(wall, pad, leg, root, side, spine, front, toe, hump, nose, cap9, brace)
+# Leave both sides clear for coupler keys.
+# Continue the middle bearing support down past the coupling. The rail
+# joins the existing M4 foot. Load the screw pulley vertically before
+# installing the middle shaft, as the side is now closed.
+buttress = yzp(
+    [
+        (-9, 108),
+        (-16.5, 100.5),
+        (-16.5, 76),
+        (-22, 76),
+        (-22, 103),
+        (-10, 115),
+        (-9, 115),
+    ],
+    6.4,
+    7.4,
+)
+# Tie the rear upright to the front mounting pad below the screw head.
+# The wheel and its hub load vertically, so keep the outer rail continuous.
+rail = union(box(23.75, -25.25, 76, 37.5, 6.5, 10.5), box(11, -23, 76, 12, 7, 10.5))
+# Provide a full bearing surface for the removable eccentric tool.
+socket_boss = cut(cx(4.85, F, SEAT - F, *PIVOT), box(15, 39.3, 114, 14, 10, 10))
+body9 = union(
+    wall,
+    pad,
+    leg,
+    root,
+    side,
+    spine,
+    front,
+    toe,
+    hump,
+    nose,
+    cap9,
+    brace,
+    buttress,
+    rail,
+    socket_boss,
+)
 
 
 def slot(r, z, x, x1):  # round-bottomed slot, open at the top
@@ -202,38 +242,53 @@ cutters = [
     at(S, 7.7, -10, 31.9),
     at(S, 11.0, 21.8, 8.0),
     at(S, 17.3, 28.7, 40.2 - 28.7),
-    box((21.8 + 40.2) / 2, yy - 20, zz, 18.4, 40, 60),
-    box((28.7 + 40.2) / 2, yy - 20, 70, 11.5, 40, 30),
+    box(25.3, yy - 5.5, zz, 7.0, 11.0, 60),
+    box(34.45, yy - 8.65, zz, 11.5, 17.3, 60),
     at(S, 8.13, 40.1, 45.75 - 40.1),
     at(S, 6.2, 45, 2.0),
     at(S, 3.1, 45, 6),
     slid(M, 7.3, F - 1, WF - F + 2),
     slid(M, 7.6, WF - 0.01, 29.0 - WF),
 ]
-for p in E:
+for i, p in enumerate(E):
     cutters += [
         slid(p, 1.75, F - 1, 11),
         slid(p, 4.4, F - 1.4, 1.65),
-        slid(p, 3.2, -3, F + 2),
+        slid(p, 4.65, 5.8, 4.1),
+        slid(p, 3.15, SEAT, 6.0),
     ]
+
+
+def passage(i):
+    # Extrude the whole slot on a bias so the driver clears at both limits.
+    u, v = SLOPES[i]
+    start = SEAT + 1.75
+    wire = max(slid(E[i], 1.97, start, 1).Faces(), key=lambda f: f.Center().x)
+    return cq.Solid.extrudeLinear(
+        wire.outerWire().translate((-1, 0, 0)), [], (40, u * 40, v * 40)
+    )
+
+
 cutters += [
-    slid(E[1], 2.9, WF - 2.7, 5),
-    slid(E[0], 2.9, WF - 2.7, 2.65, IN, 10.0),
-]  # upper nut goes in from the front, lower one slides up a slot from underneath
+    passage(0),
+    passage(1),
+    # Stage the lower screw from below before mounting the motor.
+    box(21.1, E[0][0], 74, 12.2, 6.5, E[0][1] - 74),
+    cx(3.25, SEAT, 12.2, *E[0]),
+    cx(2.62, 11.3, 5, *PIVOT),
+    cx(6.64, SEAT, 6, *PIVOT),
+]
 for x, y in FEET:
     cutters += [cz(2.22, 75, 20, x, y)]
 cutters += [
     cz(4.35, 86.5, 40, *FEET[1]),
     box(45, -29.6, 86.5, 20, 20, 40),
 ]  # the left screw head sits on an open pad
-# Existing cover screws: captive nut on the motor side, tapped pilot on the other. Pockets for the yoke's two bumps are long enough for the slide.
-nutpocket = tr(onx(polygon(0, 0, 0, 5.85, 2.8)), (41.2, 15, 81.5))
-b = nutpocket.BoundingBox()
+# Both M3 cover screws thread into plastic. Preserve the two
+# underside reliefs independently of the screw locations for the old yoke.
 cutters += [
-    nutpocket,
-    box(42.6, 15, 75, 2.8, 5.85, 6.5),
-    cx(1.75, 38, 12, 15, 81.5),
-    cx(1.3, 40.6, 12, -15, 81.5),
+    cx(1.3, 36.4, 14, COVER_Y, COVER_Z),
+    cx(1.3, 40.55, 12, -COVER_Y, COVER_Z),
     box(42.63, 15 + SLIDE / 2, 75, 3.1, 6.2 + SLIDE, 3.9),
     box(42.63, -15 + SLIDE / 2, 75, 3.1, 6.2 + SLIDE, 3.9),
 ]
@@ -241,12 +296,12 @@ cutters += [
 cutters += [box(12, 25.9, 75, 60, 8.0, 3.7), box(32.3, 25.9, 75, 7.4, 8.0, 20)]
 cutters += [
     *[cz(18.9, 75, 2.5, 0, q) for q in (0, SLIDE / 2, SLIDE)],
-    yzp([(-31, 75.9), (-26.8, 75.9), (-29.2, 78.3), (-31, 78.3)], 30, 25),
+    yzp([(-31, 75.9), (-26.8, 75.9), (-29.2, 78.3), (-31, 78.3)], 0, 55),
     yzp([(33.4, 75.9), (34.6, 75.9), (34.6, 77.2)], -20, 80),
 ]
 body9 = cut(body9, *cutters).clean()
 parts9 = sorted(body9.Solids(), key=lambda s: -s.Volume())
-body9 = parts9[0]
+body9 = with_pilots(parts9[0])
 spacer = cut(
     cz(3.9, 0, 1.1), cz(2.6, -1, 3)
 )  # two, between each middle bearing and its pulley. They set where the belts run

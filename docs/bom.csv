@@ -24,7 +24,9 @@ Rods and traveling nuts,1,M5 × 0.8 brass heat-set insert,Required,"AZ. Length 1
 Rods and traveling nuts,2,Ø5 × 7 alignment pins,Optional,Saddle to housing. Use shaft offcuts.,
 Screws and bolts,3,M3 × 8 socket screw,Required,OAE PCB. Check post depth.,
 Screws and bolts,2,M3 × 8 socket screw,Required,ALT motor ears.,
-Screws and bolts,5,M3 × 16 socket screw,Required,Two AZ motor and two ALT cover plus one underside GPS post. Tap one cover hole M3.,
+Screws and bolts,4,M3 × 8 socket screw,Required,Intermediate shaft bearing caps.,
+Screws and bolts,1,M3 × 12 socket screw,Required,Left ALT cover hole when facing the cover. Tap both cover holes M3 in the drive block.,
+Screws and bolts,4,M3 × 16 socket screw,Required,"Two AZ motor, right ALT cover and underside GPS post.",
 Screws and bolts,7,M4 × 8 socket screw,Required,Six saddle joint and one underside AZ lid screw. Ø7 × 4 heads.,
 Screws and bolts,4,M4 × 16 socket screw,Required,Housing lid from above.,
 Screws and bolts,4,M4 × 30 socket screw,Verify,ALT rear block. Check seating and thread reach.,
@@ -32,7 +34,7 @@ Screws and bolts,2,M4 × 35 socket screw,Verify,ALT drive block. Confirm clearan
 Screws and bolts,6,M5 × 16 socket screw,Verify,Cradle to head only. Nominal 9 grip leaves 7 engagement. Verify actual tapped depth before use.,
 Screws and bolts,2,M5 × 35 socket screw,Required,Two-bolt azimuth hub.,
 Screws and bolts,1,M12 × 100 socket bolt,Required,ALT pivot. Ø18 × 12 head and 60 smooth shank.,
-Nuts,6,M3 hex nut,Required,"Two ALT motor, one cover, two AZ motor and one GPS lid post.",
+Nuts,5,M3 hex nut,Required,"Two ALT motor, two AZ motor and one GPS lid post.",
 Nuts,12,M4 hex nut,Required,"Six saddle, four rear block and two drive block. Saddle requires 7 across flats × 3.2.",
 Nuts,2,M5 hex nut,Required,AZ hub. 8 across flats × 4.,
 Nuts,2,M5 × 0.8 thin hex nut,Required,AZ screw thrust stack. 8 across flats × 2.7.,
@@ -77,6 +79,7 @@ Prints - common,1,214-upper-washer-catch.stl,Required,Print one,https://github.c
 Prints - common,1,215-tripod-saddle.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/215-tripod-saddle.stl
 Prints - common,1,cover.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/cover.stl
 Prints - common,1,cradle.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/cradle.stl
+Prints - common,1,motor-service.stl,Required,Two caps plus two nut keepers and a removable cam,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/motor-service.stl
 Prints - common,1,drive-block.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/drive-block.stl
 Prints - common,1,rear-block.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/rear-block.stl
 Prints - common,1,shims-and-spacers.stl,Required,Select one shim pair and two spacers,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/shims-and-spacers.stl

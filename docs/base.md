@@ -2,7 +2,7 @@
 
 ## Screen orientation
 
-Look from the rear thrust block toward the curved motor cover. Use [common](../stl/common) plus either [left](../stl/left) (+Y) or [right](../stl/right) (−Y, original). Parts 028, 037 and 200 must all come from the same side. The [altitude guide](altitude.md) covers the six unnumbered prints in the common folder.
+Look from the rear thrust block toward the curved motor cover. Use [common](../stl/common) plus either [left](../stl/left) (+Y) or [right](../stl/right) (−Y, original). Parts 028, 037 and 200 must all come from the same side. The [altitude guide](altitude.md) covers the seven unnumbered prints in the common folder.
 
 The instructions below describe the original right-hand assembly. For the left-hand assembly, apply the [left-side installation notes](left.md) as you go. The GPS cover, GPS carrier, tripod saddle and yoke are interchangeable.
 

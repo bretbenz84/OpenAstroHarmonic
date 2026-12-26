@@ -1,10 +1,11 @@
 """Cover for the 9:1 drive: one smooth rounded shell over the pulleys. Its edges meet the yoke's roof and rounded rim, and its
 back edge is a shallow curve just behind the middle 48T, well clear of the cradle. Below Z 109 it uses the common skirt, with the right wall
-shortened beside the motor pocket. Slides on from the front and uses the same two M3x16 screws."""
+shortened beside the motor pocket. Slides on from the front and uses M3x12 left and M3x16 right, viewed from the cover."""
 
 import numpy as np
-from geometry import bbox, box, cq, cut, cz, source
+from geometry import bbox, box, cq, cut, cx, cz, source
 from layout import WR, I
+from service import COVER_SEAT, COVER_Y, COVER_Z
 
 WALL = 2.4  # roof thickness
 ROOF, RIM = 117.9, 6.0  # the yoke's roof height and rim rounding, so the seams line up
@@ -86,8 +87,23 @@ inner = rounded(
 R_ = (HALF**2 + BOW**2) / (2 * BOW)
 back = cut(box(0, 0, 60, 60, 90, 120), cz(R_, 50, 140, BACK + R_, 0))
 shell = cut(outer, back, inner).clean()
-lower = source("cover-skirt")
-hood9 = lower.fuse(shell).clean().cut(box(25.5, 36, 70, 11.2, 8, 45.5)).clean()
+# Restore the smooth skirt under both original bosses. Keep the two
+# head recesses symmetric and clear the projecting left M4 mounting pad.
+patch = box(56, 0, 75, 16, 41, 24)
+wall = cz(62, 76.35, 25).cut(cz(59.25, 75, 28))
+lower = source("cover-skirt").cut(patch).fuse(wall.intersect(patch)).clean()
+for y in (-COVER_Y, COVER_Y):
+    boss = cx(4.65, 48.5, 14, y, COVER_Z)
+    web = box(55.5, y, COVER_Z, 14, 3.4, 14.5)
+    support = boss.fuse(web).intersect(cz(61.5, 75, 26))
+    if y < 0:
+        support = support.cut(box(49, -25.55, 75, 3, 10, 24))
+    lower = lower.fuse(support).cut(
+        cx(1.75, 47, 15, y, COVER_Z),
+        cx(3.35, COVER_SEAT, 12, y, COVER_Z),
+    )
+assert lower.Volume() > 10000
+hood9 = lower.fuse(shell).cut(box(25.5, 36, 70, 11.2, 8, 45.5))
 hs = sorted(hood9.Solids(), key=lambda s: -s.Volume())
 hood9 = hs[0]
 lip = max(
@@ -99,6 +115,6 @@ lip = max(
     key=lambda e: e.BoundingBox().zmax,
 )
 hood9 = hood9.fillet(1.8, [lip])  # soft back edge
-assert hood9.isValid() and len(hood9.Solids()) == 1
+assert hood9.Volume() > 19000 and hood9.isValid() and len(hood9.Solids()) == 1
 if __name__ == "__main__":
     print(bbox(hood9), "pieces", [round(s.Volume()) for s in hs], "crest", CREST)

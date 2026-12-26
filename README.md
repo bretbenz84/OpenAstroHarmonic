@@ -25,14 +25,16 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 
 | Screen | Shared prints | Matching screen parts |
 | --- | --- | --- |
-| Left (+Y) | [19 common files](stl/common) | [Left housing, lid and display carrier](stl/left) |
-| Right (−Y, original) | [19 common files](stl/common) | [Right housing, lid and display carrier](stl/right) |
+| Left (+Y) | [20 common files](stl/common) | [Left housing, lid and display carrier](stl/left) |
+| Right (−Y, original) | [20 common files](stl/common) | [Right housing, lid and display carrier](stl/right) |
 
-**Use the common folder plus one side only.** A fully equipped build uses 22 of the 25 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
+**Use the common folder plus one side only.** A fully equipped build uses 23 of the 26 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
 
 Both versions use the same yoke, tripod saddle 215 and 9:1 drive. If you already built one version, [switching sides](docs/base.md#screen-orientation) requires just the three matching prints. Check the sensor orientation and GPS cable before closing the housing.
 
 **Optional ZXS17 cover** · The [windowless cover without the electronics bay](stl/optional/zxs17-solid-no-bay.stl) fits either screen layout. It replaces the stock head cover and measures 113 × 140 × 118 mm. Check the internal wiring clearance before printing.
+
+**9:1 motor service upgrade** · Print the [braced drive block](stl/common/drive-block.stl) and [matching cover](stl/common/cover.stl) together. Reuse the 60 mm drop yoke and [five small parts](stl/common/motor-service.stl). Facing the cover, fit an M3 × 12 on the left and an M3 × 16 on the right. Remove the cover to reach the lower motor screw with a straight key. Follow the [revised installation and tensioning steps](docs/altitude.md#drive-block-and-belts).
 
 ## Build guides
 
