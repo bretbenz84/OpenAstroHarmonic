@@ -45,18 +45,15 @@ def make_body():
     print("shell", s.isValid(), flush=True)
     for x, y in [(53, -33.5), (-19, -33.5), (49.4, 33.5)]:
         s = cut(union(s, cz(4.5, 6, 5, x, y)), cz(1.4, 3, 12, x, y))
-    s = union(s, box(37.2, -51, 6, 9, 18, 24, 1), box(49, 47.5, 6, 7, 9, 36, 1))
+    s = union(s, box(49, 47.5, 6, 7, 9, 36, 1))
     for x, y in [
-        (37.2, -44),
         (-54.75, -40.6),
         (-32, -57.4),
         (32.7, 57.4),
         (49, 44),
     ]:
-        post = cz(5, 6, 36, x, y)
-        s = union(s, post)
-        if (x, y) != (37.2, -44):
-            s = cut(s, cz(1.8, 25, 20, x, y))
+        s = union(s, cz(5, 6, 36, x, y))
+        s = cut(s, cz(1.8, 25, 20, x, y))
     # Cable mouths kept on the +X wall.
     s = union(s, cx(8.4, 56.8, 5.35, -31, 26))
     s = cut(

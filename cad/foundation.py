@@ -165,8 +165,12 @@ rim = pad + 0.5
 angles = [0, 50, 110, 180, 230, 310]
 sites = [xy(46, a) for a in angles]
 deck = gps_pads(source("housing-shell"), 1)
-for x, y in [(37.2, 44), (-16, 57.4)]:
-    deck = union(deck, cz(1.95, 24, 18, x, y))
+# The right-hand reference shell includes the retired GPS lid post and web.
+# Trim to the original inner wall before adding the underside screw seat.
+corner_void = union(cz(26.3, 7, 36, 33, 33), box(32, 49.3, 7, 2, 20, 36))
+deck = cut(deck, cz(5, 7, 36, 37.2, 44),
+           box(37.2, 51, 7, 9, 18, 23, 1).intersect(corner_void))
+deck = union(deck, cz(1.95, 24, 18, -16, 57.4))
 deck = service_housing(deck)
 deck = union(deck, cz(12, seam, 7 - seam))
 deck = cut(deck, cz(7.2, -1, 3.8))
