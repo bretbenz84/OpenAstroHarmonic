@@ -2,7 +2,7 @@
 
 from geometry import around, box, cq, cut, cx, cz, onx, ony, polygon, tr, union, Z
 from electronics import reinforced
-from foundation import lid as original_lid, sites, pocket, service_housing
+from foundation import lid as original_lid, sites, pocket, service_housing, gps_pads
 import fairing_left as fairing
 
 
@@ -67,17 +67,7 @@ def make_body():
         cx(3.625, 54, 18, -31, 26),
         tr(onx(polygon(0, 0, 54, 11.35, 4.95)), (0, -31, 26)),
     )
-    for x in [0.6, 17.4]:
-        support = union(
-            box(x, -41.6, 6, 9.4, 7.2, 7.5, 0.65),
-            box(x, -40.85, 6, 9.4, 8.7, 4.5, 0.65),
-        )
-        s = cut(
-            union(s, support),
-            tr(around(polygon(0, 0, 8.2, 5.85, 2.8), 90), (x, -42, 0)),
-            box(x, -45, 8.2, 5.9, 6, 2.8),
-            cz(1.7, 6.7, 9, x, -42),
-        )
+    s = gps_pads(s, -1)
     cuts = [
         corner(79.1, 0, 39.7, 29.5, 29.5, 8, 1),
         corner(79.1, 0, 33.7, 24.5, 24.5, 12, 2.5),

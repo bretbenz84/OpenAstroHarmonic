@@ -145,13 +145,26 @@ def valid(s):
     assert s.isValid() and len(s.Solids()) == 1
 
 
+def gps_pads(housing, side):
+    """Build the carrier feet on the left or refill the right shell's nut slots."""
+    for x in (0.6, 17.4):
+        housing = union(
+            housing,
+            box(x, side * 41.6, 6, 9.4, 7.2, 7.5, 0.65),
+            box(x, side * 40.85, 6, 9.4, 8.7, 4.5, 0.65),
+        )
+        # M3 x 10 through a 4 mm foot. Leave 1 mm below the screw tip.
+        housing = cut(housing, cz(1.3, 6.5, 8, x, side * 42))
+    return housing
+
+
 rise = 6.0
 seam = 0.5
 pad = -rise
 rim = pad + 0.5
 angles = [0, 50, 110, 180, 230, 310]
 sites = [xy(46, a) for a in angles]
-deck = source("housing-shell")
+deck = gps_pads(source("housing-shell"), 1)
 for x, y in [(37.2, 44), (-16, 57.4)]:
     deck = union(deck, cz(1.95, 24, 18, x, y))
 deck = service_housing(deck)
