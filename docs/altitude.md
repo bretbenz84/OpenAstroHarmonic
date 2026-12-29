@@ -8,7 +8,7 @@ These are prototype slicer settings. Check bed contact, shrinkage, supported sur
 
 | File | Print |
 |---|---|
-| yoke | As exported, upright, **6 walls, 50 %**, inspect the cheek and pocket overhangs in your slicer |
+| yoke | As exported, upright, **6 walls, 50 %**, leave the right motor pocket support-free. Its two 45° slopes replace the flat bridge. Check the other cheek overhangs in the slicer preview |
 | drive-block | As exported, flat side down, **8 walls, 100 %**. Check the hub recess, lower screw window and key tunnel for bridging. Keep supports out of the tool paths. |
 | motor-service | Print all five pieces as oriented, solid with a small brim. Verify the cam socket and nut fit before assembly. |
 | cover | As exported, open side down, 3 walls, 20 %, supports inside |

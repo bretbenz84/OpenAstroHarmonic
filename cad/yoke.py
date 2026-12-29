@@ -5,16 +5,26 @@ from geometry import bbox, box, cq, tr
 from tower import yoke as oldyoke
 
 YP = 41.4  # how far right the motor pocket reaches. The wall was at 35
+# Upright print. Two 45° planes meet over the motor shoulder. The
+# first rises from the back wall to Z118.15 at Y35. The second rises
+# from the forward end, keeping the roof below the cheek bevel.
 pocket = (
-    cq.Workplane("XZ", origin=(0, YP, 0))
-    .polyline(
-        [(-10.5, 78.6), (30.4, 78.6), (30.4, 107.5), (19.5, 115.2), (-10.5, 115.2)]
-    )
+    cq.Workplane("YZ", origin=(-10.5, 0, 0))
+    .polyline([(34, 78.6), (YP - 3, 78.6), (YP, 81.6),
+               (YP, 118.15 - (YP - 35)), (34, 119.15)])
     .close()
-    .extrude(YP - 34.0)
+    .extrude(30.4 + 10.5)
     .val()
 )
-pocket = cq.Workplane(obj=pocket).edges(">Y and |X").chamfer(3.0).val()
+# Angle the forward plane in plan to clear the upper key and cam.
+# The horizontal gradient (0.8, 0.6) has length 1, preserving 45°.
+end_trim = (
+    cq.Workplane(cq.Plane(origin=(0, 35, 129.25), normal=(0.8, 0.6, 1)))
+    .rect(100, 100)
+    .extrude(50)
+    .val()
+)
+pocket = pocket.cut(end_trim)
 relief = box(31.1, -9.9, 72.0, 18.2, 25.8, 6.0)
 # The left foot hole and its nut pocket, moved with their shape unchanged.
 near = box(

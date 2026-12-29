@@ -14,6 +14,20 @@ def read(path):
         assert count and path.stat().st_size == 84 + 50 * count, path
         triangles = np.fromfile(f, dtype="<3f4,(3,3)<f4,<u2")["f1"].astype(float)
     assert np.isfinite(triangles).all(), path
+    if path.name == "yoke.stl":
+        # Inspect the full motor pocket ceiling in upright print coordinates.
+        x, y, z = triangles.mean(axis=1).T
+        roof = triangles[
+            (x > -10.5) & (x < 30.4) & (y > 35) & (y < 41.4)
+            & (z > 49) & (z < 73)
+        ]
+        normals = np.cross(roof[:, 1] - roof[:, 0], roof[:, 2] - roof[:, 0])
+        down = normals[normals[:, 2] < 0]
+        # The projected area guards against a missing roof or stale selection.
+        assert np.isclose(-down[:, 2].sum() / 2, 40.9 * 6.4), path
+        assert np.all(np.linalg.norm(down[:, :2], axis=1) >= -down[:, 2] * 0.9999), (
+            path, "Motor pocket roof below 45 degrees"
+        )
     volume = (
         np.einsum(
             "ij,ij->", triangles[:, 0], np.cross(triangles[:, 1], triangles[:, 2])
