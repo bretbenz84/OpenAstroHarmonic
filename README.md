@@ -32,6 +32,11 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 
 Both versions use the same yoke, tripod saddle 215 and 9:1 drive. **Upgrading from screws installed inside the housing?** Replace both 028 and 215 together. The [six saddle screws now enter from below](docs/base.md#tripod-and-housing) so the electronics can stay enclosed during saddle removal. With the current saddle, [switching sides](docs/base.md#screen-orientation) requires just the three matching prints. Check the sensor orientation and GPS cable before closing the housing.
 
+**Choose one GPS antenna cover (011)** for either screen layout. Keep housing 028, lid 037 and the original screws.
+
+- **NEO-6M** — Use the [original 011 cover](stl/common/011-GPS-cover-unfilled.stl) included in the common set.
+- **DORHEA ATGM336H** — For the 20 × 6 mm antenna, skip the common 011 and print the [optional cover](stl/optional/ATGM336H/011-ATGM336H.stl). See the [installation guide](stl/optional/ATGM336H/README.md) and [STEP model](stl/optional/ATGM336H/011-ATGM336H.step). The receiver board needs a separate mount.
+
 **Optional ZXS17 cover** · The [windowless cover without the electronics bay](stl/optional/zxs17-solid-no-bay.stl) fits either screen layout. It replaces the stock head cover and measures 113 × 140 × 118 mm. Check the internal wiring clearance before printing.
 
 **9:1 motor service upgrade** · Use the [reinforced drive block](stl/common/drive-block.stl) with the [matching bearing caps and wide nut holders](stl/common/motor-service.stl). Reuse the 60 mm yoke and two-screw cover. The fixed Ø16 seats take no curved shims. Check your existing cam in the [optional socket sample](stl/optional/cam-test.stl) before printing the block. Follow the [updated tapping and installation steps](docs/altitude.md#drive-block-and-belts).
