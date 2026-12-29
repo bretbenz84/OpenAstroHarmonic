@@ -34,7 +34,7 @@ Both versions use the same yoke, tripod saddle 215 and 9:1 drive. **Upgrading fr
 
 **Optional ZXS17 cover** · The [windowless cover without the electronics bay](stl/optional/zxs17-solid-no-bay.stl) fits either screen layout. It replaces the stock head cover and measures 113 × 140 × 118 mm. Check the internal wiring clearance before printing.
 
-**9:1 motor service upgrade** · Print the [braced drive block](stl/common/drive-block.stl) and [matching cover](stl/common/cover.stl) together. Reuse the 60 mm drop yoke and [five small parts](stl/common/motor-service.stl). Facing the cover, fit an M3 × 12 on the left and an M3 × 16 on the right. Remove the cover to reach the lower motor screw with a straight key. Follow the [revised installation and tensioning steps](docs/altitude.md#drive-block-and-belts).
+**9:1 motor service upgrade** · Use the [reinforced drive block](stl/common/drive-block.stl) with the [matching bearing caps and wide nut holders](stl/common/motor-service.stl). Reuse the 60 mm yoke and two-screw cover. The fixed Ø16 seats take no curved shims. Check your existing cam in the [optional socket sample](stl/optional/cam-test.stl) before printing the block. Follow the [updated tapping and installation steps](docs/altitude.md#drive-block-and-belts).
 
 ## Build guides
 
@@ -47,7 +47,7 @@ Both versions use the same yoke, tripod saddle 215 and 9:1 drive. **Upgrading fr
 | Configure motion and understand the design estimates | [Calibration and limitations](docs/validation.md) |
 | Edit the CAD or regenerate the STLs | [Source and verification](docs/development.md) |
 
-Download the [complete project ZIP](https://github.com/bretbenz84/OpenAstroHarmonic/archive/refs/heads/main.zip) to keep the files together. STL dimensions are in millimeters. Print one of each selected file. See the BOM for optional parts. The small-parts file includes alternative shim pairs and a spare spacer.
+Download the [complete project ZIP](https://github.com/bretbenz84/OpenAstroHarmonic/archive/refs/heads/main.zip) to keep the files together. STL dimensions are in millimeters. Print one of each selected file. See the BOM for optional parts. The spacer file includes one spare ring.
 
 The OAE controller uses two TMC2209 modules for RA and DEC and two A4988 modules for ALT and AZ. Check which modules are included with your board. The harmonic drive head, tripod and telescope are external to this project.
 

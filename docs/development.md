@@ -14,7 +14,7 @@ python cad/check.py
 
 On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell. Keep Python assertions enabled. Clearance checks can take several minutes.
 
-The exporter writes assembly-coordinate STEP solids under `build/` and bed-oriented meshes under `build/stl/common/`, `build/stl/left/` and `build/stl/right/`. It leaves the distributed STLs untouched. Run `python cad/base.py` for the 13 numbered common parts and both three-part screen sets. The shim pairs and spacer copies are laid out in Python for a single print.
+The exporter writes assembly-coordinate STEP solids under `build/` and bed-oriented meshes under `build/stl/common/`, `build/stl/left/` and `build/stl/right/`. It leaves the distributed STLs untouched. Run `python cad/base.py` for the 13 numbered common parts and both three-part screen sets. The cam fit sample goes in `build/stl/optional/`.
 
 ## Source map
 
@@ -26,7 +26,7 @@ The exporter writes assembly-coordinate STEP solids under `build/` and bed-orien
 | electronics | GPS plate and cap, USB trim and display bracket |
 | bearings | Hub, pedestal, locating rings, catch, pivot washers and AZ slider |
 | tower, yoke | Pivot cheeks, rotor, motor pocket and drive-block anchors |
-| layout, block, service, bearing_caps | Belt pitch lengths, pulley alignment, motor slot, bearing seats, shims, removable bearing caps and motor adjustment tools |
+| layout, block, service, wide_keeper, bearing_caps | Belt pitch lengths, pulley alignment, motor slot, fixed bearing seats, removable bearing caps and motor adjustment tools |
 | cradle, rear, cover | Head interface, barrel nut travel, thrust seats and curved motor cover |
 | base, export, meshes | STEP and STL output and print orientation |
 | check | Assembly, tool access and motion checks |

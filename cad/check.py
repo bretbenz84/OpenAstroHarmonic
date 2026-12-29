@@ -92,17 +92,16 @@ caps = [cap625(False), cap625(True)]
 tops = cq.Compound.makeCompound(caps + [retention_screw(i) for i in range(4)])
 if part_ in ("all", "caps"):
     for j, bearing in enumerate((mb, mf)):
-        for t in (0.6, 0.8, 1.0, 1.2, 1.4):
-            print(
-                "cap",
-                j,
-                "shim",
-                t,
-                gap(f"cap{j}/{t}", caps[j], mv(bearing, 0, 0, t - 1), 0.19),
-            )
-        gap(f"land{j}", caps[j], body9)
+        for obj in (body9, caps[j]):
+            assert gap("race", obj, bearing) == 0
+        assert gap("land", caps[j], body9) == (0.10 if j else 0.0)
     for k, obj in {**parts, "cover": hood9, "yoke": yoke9}.items():
-        print("bearing caps", k, gap(f"top / {k}", tops, obj, 0.05), flush=True)
+        print(
+            "bearing caps",
+            k,
+            gap(f"top / {k}", tops, obj, 0 if k.startswith("middle bearing") else 0.05),
+            flush=True,
+        )
     for z in (1, 5, 10, 20):
         gap(
             f"cap drop{z}",
@@ -127,7 +126,12 @@ if part_ in ("all", "fit"):
             n,
             {
                 k: gap(
-                    n + " / " + k, s, q, 0.0 if (k, n) == ("motor", "block") else 0.04
+                    n + " / " + k,
+                    s,
+                    q,
+                    0.0
+                    if n == "block" and (k == "motor" or k.startswith("middle bearing"))
+                    else 0.04,
                 )
                 for k, q in parts.items()
             },

@@ -82,7 +82,7 @@ Prints - common,1,cradle.stl,Required,Print one,https://github.com/bretbenz84/Op
 Prints - common,1,motor-service.stl,Required,Two caps plus two nut keepers and a removable cam,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/motor-service.stl
 Prints - common,1,drive-block.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/drive-block.stl
 Prints - common,1,rear-block.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/rear-block.stl
-Prints - common,1,shims-and-spacers.stl,Required,Select one shim pair and two spacers,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/shims-and-spacers.stl
+Prints - common,1,spacers.stl,Required,Use two axial spacers and keep one spare,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/spacers.stl
 Prints - common,1,yoke.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/yoke.stl
 Prints - left,1,028-left-electronics-housing.stl,Choose one side,Left screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/left/028-left-electronics-housing.stl
 Prints - left,1,037-left-lid.stl,Choose one side,Left screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/left/037-left-lid.stl
@@ -90,3 +90,4 @@ Prints - left,1,200-left-display-carrier.stl,Optional,Left screen only · option
 Prints - right,1,028-electronics-housing.stl,Choose one side,Right screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/028-electronics-housing.stl
 Prints - right,1,037-bridge-face-down.stl,Choose one side,Right screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/037-bridge-face-down.stl
 Prints - right,1,200-reinforced-display-carrier.stl,Optional,Right screen only · optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/200-reinforced-display-carrier.stl
+Prints - optional,1,cam-test.stl,Optional,Check cam pin fit,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/optional/cam-test.stl

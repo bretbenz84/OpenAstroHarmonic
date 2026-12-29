@@ -50,6 +50,12 @@ for directory, total in [("common", 20), ("left", 3), ("right", 3)]:
             if delta > 0.02 or diff > 0.0005:
                 errors.append((path.name, delta, diff, bounds, fresh))
         print(f"{path.name:44} {volume / 1000:8.3f} cm³")
+sample = Path("optional/cam-test.stl")
+bounds, volume = read(ROOT / "stl" / sample)
+if args.rebuilt:
+    fresh, v = read(ROOT / "build/stl" / sample)
+    assert np.max(abs(fresh - bounds)) < 0.02 and abs(v / volume - 1) < 0.0005
+print("Optional cam fit sample passed.")
 if errors:
     raise SystemExit(f"Bounds or volume mismatch: {errors}")
 print("26 base STL files passed. Each orientation uses 20 common and 3 matching files.")

@@ -5,22 +5,28 @@ from layout import I
 
 LAND = I[1] + 4
 SCREWS = ((7.55, -8.85), (14.25, 18.35), (47.55, -8.85), (47.55, 13.55))
-LEVELS = (122.0, 122.0, 120.15, 120.15)
+LEVELS = (119.25, 122.0, 119.25, 119.25)
+
+
+# Split through the shaft axis. Keep the offset rear screw on its high
+# pedestal above the lead housing. The high foot seats flush, the low feet allow 0.10 mm take-up.
+Z = I[1]
+GAP = 0.10
 
 
 def with_pilots(s):
-    # Lower just the two front lands for head clearance under the sloping hood.
-    front_trim = box(48.2, 3, LAND - 1.0, 7.4, 34, 12)
     return cut(
-        s, front_trim, *(cz(1.3, z - 9, 10, x, y) for (x, y), z in zip(SCREWS, LEVELS))
-    )
+        s,
+        box(48.2, 3, Z, 7.4, 34, 12),
+        box(9, -2, Z, 18, 29.6, 12),
+        *(cz(1.3, z - 9, 10, x, y) for (x, y), z in zip(SCREWS, LEVELS)),
+    ).clean()
 
 
 def bridge(front):
-    # Provide 0.2 mm crown clearance even on the thickest (1.4) shims.
     if front:
         x = 44.72
-        a = box(48.06, 2.0, LAND - 1, 6.68, 28.4, 4.55, 0.85)
+        a = box(48.06, 2.0, Z + GAP, 6.68, 28.4, LAND - 1 + 4.55 - Z - GAP, 0.85)
         roof = (
             cq.Workplane("XZ", origin=(0, 12, 0))
             .polyline([(x, LAND - 1), (x, 126.95), (49.5, 124.22), (49.5, LAND - 1)])
@@ -32,14 +38,15 @@ def bridge(front):
         ids = (2, 3)
     else:
         a = union(
-            box(7.3, 4.9, LAND, 6.6, 34.2, 6.9, 0.8),
+            box(7.3, 4.9, Z + GAP, 6.6, 34.2, LAND + 6.9 - Z - GAP, 0.8),
             box(13.1, 18.35, LAND, 9.0, 7.3, 6.9, 0.8),
         )
+        a = cut(a, box(10, 20, 110, 20, 14.8, LAND - 110))
         ids = (0, 1)
     for i in ids:
         x, y = SCREWS[i]
         a = cut(a, cz(1.72, 114, 16, x, y), cz(3.12, LEVELS[i], 10, x, y))
-    return cut(a, cx(8.2, 0, 55, I[0], I[1] + 0.4))
+    return cut(a, cx(8.0, 0, 55, *I)).clean()
 
 
 def retention_screw(i):

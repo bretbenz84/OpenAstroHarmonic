@@ -17,7 +17,7 @@ If your baseline is a direct-coupled screw with a 48 mm drop, the starting steps
 
 With the cover removed, a Ø3.4 mm driver envelope clears the lower passage at the center and both travel limits. The left M3 × 12 screw tip clears the screw pulley by 3.275 mm in CAD. Check actual screw length and free rotation before applying power.
 
-The new bearing caps are retention stops with clearance. They do not preload the intermediate shaft. The nominal 1 mm shim gives 0.6 mm vertical clearance at the crown, and the 1.4 mm shim gives 0.2 mm. Check the printed cover clearance and clamp security. The CAD checks cannot predict belt tension or load-induced flex.
+The fixed Ø16 split seats and caps contact the intermediate bearing outer races in CAD. The shaft sits 1.12 mm higher than in the previous bare saddles. Verify smooth rotation, cap security, cam retention and both belt tensions on the cooled print. The earlier strength estimates do not validate the revised motor wall.
 
 ## Preliminary engineering estimates
 

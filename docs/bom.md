@@ -123,7 +123,7 @@ The base uses **40 screws and bolts plus 25 nuts** in the fastener tables, inclu
 
 ## Printed parts
 
-Select [common](../stl/common) and **one** matching set, [left](../stl/left) or [right](../stl/right). See [screen orientation](base.md#screen-orientation). Print each selected STL once in the supplied orientation. The shim file includes five matching pairs from 0.6 to 1.4 mm and three spacer rings. Install one pair and two rings. Start with 1.0 mm shims.
+Select [common](../stl/common) and **one** matching set, [left](../stl/left) or [right](../stl/right). See [screen orientation](base.md#screen-orientation). Print each selected STL once in the supplied orientation. Install two spacer rings and keep the third as a spare.
 
 | Set | File | Use |
 | --- | --- | --- |
@@ -142,10 +142,11 @@ Select [common](../stl/common) and **one** matching set, [left](../stl/left) or 
 | Common | [215-tripod-saddle](../stl/common/215-tripod-saddle.stl) | Print one |
 | Common | [cover](../stl/common/cover.stl) | Print one |
 | Common | [cradle](../stl/common/cradle.stl) | Print one |
+| Optional | [cam-test](../stl/optional/cam-test.stl) | Check cam pin fit before printing the drive block |
 | Common | [drive-block](../stl/common/drive-block.stl) | Print one |
 | Common | [motor-service](../stl/common/motor-service.stl) | Two caps, two nut keepers and the removable cam |
 | Common | [rear-block](../stl/common/rear-block.stl) | Print one |
-| Common | [shims-and-spacers](../stl/common/shims-and-spacers.stl) | Select one shim pair and two spacers |
+| Common | [spacers](../stl/common/spacers.stl) | Use two axial spacers and keep one spare |
 | Common | [yoke](../stl/common/yoke.stl) | Print one |
 | Left | [028-left-electronics-housing](../stl/left/028-left-electronics-housing.stl) | Left screen only |
 | Left | [037-left-lid](../stl/left/037-left-lid.stl) | Left screen only |

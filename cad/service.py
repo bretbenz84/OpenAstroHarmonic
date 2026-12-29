@@ -78,17 +78,21 @@ def ear_nut(i, t):
     return tr(cut(nut_shape(i, 5.5, 2.4), cx(1.5, -1, 5)), (7.4, *move(E[i], t)))
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def lower_keeper():
+    from wide_keeper import wide_keeper
+
+    return wide_keeper(0, 0, move, nut_shape)
+
+
 def keeper(i, t=0):
-    # Flat back against the can prevents rotation. The nut bears directly
-    # on the steel ear. A 1 mm floor keeps it in the pocket while loosened.
-    p = move(E[i], t)
-    blank = cx(4.32, 6.1, 3.55, *p)
-    return cut(
-        blank,
-        cx(14.22, 5, 6, *move(K, t)),
-        cx(1.85, 5, 6, *p),
-        tr(nut_shape(i, 5.8, 4), (7.05, *p)),
-    )
+    k = lower_keeper()
+    if i:
+        k = rot(k, X, 180, (0, *K))
+    return tr(k, (0, *move((0, 0), t)))
 
 
 def service_set():
@@ -100,7 +104,7 @@ def service_set():
         return tr(s, (x - (q.xmin + q.xmax) / 2, -(q.ymin + q.ymax) / 2, -q.zmin))
 
     return cq.Compound.makeCompound(
-        [flat(rot(keeper(i), Y, -90), x) for i, x in enumerate((-13, 0))]
+        [flat(rot(keeper(i), Y, -90), x) for i, x in enumerate((-28, -5))]
         + [flat(rot(eccentric(), Y, 90), 13)]
-        + [tr(q, (-13, 10, 0)) for q in flat_caps()]
+        + [tr(q, (-13, 22, 0)) for q in flat_caps()]
     )

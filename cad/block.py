@@ -12,8 +12,7 @@ FEET = [
     (44.0, -24.0),
     (41.0, 27.0),
 ]  # the left one sits in front of the screw's 48T so a driver reaches it
-SHIM = 1.0  # curved printed shim under each middle bearing. Thicker tightens the screw belt
-RS = 8.12  # radius of the round bearing seats
+RS = 8.0  # fixed 16 mm split bearing seats
 BD = (M[0] - I[0], M[1] - I[1])
 BD = (BD[0] / C1, BD[1] / C1)  # the motor slides along this line to tighten its belt
 IN, OUT = -1.6, 1.2  # toward the middle shaft to loosen, away to tighten
@@ -47,49 +46,59 @@ Iy, Iz = I
 LEG = (
     Iz - 6 - (15.3 - Iy - 3.2)
 )  # the wall's left arm is 45 degrees underneath, so it needs no support
-LIP, LZ = (
-    10.2,
-    Iz - SHIM - RS * m.cos(m.radians(46)),
-)  # short lip that carries the rear seat's round floor up its right side to 46 degrees
+
+
 # Motor wall, tied to the floor and the leg beside the coupler
-wall = fil(
-    yzp(
-        [
-            (-0.4, 76),
-            (33.0, 76),
-            (34.2, 77.2),
-            (34.2, 79.6),
-            (40.2, 85.6),
-            (40.2, 113.6),
-            (28.0, 113.6),
-            (22.8, Iz + 4),
-            (Iy - 15.3, Iz + 4),
-            (Iy - 15.3, Iz - 6),
-            (-3.2, LEG),
-            (-0.4, LEG - 2.8),
-        ],
-        F,
-        WF - F,
-    ),
-    cq.selectors.NearestToPointSelector((14.3, 40.2, 113.6)),
-    3.0,
-)
-pad = yzp(
-    [
-        (20.0, 76),
-        (33.0, 76),
+# A continuous rounded shoulder dips below the yoke pocket at Y35.
+# The sloping web fills the former gap between the boss and the bearing tower.
+def shoulder(x, length, short=False):
+    pts = [
+        (20 if short else -0.4, 76),
+        (33, 76),
         (34.2, 77.2),
         (34.2, 79.6),
         (40.2, 85.6),
-        (40.2, 110.6),
-        (37.2, 113.6),
-        (28.0, 113.6),
-        (22.8, Iz + 4),
-        (20.0, Iz + 4),
-    ],
-    WF - 0.01,
-    19.7 - WF,
-)  # thicker beside the middle 48T
+        (40.2, 112.05),
+        (37.85, 114.4),
+        (34.65, 114.4),
+        (31.15, Iz + 4),
+        (24, Iz + 4),
+    ]
+    pts += (
+        [(20, Iz + 4)]
+        if short
+        else [(Iy - 15.3, Iz + 4), (Iy - 15.3, Iz - 6), (-3.2, LEG), (-0.4, LEG - 2.8)]
+    )
+    s = yzp(pts, x, length)
+    for y, z, r in [
+        (40.2, 112.05, 1.75),
+        (37.85, 114.4, 1.75),
+        (34.65, 114.4, 1.15),
+        (31.15, Iz + 4, 4.5),
+    ]:
+        e = min(
+            [e for e in s.Edges() if e.BoundingBox().xlen > length - 0.001],
+            key=lambda e: m.hypot(e.Center().y - y, e.Center().z - z),
+        )
+        s = s.Solids()[0].fillet(r, [e])
+    return s
+
+
+wall = shoulder(F, WF - F)
+pad = shoulder(WF - 0.01, 19.7 - WF + 0.01, True)
+# Add backing to the blind socket. Existing ear, can and keeper reliefs
+# are cut through the extension at their original positions.
+back = yzp([(22.5, 110.1), (33.5, 110.1), (33.5, 120), (22.5, 120)], 10.1, 0.8)
+back = back.intersect(shoulder(10.1, 0.8, True))
+# Grow the rear extension from the wall at 51.3 degrees above horizontal.
+back = cut(
+    back,
+    cq.Workplane("XZ", origin=(0, 35, 0))
+    .polyline([(10, 109), (11, 109), (11, 110.15), (10, 111.40)])
+    .close()
+    .extrude(14)
+    .val(),
+)
 leg = yzp(
     [
         (-0.4, 76),
@@ -100,10 +109,8 @@ leg = yzp(
         (9.4, 91.5),
         (9.4, 99),
         (9.4, 101),
-        (LIP, 101),
-        (LIP, LZ),
-        (Iy + 3.0, LZ),
-        (Iy + 3.0, Iz + 4),
+        (16.3, 101),
+        (16.3, Iz + 4),
         (Iy - 15.3, Iz + 4),
         (Iy - 15.3, Iz - 6),
         (-3.2, LEG),
@@ -178,9 +185,19 @@ buttress = yzp(
 # Tie the rear upright to the front mounting pad below the screw head.
 # The wheel and its hub load vertically, so keep the outer rail continuous.
 rail = union(box(23.75, -25.25, 76, 37.5, 6.5, 10.5), box(11, -23, 76, 12, 7, 10.5))
-# Provide a full bearing surface for the removable eccentric tool.
-socket_boss = cut(cx(4.85, F, SEAT - F, *PIVOT), box(15, 39.3, 114, 14, 10, 10))
+# Rear web wraps behind the outer race and rises into the offset top
+# screw pad. The sloping root grows rearwards 2.4 mm over 2.4 mm Z.
+web = box(3, 7.9, 99, 3, 16.8, Iz + 4 - 99)
+web = cut(
+    web,
+    cq.Workplane("XZ", origin=(0, 18, 0))
+    .polyline([(1, 98), (5, 98), (5, 99), (3.9, 99), (1, 101.9)])
+    .close()
+    .extrude(20)
+    .val(),
+)
 body9 = union(
+    web,
     wall,
     pad,
     leg,
@@ -195,7 +212,7 @@ body9 = union(
     brace,
     buttress,
     rail,
-    socket_boss,
+    back,
 )
 
 
@@ -204,7 +221,7 @@ def slot(r, z, x, x1):  # round-bottomed slot, open at the top
 
 
 def seat(x, x1):
-    return slot(RS, Iz - SHIM, x, x1)  # the curved shim lies on the round floor
+    return slot(RS, Iz, x, x1)
 
 
 # The motor's wire box, at both ends of its travel. Leaves 1.3 mm past its end for the wires, which come out there under the lip
@@ -225,13 +242,13 @@ WIREBOX = [wirebox(t) for t in (IN, 0, OUT)]
 cutters = [
     box(34, 40, 70, 31.4, 15.2, 60),
     at(K, 14.5, -12, F + 12.25),  # motor can, with room to slide
-    slid(K, 14.4, F - 8, 8.25),
+    slid(K, 14.4, 1, F - 0.75),
     *WIREBOX,
     seat(5.35, 10.95),
     seat(44.55, 50.55),
-    slot(3.4, Iz, 3, 6),
+    slot(4.4, Iz, 1, 5.2),
+    slot(6.9, Iz, 4.85, 5.5),
     slot(3.4, Iz, 49.5, 52.5),
-    box(4.18, Iy + 10, Iz - 3.4, 2.36, 20, 20),
     at(I, 11.2, F - 0.01, 18.75 - F),
     box((F + 18.75) / 2, Iy, Iz, 18.75 - F + 0.02, 22.4, 40),
     at(I, 17.2, 17.9, 29.3 - 17.9),
@@ -269,14 +286,32 @@ def passage(i):
     )
 
 
+# The front lip slopes away from both flat clamping faces. A tangent
+# arc clears the eccentric, followed by a ramp below the upper bolt.
+edge = (
+    cq.Workplane("YZ", origin=(SEAT, 0, 0))
+    .moveTo(23.86, 128)
+    .lineTo(23.86, 113)
+    .radiusArc((27.9, 113 - m.sqrt(6.64**2 - 2.6**2)), -6.64)
+    .lineTo(36.3, 103.30)
+    .lineTo(43, 102.8)
+    .lineTo(43, 128)
+    .close()
+    .val()
+)
+ramp = cq.Solid.extrudeLinear(edge, [], (6, 0, -7.5))
 cutters += [
     passage(0),
     passage(1),
     # Stage the lower screw from below before mounting the motor.
     box(21.1, E[0][0], 74, 12.2, 6.5, E[0][1] - 74),
     cx(3.25, SEAT, 12.2, *E[0]),
-    cx(2.62, 11.3, 5, *PIVOT),
-    cx(6.64, SEAT, 6, *PIVOT),
+    # Nominal line fit and a small entry chamfer, no change to the printed tool.
+    cx(2.45, 11.3, 4.0, *PIVOT),
+    cq.Solid.makeCone(2.45, 2.75, 0.30, cq.Vector(14.75, *PIVOT), cq.Vector(1, 0, 0)),
+    # Open, common access pocket. Remove the delicate fins between
+    # the eccentric swing and screw recess while keeping the bolt land.
+    ramp,
 ]
 for x, y in FEET:
     cutters += [cz(2.22, 75, 20, x, y)]
@@ -305,28 +340,3 @@ body9 = with_pilots(parts9[0])
 spacer = cut(
     cz(3.9, 0, 1.1), cz(2.6, -1, 3)
 )  # two, between each middle bearing and its pulley. They set where the belts run
-
-
-def shim(
-    t,
-):  # crescent on end, as printed: outside fits the seat, inside fits the bearing, t thick in the middle
-    s = cut(cz(RS - 0.04, 0, 4.9), cz(8.03, -1, 7, 0, t))
-    return s.intersect(
-        cq.Workplane("XY")
-        .polyline([(0, 2), (-12, -10), (12, -10)])
-        .close()
-        .extrude(5)
-        .val()
-    )
-
-
-shims = {t: shim(t) for t in (0.6, 0.8, 1.0, 1.2, 1.4)}
-if __name__ == "__main__":
-    print(
-        bbox(body9),
-        body9.isValid(),
-        "pieces",
-        [round(s.Volume(), 1) for s in parts9],
-        round(body9.Volume() / 1000, 1),
-        "cm3",
-    )
