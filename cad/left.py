@@ -2,7 +2,7 @@
 
 from geometry import around, box, cq, cut, cx, cz, onx, ony, polygon, tr, union, Z
 from electronics import reinforced
-from foundation import lid as original_lid, sites, pocket, service_housing, gps_pads
+from foundation import lid as original_lid, saddle_housing, pocket, service_housing, gps_pads
 import fairing_left as fairing
 
 
@@ -108,9 +108,7 @@ def make_body():
     for x in (-9.45, 6.75):
         s = cut(union(s, cz(2.4, 2.7, 1.4, x, 46.75)), cz(0.82, 1, 5, x, 46.75))
     s = cut(s, pocket(0, -1, 5.2), pocket(1, -1, 5.2))
-    return cut(
-        s, *[t for x, y in sites for t in (cz(2.28, -1, 8, x, y), cz(4, 2.7, 6, x, y))]
-    )
+    return saddle_housing(s, left=True)
 
 
 studs = [(-13.5, 50.9), (29.5, 44.5)]

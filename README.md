@@ -30,7 +30,7 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 
 **Use the common folder plus one side only.** A fully equipped build uses 23 of the 26 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
 
-Both versions use the same yoke, tripod saddle 215 and 9:1 drive. If you already built one version, [switching sides](docs/base.md#screen-orientation) requires just the three matching prints. Check the sensor orientation and GPS cable before closing the housing.
+Both versions use the same yoke, tripod saddle 215 and 9:1 drive. **Upgrading from screws installed inside the housing?** Replace both 028 and 215 together. The [six saddle screws now enter from below](docs/base.md#tripod-and-housing) so the electronics can stay enclosed during saddle removal. With the current saddle, [switching sides](docs/base.md#screen-orientation) requires just the three matching prints. Check the sensor orientation and GPS cable before closing the housing.
 
 **Optional ZXS17 cover** · The [windowless cover without the electronics bay](stl/optional/zxs17-solid-no-bay.stl) fits either screen layout. It replaces the stock head cover and measures 113 × 140 × 118 mm. Check the internal wiring clearance before printing.
 

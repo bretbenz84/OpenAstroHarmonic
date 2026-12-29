@@ -221,49 +221,50 @@ for i in range(2):
 print(
     "Reference lid, M12, pad, stem, pin sockets and six driver paths clear", flush=True
 )
-# Socket screws from inside empty housing, M4 nuts from the tripod side.
-# M4x8, diameter 7 x 4 head, nut AF7 x 3.2. All heights in assembly coordinates.
-head_z = 2.7
-nut_z = -1.95
+# M4 x 8 socket screws enter from below. Flats face the left MPU recess.
+head_z = -1.60
+nut_z = 3.05
 length = 8.0
+
+
+def saddle_hex(x, y, af, height):
+    return rot(polygon(x, y, nut_z, af, height), Z, 30, (x, y, 0))
+
+
+def saddle_housing(body, left=False):
+    for x, y in sites:
+        body = cut(body, cz(2.28, -1, 8, x, y), saddle_hex(x, y, 7.4, 4.05))
+    if left:
+        # Open the 0.083 mm sliver to the MPU recess above the nut shoulder.
+        body = cut(body, box(-11.8, sites[2][1], 4.1, 1, 3.2, 3))
+    for x, y in sites:
+        clear(body, saddle_hex(x, y, 7, 45), "nut insertion")
+        clear(body, cz(2, head_z, length, x, y), "screw entry")
+        assert vol(body, polygon(x, y, nut_z, 7, 3.2)) > 1
+    return body
+
+
+deck = saddle_housing(deck)
 bolts = []
 nuts = []
 for x, y in sites:
-    screw = union(cz(2, head_z - length, length, x, y), cap(3.5, head_z, 4, 3, x, y))
-    nut = cut(polygon(x, y, nut_z - 3.2, 7, 3.2), cz(2.01, -7, 8, x, y))
+    foot = cut(foot, cz(2.28, -7, 9, x, y), cz(4, -7, 7 + head_z, x, y))
+    head = cap(3.5, head_z, 4, 3, x, y).mirror("XY", (0, 0, head_z))
+    screw = union(cz(2, head_z, length, x, y), head)
+    nut = cut(saddle_hex(x, y, 7, 3.2), cz(2.01, -7, 16, x, y))
     bolts.append(screw)
     nuts.append(nut)
-deck = cut(
-    deck,
-    *[
-        tool
-        for x, y in sites
-        for tool in (cz(2.28, -1, 8, x, y), cz(4, head_z, 6, x, y))
-    ],
-)
-foot = cut(
-    foot,
-    *[
-        tool
-        for x, y in sites
-        for tool in (cz(2.28, -7, 9, x, y), polygon(x, y, -7, 7.4, 7 + nut_z))
-    ],
-)
+    clear(foot, screw, "saddle screw")
+    clear(foot, cz(3.5, -45, 45 + head_z, x, y), "head insertion")
+    assert screw.BoundingBox().zmin > pad
+    assert nut.BoundingBox().zmax <= screw.BoundingBox().zmax < 7
+
 valid(deck)
 valid(foot)
 clear(deck, foot, "seam")
 clear(deck, lid, "lid")
 clear(foot, tripod, "tripod")
-for (x, y), s, n in zip(sites, bolts, nuts):
-    clear(deck, s, "head")
-    clear(foot, s, "shank")
-    clear(foot, n, "nut")
-    clear(foot, polygon(x, y, -45, 7, 45 + nut_z), "nut insertion")
-    clear(deck, cz(3.5, head_z, 45, x, y), "head insertion")
-    clear(foot, cz(2, head_z - length, 7, x, y), "screw entry")
-    assert vol(foot, rot(n, Z, 30, (x, y, 0))) > 1
-    assert n.BoundingBox().zmin >= s.BoundingBox().zmin > pad
-    assert s.BoundingBox().zmax < 7
+
 
 def lid_hardware(left=False):
     """Bottom-entry GPS screw and AZ screw, four top screws, GPS post nut."""

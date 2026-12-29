@@ -19,7 +19,7 @@ The instructions below describe the original right-hand assembly. For the left-h
 | 175, 177 | USB frame and optional blank | Fit the frame inside and the removable blank outside. |
 | 200 | Display carrier | Check the screen, header and cable clearances before tightening. |
 
-**Service access.** Print 028 and 037 as a matched pair for your screen side. The original outline and saddle 215 are unchanged. The four remaining top screws are M4 × 16. Two screws enter from below outside the saddle.
+**Service access.** Print 028 and 037 as a matched pair for your screen side. Use the bottom-entry saddle 215 with the matching bottom-entry housing. The four remaining top screws are M4 × 16. Two screws enter from below outside the saddle.
 
 - With the lid off, slide a standard M3 hex nut (5.5 mm across flats, 2.4 mm thick) into the lower slot of the GPS post from the USB and power end (+X). Use tweezers and seat the nut against the stop. The slot is 5.85 mm wide and 2.85 mm high. Check alignment through the screw hole before assembly. The upper side slot accepts the separate GPS cover nut.
 - Fit an M3 × 16 socket screw from below the GPS corner with a 2.5 mm hex key. Fit an M4 × 8 from below the AZ motor into the printed pilot with a 3 mm hex key. Check screw length and dry-fit both before installing electronics.
@@ -31,7 +31,11 @@ The instructions below describe the original right-hand assembly. For the left-h
 
 1. Test the saddle against the tripod. The interface assumes a Ø112 mm recess inside a Ø126 mm rim, a 0.5 mm step, a Ø64.7 × 4.4 mm shoulder and a Ø28.8 × 23.5 mm stem. Check both mating lands for rocking.
 2. Insert the M12 tripod nut from above before closing the seam. The measured nut is 18.75 mm across flats and 9.85 mm high. Check drawbolt engagement and clearance for up to 7 mm projection above the rim.
-3. Use six M4 × 8 socket screws from inside the empty housing and six nuts from the tripod side. The model assumes Ø7 × 4 heads and 7 mm across flats × 3.2 mm nuts. Two further sockets accept optional Ø5 × 7 locating pins. One socket is slotted. Check that nothing protrudes below the mating surface.
+3. Use housing 028 and saddle 215 from the same revision. Fit six M4 nuts (7 mm across flats × 3.2 mm) into the 7.4 mm hex pockets inside the empty housing. Fit the optional Ø5 × 7 locating pins, one in the slotted socket.
+4. Start six M4 × 8 socket screws **from below the saddle** with a 3 mm hex key. Snug evenly. Check that all Ø7 × 4 heads sit below the tripod pad (0.40 mm nominal recess). Verify full nut engagement and clearance below the electronics floor. The tips extend just 0.15 mm beyond the nuts in CAD.
+5. With screws seated, optionally tack the outer edges of each nut to the pocket with hot glue. Keep it below the floor and away from threads, bearing faces and the left-hand MPU6050 recess. Once cool, test removal and refitting before installing electronics. Check for spinning or loose nuts and rocking on the tripod.
+
+**Removing the saddle with the enclosure closed.** Unload, disconnect power and support the mount. Release the center drawbolt and lift the assembly off the tripod to expose the six screws. Support both halves, remove the screws from below and catch the M12 nut and pins when separating. Leave the lid screws in place.
 
 ## Electronics
 
