@@ -14,7 +14,7 @@ python cad/check.py
 
 On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell. Keep Python assertions enabled. Clearance checks can take several minutes.
 
-The exporter writes assembly-coordinate STEP solids under `build/` and bed-oriented meshes under `build/stl/common/`, `build/stl/left/` and `build/stl/right/`. It leaves the distributed STLs untouched. Run `python cad/base.py` for the 13 numbered common parts and both three-part screen sets. The cam fit sample goes in `build/stl/optional/`.
+The exporter writes assembly-coordinate STEP solids under `build/` and bed-oriented meshes under `build/stl/common/`, `build/stl/left/` and `build/stl/right/`. It leaves the distributed STLs untouched. Run `python cad/base.py` for the 13 numbered common parts and both three-part screen sets. The cam fit sample and screen blank go in `build/stl/optional/`. The screen blank script checks the insertion path and shoulder seating against both exported housings and checks both lids.
 
 ## Source map
 

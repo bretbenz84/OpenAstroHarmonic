@@ -2,7 +2,7 @@
 
 ## Screen orientation
 
-Look from the rear thrust block toward the curved motor cover. Use [common](../stl/common) plus either [left](../stl/left) (+Y) or [right](../stl/right) (−Y). Parts 028, 037 and 200 must all come from the same side. The [altitude guide](altitude.md) covers the seven unnumbered prints in the common folder.
+Look from the rear thrust block toward the curved motor cover. Use [common](../stl/common) plus either [left](../stl/left) (+Y) or [right](../stl/right) (−Y). Use matching parts 028 and 037. If fitting a display, choose carrier 200 from the same side. The [altitude guide](altitude.md) covers the seven unnumbered prints in the common folder.
 
 The instructions below describe the original right-hand assembly. For the left-hand assembly, apply the [left-side installation notes](left.md) as you go. The GPS cover, GPS carrier, tripod saddle and yoke are interchangeable.
 
@@ -37,11 +37,19 @@ The instructions below describe the original right-hand assembly. For the left-h
 
 **Removing the saddle with the enclosure closed.** Unload, disconnect power and support the mount. Release the center drawbolt and lift the assembly off the tripod to expose the six screws. Support both halves, remove the screws from below and catch the M12 nut and pins when separating. Leave the lid screws in place.
 
+## Screen blank
+
+For a build without a display, use one [screen blank](../stl/optional/screen-blank.stl) in place of the display, carrier 200, XIAO, packing and two M3 × 25 screws. Both housings take the same part.
+
+1. Print at 100% as supplied, wide back on the bed. The front face points up. No supports are needed.
+2. With power disconnected and the lid off, dry-fit from inside housing 028 before installing electronics. Push the smaller Ø33 mm face outward until the Ø35.8 mm flange rests against the internal shoulder. The front should sit flush with the outside wall, leaving the housing bevel visible. Check for first-layer flare if it binds.
+3. Hold the blank in place. Bridge its back edge to the inside wall with two small dabs of electronics-safe neutral-cure silicone on opposite sides. Keep silicone out of the visible seam. Let it cure fully before installing the electronics.
+
 ## Electronics
 
 - Install the MPU6050 with two M2 screws before the main board. The hole spacing is 16.2 mm. Fit the OpenAstroExplorer V1.0 board with three M3 screws before adding its 30-pin ESP32 and four driver modules (two TMC2209 and two A4988). Verify standoff depths.
 - Feed the wired power jack through from outside. The panel hole is Ø7.25 mm and the internal nut is 11 mm across flats × 1.9 mm thick. Check solder clearance. Seat the USB frame around the board connector.
-- Fit the Ø35.3 mm display glass and Ø38.01 mm board from inside, with the tab to the right. Allow for the 8.2 mm headers and the XIAO SAMD21 with USB down. The carrier uses two M3 × 25 screws. Protect the display flex and avoid pressing on the chips.
+- If using a display, fit the Ø35.3 mm display glass and Ø38.01 mm board from inside, with the tab to the right. Allow for the 8.2 mm headers and the XIAO SAMD21 with USB down. The carrier uses two M3 × 25 screws. Protect the display flex and avoid pressing on the chips.
 - For the ATGM336H, follow the [GPS installation guide](../stl/optional/ATGM336H/README.md). For the NEO-6M, mount the 36.56 × 25.95 mm GPS board on the inward face of 150 with four M3 × 8 screws and four rear nuts. Direct the header inward at the antenna end. For either screen orientation, hand-start two M3 × 10 screws through the feet into the Ø2.6 mm blind holes in housing 028. The screws form threads directly in the plastic. Tighten just until seated. The feet need no nuts. Route the coax clear of the lid and moving parts. The antenna cover takes two M3 × 10 screws and nuts. Its roof over the patch is 0.60 mm thick. Keep pressure off the ceramic.
 - Route the ALT motor lead through the lid toward the yoke. The harmonic drive harness exits at the case side and runs externally. Check cable travel before fitting the six lid screws.
 

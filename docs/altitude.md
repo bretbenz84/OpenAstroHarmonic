@@ -4,7 +4,7 @@ The seven unnumbered files in [common](../stl/common) include the complete upper
 
 ## Print settings
 
-Check bed contact, shrinkage, supported surfaces and bore sizes on the cooled prints.
+Use ASA-CF for the load-bearing parts. Check bed contact, shrinkage, supported surfaces and bore sizes on the cooled prints.
 
 | File | Print |
 |---|---|

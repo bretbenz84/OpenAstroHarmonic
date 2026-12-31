@@ -70,6 +70,13 @@ if args.rebuilt:
     fresh, v = read(ROOT / "build/stl" / sample)
     assert np.max(abs(fresh - bounds)) < 0.02 and abs(v / volume - 1) < 0.0005
 print("Optional cam fit sample passed.")
+blank = Path("optional/screen-blank.stl")
+bounds, volume = read(ROOT / "stl" / blank)
+assert np.allclose(bounds, [-17.9, -17.9, 0, 17.9, 17.9, 3.7], atol=0.01)
+if args.rebuilt:
+    fresh, v = read(ROOT / "build" / "stl" / blank)
+    assert np.max(abs(fresh - bounds)) < 0.02 and abs(v / volume - 1) < 0.0005
+print("Optional screen blank passed.")
 if errors:
     raise SystemExit(f"Bounds or volume mismatch: {errors}")
 print("26 base STL files passed. Each orientation uses 20 common and 3 matching files.")

@@ -7,6 +7,7 @@ from cradle import arm
 from geometry import BUILD, bbox, cq
 from meshes import export_meshes
 from rear import bridge
+from screen_blank import export_blank
 from yoke import yoke9
 
 if __name__ == "__main__":
@@ -25,3 +26,4 @@ if __name__ == "__main__":
 
     export_meshes()
     export_base()
+    export_blank()

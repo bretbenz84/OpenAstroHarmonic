@@ -4,7 +4,7 @@ Here **left** means the alternate +Y screen wall, opposite the original −Y wal
 
 ## Print selection
 
-Use the [common files](../stl/common) with these three [left-side parts](../stl/left). Do not mix the two lid and housing patterns.
+Use the [common files](../stl/common) with these three [left-side parts](../stl/left). Keep the lid and housing together. For a build without a display, replace 200 with the [screen blank](base.md#screen-blank) and skip step 4 below.
 
 | Original ID | Left-hand file | Bed face |
 | --- | --- | --- |

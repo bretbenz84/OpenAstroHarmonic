@@ -4,6 +4,8 @@ OpenAstroHarmonic is a 3D-printable, motorized wedge for [Zach Snow’s ZXS17 ha
 
 **Already built an [OpenAstroExplorer](https://wiki.openastrotech.com/OpenAstroExplorer)?** You have much of the hardware you’ll need. Check your controller, stepper motors and drivers against the [bill of materials](docs/bom.md) before ordering parts.
 
+**Recommended filament — ASA-CF (carbon-fiber-reinforced ASA).** Use it for the load-bearing parts, including the housing, lid, tripod saddle, yoke, cradle and drive blocks. Avoid PLA and PETG for these parts. Flex under load or distortion in heat can shift polar alignment. Print the GPS antenna cover (011) and receiver carrier (150) in **unfilled plastic**. Dry-fit bearings and hardware after the prints cool.
+
 ## Start here
 
 1. **Check compatibility.** The [bill of materials](docs/bom.md) covers one wedge. Supply your own ZXS17 head, tripod and drawbolt. The drive uses two 5 V 28BYJ-48 geared steppers. Two 16T-to-48T belt stages give altitude a 9:1 reduction. Azimuth uses a direct coupling to an M5 screw.
@@ -34,6 +36,8 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 | Right (−Y) | [20 common files](stl/common) | [Right housing, lid and display carrier](stl/right) |
 
 **Use the common folder plus one side only.** A fully equipped build uses 23 of the 26 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
+
+**Building without a screen?** Print one [screen blank](stl/optional/screen-blank.stl) instead of carrier 200. It fits either housing from the inside and sits flush with the outside wall. See [installation instructions](docs/base.md#screen-blank) and the [STEP model](stl/optional/screen-blank.step).
 
 Both layouts use the same yoke, tripod saddle 215 and 9:1 altitude drive. The [six saddle screws enter from below](docs/base.md#tripod-and-housing) so the electronics can stay enclosed during saddle removal. Check the sensor orientation and GPS cable before closing the housing.
 

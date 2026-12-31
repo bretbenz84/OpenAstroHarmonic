@@ -128,7 +128,7 @@ The base uses **40 screws and bolts plus 25 nuts** in the fastener tables, inclu
 | 1 | GPS receiver PCB | NEO-6M only. 36.56 × 25.95, hole pattern 31.56 × 20.95. |
 | 1 | GPS patch antenna with coax | NEO-6M only. 28.46 × 28.3 backing, 25.5 square ceramic. |
 | 1 | DORHEA ATGM336H kit | Alternative to NEO-6M. Check 13 × 16 PCB and 20.2 × 6.1 × 6.18 antenna. |
-| 1 | Electronics-safe neutral-cure silicone | ATGM336H receiver and antenna retention. |
+| 1 | Electronics-safe neutral-cure silicone | Retains the optional screen blank or the ATGM336H receiver and antenna. |
 | 1 | Accessory wiring kit | Headers, Dupont sockets and leads for installed modules. |
 | 1 | Display packing set | Two PCB pads, edge gasket and insulating film. Adjust to fit. |
 | 2 | M2 × 4 screw | MPU6050. Verify post depth. |
@@ -141,7 +141,7 @@ The base uses **40 screws and bolts plus 25 nuts** in the fastener tables, inclu
 
 | Qty | Part | Use and fit |
 | ---: | --- | --- |
-| 1 | Filament supply | Use slicer estimates for your settings. Use unfilled material for the GPS cap and carrier. |
+| 1 | Filament supply | ASA-CF recommended for structural parts. Use unfilled material for the GPS cap and carrier. Estimate quantities in your slicer. |
 | 1 | Compatible grease | ALT rod and barrel nut. |
 | 1 | Thread retention supplies | For the screw retaining nuts. Keep compound away from bearings and plastic. Check compatibility. |
 | 1 | Mounting tape | **Optional.** USB frame. Check fit against the connector. |
@@ -169,6 +169,7 @@ Select [common](../stl/common) and **one** matching set, [left](../stl/left) or 
 | Common | [215-tripod-saddle](../stl/common/215-tripod-saddle.stl) | Print one |
 | Common | [cover](../stl/common/cover.stl) | Print one |
 | Common | [cradle](../stl/common/cradle.stl) | Print one |
+| Optional | [screen-blank](../stl/optional/screen-blank.stl) | One for either housing without a display. [Fit instead of carrier 200](base.md#screen-blank). |
 | Optional | [cam-test](../stl/optional/cam-test.stl) | Check cam pin fit before printing the drive block |
 | Common | [drive-block](../stl/common/drive-block.stl) | Print one |
 | Common | [motor-service](../stl/common/motor-service.stl) | Two caps, two nut keepers and the removable cam |
