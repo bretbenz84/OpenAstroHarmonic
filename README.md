@@ -35,7 +35,13 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 
 **Use the common folder plus one side only.** A fully equipped build uses 23 of the 26 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
 
-Both versions use the same yoke, tripod saddle 215 and 9:1 drive. **Upgrading from screws installed inside the housing?** Replace both 028 and 215 together. The [six saddle screws now enter from below](docs/base.md#tripod-and-housing) so the electronics can stay enclosed during saddle removal. With the current saddle, [switching sides](docs/base.md#screen-orientation) requires just the three matching prints. Check the sensor orientation and GPS cable before closing the housing.
+Both layouts use the same yoke, tripod saddle 215 and 9:1 altitude drive. The [six saddle screws enter from below](docs/base.md#tripod-and-housing) so the electronics can stay enclosed during saddle removal. Check the sensor orientation and GPS cable before closing the housing.
+
+## 9:1 altitude drive
+
+Every build uses the [60 mm drop yoke](stl/common/yoke.stl), [drive block](stl/common/drive-block.stl) and [two-screw cover](stl/common/cover.stl). Print all five pieces in [motor-service.stl](stl/common/motor-service.stl) for the two bearing caps, two nut holders and belt tensioning cam. The Ø16 bearing seats take no curved shims. Use the [optional socket sample](stl/optional/cam-test.stl) to check cam fit before printing the block. Follow the [tapping and assembly instructions](docs/altitude.md#drive-block-and-belts).
+
+## Optional accessories
 
 **Choose one GPS antenna cover (011)** for either screen layout. Keep housing 028, lid 037 and the original screws.
 
@@ -43,8 +49,6 @@ Both versions use the same yoke, tripod saddle 215 and 9:1 drive. **Upgrading fr
 - **DORHEA ATGM336H** — For the 20 × 6 mm antenna, skip the common 011 and print the [optional cover](stl/optional/ATGM336H/011-ATGM336H.stl). See the [installation guide](stl/optional/ATGM336H/README.md) and [STEP model](stl/optional/ATGM336H/011-ATGM336H.step). The receiver board needs a separate mount.
 
 **Optional ZXS17 cover** · The [windowless cover without the electronics bay](stl/optional/zxs17-solid-no-bay.stl) fits either screen layout. It replaces the stock head cover and measures 113 × 140 × 118 mm. Check the internal wiring clearance before printing.
-
-**9:1 motor service upgrade** · Use the [reinforced drive block](stl/common/drive-block.stl) with the [matching bearing caps and wide nut holders](stl/common/motor-service.stl). Reuse the 60 mm yoke and two-screw cover. The fixed Ø16 seats take no curved shims. Check your existing cam in the [optional socket sample](stl/optional/cam-test.stl) before printing the block. Follow the [updated tapping and installation steps](docs/altitude.md#drive-block-and-belts).
 
 ## Build guides
 
@@ -65,7 +69,7 @@ See [credits and geometry terms](NOTICE.md) for the source designs.
 
 ## Firmware and software
 
-**The software comes from the earlier working mount.** The settings below preserve that build. The new 9:1 altitude drive changes how far the mount moves for a given motor command. Measure the new travel before enabling automatic corrections. See [altitude calibration](docs/validation.md).
+The included software settings come from an earlier mount. [Calibrate altitude travel](docs/validation.md#altitude-calibration) for the 9:1 drive and measure actual movement before enabling automatic corrections.
 
 ### Level the tripod
 
