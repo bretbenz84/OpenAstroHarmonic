@@ -1,6 +1,14 @@
 # Calibration and limitations
 
-The first 9:1 prototype skipped motor belt teeth on loaded reversal. The reinforced revision and its removable tension tool have CAD checks only. Start with the head supported and the telescope removed. Verify direction, switch behavior and physical travel before powered operation. Set conservative current and travel limits inside ±5°. The reduction increases the force available in a jam.
+## Loaded motion test · December 30, 2026
+
+**Passed on both axes.** The builder reported that the assembled Draft 28 wedge moved up and down in altitude and left and right in azimuth with all observing equipment and the counterweight installed.
+
+The direct drive previously stalled in altitude, and the first 9:1 prototype skipped motor belt teeth on loaded reversal. The current build demonstrated motion in all four directions. The test did not quantify payload mass, travel range, backlash, repeatability or long-term holding performance.
+
+## Initial setup
+
+Start with the head supported and the telescope removed. Verify direction, switch behavior and physical travel before powered operation. Set conservative current and travel limits inside ±5°. The reduction increases the force available in a jam.
 
 ## Altitude calibration
 

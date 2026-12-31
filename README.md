@@ -1,10 +1,15 @@
 # OpenAstroHarmonic
 
-OpenAstroHarmonic is a printable altitude and azimuth adjustment base designed for [Zach Snow’s ZXS17 3D Printable Harmonic Drive Equatorial Telescope Mount](https://www.printables.com/model/1616753-3d-printable-harmonic-drive-equatorial-telescope-m). It connects the ZXS17 head to an EQ6-style tripod.
+OpenAstroHarmonic is a 3D-printable, motorized wedge for [Zach Snow’s ZXS17 harmonic drive mount](https://www.printables.com/model/1616753-3d-printable-harmonic-drive-equatorial-telescope-m) and an EQ6-style tripod. It adjusts altitude and azimuth for polar alignment. The ZXS17 head handles tracking.
 
-This repository contains **Draft 28 with the 9:1 altitude drive**. Two 16-tooth pulleys each drive a 48-tooth pulley. Nine motor revolutions turn the M8 adjustment screw once. The screw sits 60 mm below the altitude pivot.
+**Draft 28 passed a [loaded motion test](docs/validation.md).** With all observing equipment and the counterweight installed, the wedge moved up and down in altitude and left and right in azimuth. Maximum payload, long-term holding and positioning accuracy remain unmeasured.
 
-**Prototype status** — The 9:1 assembly has been modeled but has no verified load rating. Check fit and retention on an unloaded bench assembly before considering a payload. The azimuth bearing catch and its lock need particular attention.
+## Start here
+
+1. **Check compatibility.** The [bill of materials](docs/bom.md) covers one wedge. Supply your own ZXS17 head, tripod and drawbolt. The drive uses two 5 V 28BYJ-48 geared steppers. Two 16T-to-48T belt stages give altitude a 9:1 reduction. Azimuth uses a direct coupling to an M5 screw.
+2. **Gather parts.** Use the [CSV checklist](docs/bom.csv) and [fastener totals](docs/bom.md#fastener-shopping-summary). Check rows marked **Verify** against your hardware before ordering or cutting.
+3. **Print one layout.** [Choose the screen side](#choose-your-screen-side), then select the common parts and matching housing and lid. The display, level sensor and GPS are optional.
+4. **Assemble and test unloaded.** Follow the [base](docs/base.md) and [altitude drive](docs/altitude.md) guides. Check [azimuth bearing retention](docs/base.md#azimuth-bearing-stack) before loading and [calibrate travel](docs/validation.md#altitude-calibration) before automatic corrections.
 
 ## Assembled mounts
 
@@ -60,7 +65,7 @@ See [credits and geometry terms](NOTICE.md) for the source designs.
 
 ## Firmware and software
 
-**The software comes from the earlier working mount. Draft 28 has not yet been printed or tested.** The settings below preserve that build. The new 9:1 altitude drive changes how far the mount moves for a given motor command. Measure the new travel before enabling automatic corrections. See [altitude calibration](docs/validation.md).
+**The software comes from the earlier working mount.** The settings below preserve that build. The new 9:1 altitude drive changes how far the mount moves for a given motor command. Measure the new travel before enabling automatic corrections. See [altitude calibration](docs/validation.md).
 
 ### Level the tripod
 

@@ -6,12 +6,35 @@ These quantities cover the OpenAstroHarmonic base, yoke, cradle and both adjustm
 
 **Drive summary** — Two geared steppers, no servos, four pulleys and two closed belts. The bearing count is **12 complete units** including the linear bearing and four thrust sets for the adjustment screws. All shaft and fastener dimensions are in millimeters. Screw lengths are measured under the head.
 
+## Before ordering
+
+1. Choose one [screen layout](base.md#screen-orientation). Print the common parts and the matching housing and lid. Add the matching display carrier only if fitting the screen.
+2. In the CSV, include **Required** and **Verify** rows. Confirm the five **Verify** dimensions against your hardware before buying or cutting. Choose one side for the rows marked **Choose one side**.
+3. Select accessories separately. The GPS quantities below assume the original receiver and patch antenna. For the [ATGM336H option](../stl/optional/ATGM336H/README.md), substitute its cover for 011 and plan a separate receiver mount instead of carrier 150.
+4. Check the [azimuth bearing catch](base.md#azimuth-bearing-stack) before loading. The build guide calls for a positive lock, but the parts list does not specify one.
+
+## Fastener shopping summary
+
+Quantities below combine repeated sizes from the installation tables. The last column lists extra hardware for the display, MPU6050 and original GPS assembly.
+
+| Hardware | Base | Add for all accessories |
+| --- | --- | --- |
+| M2 screws | None | 2 × 4 mm |
+| M3 socket screws | 9 × 8 mm, 1 × 12 mm, 4 × 16 mm | 4 × 8 mm, 4 × 10 mm, 2 × 25 mm |
+| M4 socket screws | 7 × 8 mm, 4 × 16 mm, 4 × 30 mm, 2 × 35 mm | None |
+| M5 socket screws | 6 × 16 mm, 2 × 35 mm | None |
+| M12 socket bolt | 1 × 100 mm | None |
+| Hex nuts | 5 M3, 12 M4, 2 M5, 2 M8, 2 M12 | 6 M3 |
+| Thin hex nuts | 2 M5 | None |
+
+Keep one M3 × 16 screw and one M3 nut for the underside lid post even if you omit GPS. Facing the ALT cover, use the 12 mm screw on the left and the 16 mm screw on the right. The longer screw can hit the left pulley.
+
 ## OAE board and electronics
 
 - [OpenAstroTech shop — OpenAstroExplorer PCB and electronics](https://shop.openastrotech.com/products/openastroexplorer-electronics). Check the selected option and contents. The PCB and electronics are available separately.
 - [OAE board fabrication files](https://github.com/OpenAstroTech/OpenAstroExplorer/tree/master/PCB) and [OpenAstroTech wiring and motor guide](https://wiki.openastrotech.com/en/Knowledge/Electronics). Check the board revision, motor wiring and driver configuration before connecting power.
 
-The controller list assumes an assembled OAE board. All four OAE driver positions are counted, including the two modules on the controller for right ascension (RA) and declination (DEC). The optional display, level sensor and GPS are separate additions. This prototype still needs a physical fit check, particularly the [bearing catch and its lock](base.md#azimuth-bearing-stack). A locking method has yet to be selected.
+The controller list assumes an assembled OAE board. All four OAE driver positions are counted, including the two modules on the controller for right ascension (RA) and declination (DEC). The optional display, level sensor and GPS are separate additions.
 
 
 ## Motors and transmission
@@ -128,6 +151,7 @@ Select [common](../stl/common) and **one** matching set, [left](../stl/left) or 
 | Set | File | Use |
 | --- | --- | --- |
 | Common | [011-GPS-cover-unfilled](../stl/common/011-GPS-cover-unfilled.stl) | Optional |
+| Optional | [011-ATGM336H](../stl/optional/ATGM336H/011-ATGM336H.stl) | Replaces the original 011 for the ATGM336H antenna |
 | Common | [046-az-guided-slider](../stl/common/046-az-guided-slider.stl) | Print one |
 | Common | [051-inner-race-pedestal](../stl/common/051-inner-race-pedestal.stl) | Print one |
 | Common | [056-two-bolt-hub](../stl/common/056-two-bolt-hub.stl) | Print one |

@@ -24,7 +24,7 @@ Rods and traveling nuts,1,M5 × 0.8 brass heat-set insert,Required,"AZ. Length 1
 Rods and traveling nuts,2,Ø5 × 7 alignment pins,Optional,Saddle to housing. Use shaft offcuts.,
 Screws and bolts,3,M3 × 8 socket screw,Required,OAE PCB. Check post depth.,
 Screws and bolts,2,M3 × 8 socket screw,Required,ALT motor ears.,
-Screws and bolts,4,M3 × 8 socket screw,Required,Intermediate shaft bearing caps.,
+Screws and bolts,4,M3 × 8 socket screw,Required,"Two per intermediate bearing cap, into tapped plastic.",
 Screws and bolts,1,M3 × 12 socket screw,Required,Left ALT cover hole when facing the cover. Tap both cover holes M3 in the drive block.,
 Screws and bolts,4,M3 × 16 socket screw,Required,"Two AZ motor, right ALT cover and underside GPS post.",
 Screws and bolts,7,M4 × 8 socket screw,Required,Six saddle joint and one underside AZ lid screw. Ø7 × 4 heads.,
@@ -64,13 +64,13 @@ Workshop supplies,1,Filament supply,Required,Use slicer estimates for your setti
 Workshop supplies,1,Compatible grease,Required,ALT rod and barrel nut.,
 Workshop supplies,1,Thread retention supplies,Required,For the screw retaining nuts. Keep compound away from bearings and plastic. Check compatibility.,
 Workshop supplies,1,Mounting tape,Optional,USB frame. Check fit against the connector.,
-Prints - common,1,011-GPS-cover-unfilled.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/011-GPS-cover-unfilled.stl
+Prints - common,1,011-GPS-cover-unfilled.stl,Optional,Original patch antenna only. Choose one cover.,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/011-GPS-cover-unfilled.stl
 Prints - common,1,046-az-guided-slider.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/046-az-guided-slider.stl
 Prints - common,1,051-inner-race-pedestal.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/051-inner-race-pedestal.stl
 Prints - common,1,056-two-bolt-hub.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/056-two-bolt-hub.stl
 Prints - common,1,079-east-pivot-washer.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/079-east-pivot-washer.stl
 Prints - common,1,081-west-pivot-washer.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/081-west-pivot-washer.stl
-Prints - common,1,150-GPS-receiver-carrier-unfilled.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/150-GPS-receiver-carrier-unfilled.stl
+Prints - common,1,150-GPS-receiver-carrier-unfilled.stl,Optional,Original GPS receiver only. ATGM336H needs a separate mount.,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/150-GPS-receiver-carrier-unfilled.stl
 Prints - common,1,164-locating-ring.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/164-locating-ring.stl
 Prints - common,1,175-USB-frame.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/175-USB-frame.stl
 Prints - common,1,177-USB-blank.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/177-USB-blank.stl
@@ -91,3 +91,4 @@ Prints - right,1,028-electronics-housing.stl,Choose one side,Right screen only,h
 Prints - right,1,037-bridge-face-down.stl,Choose one side,Right screen only,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/037-bridge-face-down.stl
 Prints - right,1,200-reinforced-display-carrier.stl,Optional,Right screen only · optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/200-reinforced-display-carrier.stl
 Prints - optional,1,cam-test.stl,Optional,Check cam pin fit,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/optional/cam-test.stl
+Prints - optional,1,011-ATGM336H.stl,Optional,Replaces the original 011 for the ATGM336H antenna.,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/optional/ATGM336H/011-ATGM336H.stl
