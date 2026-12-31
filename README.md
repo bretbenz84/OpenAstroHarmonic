@@ -2,6 +2,8 @@
 
 OpenAstroHarmonic is a 3D-printable, motorized wedge for [Zach Snow’s ZXS17 harmonic drive mount](https://www.printables.com/model/1616753-3d-printable-harmonic-drive-equatorial-telescope-m) and an EQ6-style tripod. It adjusts altitude and azimuth for polar alignment. The ZXS17 head handles tracking. In our build, the wedge carries approximately **13.6 kg**, including the head, observing equipment and counterweight.
 
+[Watch OpenAstroHarmonic on YouTube Shorts](https://youtube.com/shorts/lfolvYtNEZA?feature=share)
+
 **Already built an [OpenAstroExplorer](https://wiki.openastrotech.com/OpenAstroExplorer)?** You have much of the hardware you’ll need. Check your controller, stepper motors and drivers against the [bill of materials](docs/bom.md) before ordering parts.
 
 **Recommended filament — ASA-CF (carbon-fiber-reinforced ASA).** Use it for the load-bearing parts, including the housing, lid, tripod saddle, yoke, cradle and drive blocks. Avoid PLA and PETG for these parts. Flex under load or distortion in heat can shift polar alignment. Print the GPS antenna cover (011) and receiver carrier (150) in **unfilled plastic**. Dry-fit bearings and hardware after the prints cool.
