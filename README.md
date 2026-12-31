@@ -41,10 +41,10 @@ Every build uses the [60 mm drop yoke](stl/common/yoke.stl), [drive block](stl/c
 
 ## Optional accessories
 
-**Choose one GPS antenna cover (011)** for either screen layout. Keep housing 028, lid 037 and the original screws.
+**Choose one GPS kit** for either screen layout. Print the matching antenna cover (011) and receiver carrier (150).
 
-- **NEO-6M** — Use the [original 011 cover](stl/common/011-GPS-cover-unfilled.stl) included in the common set.
-- **DORHEA ATGM336H** — For the 20 × 6 mm antenna, skip the common 011 and print the [optional cover](stl/optional/ATGM336H/011-ATGM336H.stl). See the [installation guide](stl/optional/ATGM336H/README.md) and [STEP model](stl/optional/ATGM336H/011-ATGM336H.step). The receiver board needs a separate mount.
+- **NEO-6M** — Use the common [cover](stl/common/011-GPS-cover-unfilled.stl) and [carrier](stl/common/150-GPS-receiver-carrier-unfilled.stl).
+- **DORHEA ATGM336H** — Skip both common GPS prints. Use the [cover with a 0.24 mm antenna window](stl/optional/ATGM336H/011-ATGM336H.stl) and [receiver carrier](stl/optional/ATGM336H/150-ATGM336H.stl). Check the [installation guide](stl/optional/ATGM336H/README.md) for board fit and mounting hardware.
 
 **Optional ZXS17 cover** · The [windowless cover without the electronics bay](stl/optional/zxs17-solid-no-bay.stl) fits either screen layout. It replaces the stock head cover and measures 113 × 140 × 118 mm. Check the internal wiring clearance before printing.
 

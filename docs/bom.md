@@ -10,7 +10,7 @@ These quantities cover the OpenAstroHarmonic base, yoke, cradle and both adjustm
 
 1. Choose one [screen layout](base.md#screen-orientation). Print the common parts and the matching housing and lid. Add the matching display carrier only if fitting the screen.
 2. In the CSV, include **Required** and **Verify** rows. Confirm the five **Verify** dimensions against your hardware before buying or cutting. Choose one side for the rows marked **Choose one side**.
-3. Select accessories separately. The GPS quantities below assume the original receiver and patch antenna. For the [ATGM336H option](../stl/optional/ATGM336H/README.md), substitute its cover for 011 and plan a separate receiver mount instead of carrier 150.
+3. Select accessories separately. The GPS quantities below assume the original receiver and patch antenna. For the [ATGM336H option](../stl/optional/ATGM336H/README.md), replace both 011 and 150. Omit the four M3 × 8 PCB screws and their four nuts. Keep all four M3 × 10 screws and two M3 cover nuts. Use electronics-safe neutral-cure silicone to secure the receiver and antenna.
 4. Check the [azimuth bearing catch](base.md#azimuth-bearing-stack) before loading. The build guide calls for a positive lock, but the parts list does not specify one.
 
 ## Fastener shopping summary
@@ -125,15 +125,17 @@ The base uses **40 screws and bolts plus 25 nuts** in the fastener tables, inclu
 | 1 | Round LCD module | Ø35.3 glass, Ø38.01 PCB, 4.68 glass to highest chip, 8.2 header projection. |
 | 1 | Seeed Studio XIAO SAMD21 | Display controller, 21.06 × 17.79 PCB. |
 | 1 | MPU6050 breakout | 20.2 × 15.7, mounting holes 16.2 apart. |
-| 1 | GPS receiver PCB | 36.56 × 25.95, hole pattern 31.56 × 20.95. |
-| 1 | GPS patch antenna with coax | 28.46 × 28.3 backing, 25.5 square ceramic. |
+| 1 | GPS receiver PCB | NEO-6M only. 36.56 × 25.95, hole pattern 31.56 × 20.95. |
+| 1 | GPS patch antenna with coax | NEO-6M only. 28.46 × 28.3 backing, 25.5 square ceramic. |
+| 1 | DORHEA ATGM336H kit | Alternative to NEO-6M. Check 13 × 16 PCB and 20.2 × 6.1 × 6.18 antenna. |
+| 1 | Electronics-safe neutral-cure silicone | ATGM336H receiver and antenna retention. |
 | 1 | Accessory wiring kit | Headers, Dupont sockets and leads for installed modules. |
 | 1 | Display packing set | Two PCB pads, edge gasket and insulating film. Adjust to fit. |
 | 2 | M2 × 4 screw | MPU6050. Verify post depth. |
 | 2 | M3 × 25 socket screw | Display bracket. |
-| 4 | M3 × 8 socket screw | GPS board to carrier. |
+| 4 | M3 × 8 socket screw | NEO-6M only. GPS board to carrier. |
 | 4 | M3 × 10 socket screw | Two GPS carrier feet and two antenna cover screws. |
-| 6 | M3 hex nut | Four GPS board and two antenna cover. |
+| 6 | M3 hex nut | Two antenna cover nuts for either kit. Add four PCB nuts for NEO-6M only. |
 
 ## Workshop supplies
 
@@ -158,6 +160,7 @@ Select [common](../stl/common) and **one** matching set, [left](../stl/left) or 
 | Common | [079-east-pivot-washer](../stl/common/079-east-pivot-washer.stl) | Print one |
 | Common | [081-west-pivot-washer](../stl/common/081-west-pivot-washer.stl) | Print one |
 | Common | [150-GPS-receiver-carrier-unfilled](../stl/common/150-GPS-receiver-carrier-unfilled.stl) | Optional |
+| Optional | [150-ATGM336H](../stl/optional/ATGM336H/150-ATGM336H.stl) | Replaces the original 150 for the ATGM336H receiver |
 | Common | [164-locating-ring](../stl/common/164-locating-ring.stl) | Print one |
 | Common | [175-USB-frame](../stl/common/175-USB-frame.stl) | Print one |
 | Common | [177-USB-blank](../stl/common/177-USB-blank.stl) | Optional |

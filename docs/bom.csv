@@ -51,15 +51,17 @@ Controller and power,1,Power wiring kit,Required,"Jack leads, terminal connectio
 Optional electronics and fasteners,1,Round LCD module,Optional,"Ø35.3 glass, Ø38.01 PCB, 4.68 glass to highest chip, 8.2 header projection.",
 Optional electronics and fasteners,1,Seeed Studio XIAO SAMD21,Optional,"Display controller, 21.06 × 17.79 PCB.",
 Optional electronics and fasteners,1,MPU6050 breakout,Optional,"20.2 × 15.7, mounting holes 16.2 apart.",
-Optional electronics and fasteners,1,GPS receiver PCB,Optional,"36.56 × 25.95, hole pattern 31.56 × 20.95.",
-Optional electronics and fasteners,1,GPS patch antenna with coax,Optional,"28.46 × 28.3 backing, 25.5 square ceramic.",
+Optional electronics and fasteners,1,GPS receiver PCB,Optional,"NEO-6M only. 36.56 × 25.95, hole pattern 31.56 × 20.95.",
+Optional electronics and fasteners,1,GPS patch antenna with coax,Optional,"NEO-6M only. 28.46 × 28.3 backing, 25.5 square ceramic.",
+Optional electronics and fasteners,1,DORHEA ATGM336H kit,Optional,Alternative to NEO-6M. Check 13 × 16 PCB and 20.2 × 6.1 × 6.18 antenna.,
+Optional electronics and fasteners,1,Electronics-safe neutral-cure silicone,Optional,ATGM336H receiver and antenna retention.,
 Optional electronics and fasteners,1,Accessory wiring kit,Optional,"Headers, Dupont sockets and leads for installed modules.",
 Optional electronics and fasteners,1,Display packing set,Optional,"Two PCB pads, edge gasket and insulating film. Adjust to fit.",
 Optional electronics and fasteners,2,M2 × 4 screw,Optional,MPU6050. Verify post depth.,
 Optional electronics and fasteners,2,M3 × 25 socket screw,Optional,Display bracket.,
-Optional electronics and fasteners,4,M3 × 8 socket screw,Optional,GPS board to carrier.,
+Optional electronics and fasteners,4,M3 × 8 socket screw,Optional,NEO-6M only. GPS board to carrier.,
 Optional electronics and fasteners,4,M3 × 10 socket screw,Optional,Two GPS carrier feet and two antenna cover screws.,
-Optional electronics and fasteners,6,M3 hex nut,Optional,Four GPS board and two antenna cover.,
+Optional electronics and fasteners,6,M3 hex nut,Optional,Two antenna cover nuts for either kit. Add four PCB nuts for NEO-6M only.,
 Workshop supplies,1,Filament supply,Required,Use slicer estimates for your settings. Use unfilled material for the GPS cap and carrier.,
 Workshop supplies,1,Compatible grease,Required,ALT rod and barrel nut.,
 Workshop supplies,1,Thread retention supplies,Required,For the screw retaining nuts. Keep compound away from bearings and plastic. Check compatibility.,
@@ -70,7 +72,7 @@ Prints - common,1,051-inner-race-pedestal.stl,Required,Print one,https://github.
 Prints - common,1,056-two-bolt-hub.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/056-two-bolt-hub.stl
 Prints - common,1,079-east-pivot-washer.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/079-east-pivot-washer.stl
 Prints - common,1,081-west-pivot-washer.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/081-west-pivot-washer.stl
-Prints - common,1,150-GPS-receiver-carrier-unfilled.stl,Optional,Original GPS receiver only. ATGM336H needs a separate mount.,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/150-GPS-receiver-carrier-unfilled.stl
+Prints - common,1,150-GPS-receiver-carrier-unfilled.stl,Optional,NEO-6M only.,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/150-GPS-receiver-carrier-unfilled.stl
 Prints - common,1,164-locating-ring.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/164-locating-ring.stl
 Prints - common,1,175-USB-frame.stl,Required,Print one,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/175-USB-frame.stl
 Prints - common,1,177-USB-blank.stl,Optional,Optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/common/177-USB-blank.stl
@@ -92,3 +94,4 @@ Prints - right,1,037-bridge-face-down.stl,Choose one side,Right screen only,http
 Prints - right,1,200-reinforced-display-carrier.stl,Optional,Right screen only · optional,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/right/200-reinforced-display-carrier.stl
 Prints - optional,1,cam-test.stl,Optional,Check cam pin fit,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/optional/cam-test.stl
 Prints - optional,1,011-ATGM336H.stl,Optional,Replaces the original 011 for the ATGM336H antenna.,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/optional/ATGM336H/011-ATGM336H.stl
+Prints - optional,1,150-ATGM336H.stl,Optional,Replaces the original 150 for the ATGM336H receiver.,https://github.com/bretbenz84/OpenAstroHarmonic/blob/main/stl/optional/ATGM336H/150-ATGM336H.stl
