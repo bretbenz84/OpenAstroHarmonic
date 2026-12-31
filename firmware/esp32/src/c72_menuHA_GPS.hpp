@@ -18,6 +18,9 @@ static uint32_t gpsStarts = 0;
 static bool gpsByteSeen = false;
 static bool gpsSentenceSeen = false;
 
+#if GPS_ATGM336H
+#include "GpsCasic.hpp"
+#else
 // Explicit UBX-MON-VER poll only. No configuration writes or blocking waits.
 static struct {
     bool active;
@@ -186,18 +189,50 @@ String gpsAidCommand(char op,const uint8_t *xyz) {
     return result;
 }
 
+#endif
+
+static TinyGPSCustom gpsViewBD(gps, "BDGSV", 3);
+static TinyGPSCustom gpsViewGB(gps, "GBGSV", 3);
+static bool activeRmc;
+
+static int visibleCount(TinyGPSCustom &view) {
+    if (!view.isValid() || view.age() > 10000UL) return -1;
+    const char *v=view.value();
+    if (!*v) return -1;
+    int n=0;
+    for (;*v;++v) {
+        if (*v<'0' || *v>'9') return -1;
+        n=10*n+(*v-'0');
+        if (n>255) return -1;
+    }
+    return n;
+}
+
 // One decoder owns the stream. Reading characters never adjusts the mount.
 static bool decodeGpsByte(int value)
 {
     gpsByteSeen = true;
     lastGpsByteMs = millis();
+#if GPS_ATGM336H
+    if (Casic::consume(value)) return false;
+#else
     if (AidIni::waiting && AidIni::consume(value)) return false;
     if (verPoll.active && versionByte(value))
         return false;
+#endif
     if (value == '$')
         ++gpsStarts;
+    const uint32_t fixes=gps.sentencesWithFix();
     if (!gps.encode(static_cast<char>(value)))
         return false;
+    // TinyGPS++ retains the last good coordinates after a void fix.
+    if (gps.date.isUpdated()) {
+        activeRmc=gps.sentencesWithFix()!=fixes;
+        (void)gps.date.value();
+    } else if (gps.time.isUpdated() && gps.sentencesWithFix()==fixes) {
+        activeRmc=false;
+    }
+    (void)gps.time.value();
     gpsSentenceSeen = true;
     lastGpsSentenceMs = lastGpsByteMs;
     return true;
@@ -242,20 +277,33 @@ String gpsDiagnostics()
     out += gps.satellites.isValid() ? String(gps.satellites.value()) : String("-1");
     out += ",";
     out += gps.satellites.isValid() ? String(gps.satellites.age()) : String("-1");
-    TinyGPSCustom &view = gpsViewGP.age() <= gpsViewGN.age() ? gpsViewGP : gpsViewGN;
-    const char *count = view.isValid() ? view.value() : "";
+    // GN reports a combined total. Otherwise add GPS and one BeiDou talker.
+    TinyGPSCustom &bd=gpsViewBD.age()<=gpsViewGB.age()?gpsViewBD:gpsViewGB;
+    int count=visibleCount(gpsViewGN);
+    int32_t age=count<0 ? -1 : int32_t(gpsViewGN.age());
+    if (count<0) {
+        const int gp=visibleCount(gpsViewGP), beidou=visibleCount(bd);
+        if (gp>=0) { count=gp; age=gpsViewGP.age(); }
+        if (beidou>=0) {
+            count=gp>=0 ? gp+beidou : beidou;
+            if (int32_t(bd.age())>age) age=bd.age();
+        }
+    }
     out += ",";
-    out += *count ? String(atoi(count)) : String("-1");
+    out += String(count);
     out += ",";
-    out += *count ? String(view.age()) : String("-1");
+    out += String(age);
     out += "#";
     return out;
 }
 
 static bool applyGpsFix()
 {
-    // Make sure we got a fix in the last 30 seconds
-    if ((gps.location.lng() != 0) && (gps.location.age() < 30000UL))
+    // GGA can arrive before the first dated RMC. Never sync with stale UTC.
+    if (activeRmc && gps.location.isValid() && gps.location.age()<2000UL &&
+        gps.date.isValid() && gps.date.age()<2000UL && gps.time.isValid() && gps.time.age()<2000UL &&
+        gps.date.month()>=1 && gps.date.month()<=12 && gps.date.day()>=1 && gps.date.day()<=31 &&
+        gps.time.hour()<24 && gps.time.minute()<60 && gps.time.second()<60)
     {
         LOG(DEBUG_INFO, "[GPS]: Sync'd GPS location. Age is %d secs", gps.location.age() / 1000);
         LOG(DEBUG_INFO, "[GPS]: Location: %f  %f", gps.location.lat(), gps.location.lng());

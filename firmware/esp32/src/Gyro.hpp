@@ -14,12 +14,23 @@ class Gyro
     static String diagnostics();
     static void service(float pitchRef, float rollRef);
 #endif
+#if OAE_XIAO_LEVEL == 1
+    static bool available();
+    static bool beginDisplayUpdate();
+    static void endDisplayUpdate();
+#else
     static bool available() { return isPresent; }
+#endif
     static void shutdown();
     static angle_t getCurrentAngles();
     static float getCurrentTemperature();
 
   private:
+#if OAE_XIAO_LEVEL == 1
+    static void probe();
+    static void sample(float pitchRef, float rollRef);
+    static void worker(void *);
+#endif
     // MPU6050 constants
     enum
     {

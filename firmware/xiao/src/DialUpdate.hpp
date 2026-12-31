@@ -72,12 +72,6 @@ static void publish(uint8_t newState) {
     s.crc=crc32(&s,12);
     noInterrupts(); report=s; interrupts();
 }
-static void request(){Wire.write((const uint8_t*)&report,sizeof report);}
-static void receive() {
-    if(queued) {while(Wire.available()) Wire.read();return;}
-    for(unsigned i=0;i<sizeof(Packet);i++) ((uint8_t*)&inboxPacket)[i]=Wire.read();
-    __DMB(); queued=true;
-}
 static void startup() {
 #ifdef REMOTE_DIAL
     if(read32(confirmed)!=magic && !mark(confirmed,magic)) NVIC_SystemReset();

@@ -1,5 +1,5 @@
 #include <Arduino.h>
-#include <Wire.h>
+#include <wiring_private.h>
 #include <SPI.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_GC9A01A.h>
@@ -20,15 +20,7 @@ bool repaint=true;
 constexpr int cx=120, cy=120;
 volatile uint8_t inbox[LevelLink::length];
 volatile bool pending=false;
-void receiveFrame(int n) {
-    if(n==sizeof(Dial::Packet) && Wire.available()==n){Dial::receive();return;}
-    if(n!=LevelLink::length || Wire.available()!=n) {
-        while(Wire.available()) Wire.read();
-        return;
-    }
-    for(int i=0;i<n;i++) inbox[i]=Wire.read();
-    pending=true;
-}
+#include "LevelPort.hpp"
 // Draw a solid three-pixel annulus. Clip the scanlines to the active
 // canvas so bubble updates restore the same pixels as the full dial.
 void ring(Adafruit_GFX &g,int x,int y,int radius,uint16_t color) {
@@ -145,8 +137,8 @@ void paint(State state,int p,int r) {
         float mag=sqrtf(float(p)*p+float(r)*r);
         f.tenths=number.add(mag);
         float scale=mag>0.f?dialRadius(mag)/mag:0.f;
-        f.x=cx-lroundf(p*scale);
-        f.y=cy-lroundf(r*scale);
+        f.x=dotX(cx,lroundf(p*scale));
+        f.y=dotY(cy,lroundf(r*scale));
         if(!repaint && state==old.state && jitter(f.x,f.y,old.x,old.y)) {
             f.x=old.x; f.y=old.y;
         }
@@ -213,14 +205,31 @@ void show(uint32_t now,State state,int p,int r,bool motion) {
     }
     if(night.mode!=Night::ASLEEP) paint(state,p,r);
 }
+// Seeed Wire can wait for STOP inside its ISR. Only a completed loop
+// proves that rendering and packet processing are still running.
+// Keep the hardware timer independent of SysTick and incoming traffic.
+static void armDisplayWatchdog() {
+    // SAMD21 GCLK2, 32768 Hz / 32 = 1024 Hz nominal.
+    GCLK->GENDIV.reg=GCLK_GENDIV_ID(2)|GCLK_GENDIV_DIV(4); // DIVSEL uses 2^(4+1)
+    while(GCLK->STATUS.bit.SYNCBUSY) {}
+    GCLK->GENCTRL.reg=GCLK_GENCTRL_ID(2)|GCLK_GENCTRL_SRC_OSCULP32K|GCLK_GENCTRL_DIVSEL|GCLK_GENCTRL_GENEN;
+    while(GCLK->STATUS.bit.SYNCBUSY) {}
+    GCLK->CLKCTRL.reg=GCLK_CLKCTRL_ID_WDT|GCLK_CLKCTRL_GEN_GCLK2|GCLK_CLKCTRL_CLKEN;
+    while(GCLK->STATUS.bit.SYNCBUSY) {}
+    WDT->CTRL.reg=0;
+    while(WDT->STATUS.bit.SYNCBUSY) {}
+    WDT->CONFIG.reg=WDT_CONFIG_PER(WDT_CONFIG_PER_2K_Val); // about two seconds
+    WDT->CTRL.reg=WDT_CTRL_ENABLE;
+    while(WDT->STATUS.bit.SYNCBUSY) {}
+}
 void setup() {
-    Wire.onRequest(Dial::request);
-    Wire.onReceive(receiveFrame);
-    Wire.begin(LevelLink::address);
+    LevelPort::begin();
     lcd.begin(12000000);
-    lcd.setRotation(1); // Clockwise for a panel mounted 90 degrees counterclockwise
+    lcd.setRotation(3); // Panel turned 180 degrees from the original rotation 1.
     backdrop(false);
     paint(WAITING,0,0);
+    // Allow LCD power-up and initial rendering to finish before timing the loop.
+    armDisplayWatchdog();
     Dial::startup();
 }
 void loop() {
@@ -236,7 +245,7 @@ void loop() {
         if(f.intact()) {
             last=millis(); seen=true;
             // Convert calibrated sensor readings to tripod axes before plotting or choosing a leg.
-            int p=-f.pitch(), r=-f.roll();
+            int p=tripodAxis(f.pitch()), r=tripodAxis(f.roll());
             if(!(f.bytes[2]&1)) show(last,INVALID,0,0,f.bytes[2]&2);
             else {
                 Grade grade=gradeTilt(p,r);
@@ -246,5 +255,6 @@ void loop() {
         }
     }
     if(seen && millis()-last>=1000U) show(millis(),LOST,0,0,false);
+    if(!WDT->STATUS.bit.SYNCBUSY) WDT->CLEAR.reg=WDT_CLEAR_CLEAR_KEY;
     delay(2);
 }

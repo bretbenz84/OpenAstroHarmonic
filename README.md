@@ -108,11 +108,11 @@ See [credits and geometry terms](NOTICE.md) for the source designs.
 
 The [OAE V1 firmware](firmware/esp32) reads the MPU-6050 and sends calibrated tilt to the [Seeed Studio XIAO SAMD21](firmware/xiao). The XIAO draws the round display so the mount controller can keep servicing the motors. With one tripod leg pointed north, the display identifies a leg to raise or lower and estimates the vertical adjustment for a 19-inch center-to-foot radius.
 
-The right-hand layout puts north on the right. The white dot moves over fixed red markings. The rings represent 0.5°, 1°, 2° and 4° from the center outward. The display shows **LEVEL** within 0.5° and **PERFECT** within 0.1°. It dims when level and sleeps after five stable minutes. Moving the base wakes it. The left-hand prints do not change the firmware orientation.
+The current dial puts north on the left, east at upper right and west at lower right. It assumes the MPU-6050 has turned 180 degrees in its mounting plane with the same face up. The white dot moves over fixed red markings. The rings represent 0.5°, 1°, 2° and 4° from the center outward. The display shows **LEVEL** within 0.5° and **PERFECT** within 0.1°. It dims when level and sleeps after five stable minutes. Moving the base wakes it. The dial orientation is fixed in firmware.
 
 ### Connect and align
 
-The ESP32 runs the two 375:1 harmonic axes, the ALT/AZ adjustment motors and the NEO-6 GPS. A dedicated GPS serial connection leaves the level sensor and display on their own bus. GPS diagnostics distinguish incoming receiver data from a satellite fix.
+The ESP32 runs the two 375:1 harmonic axes, the ALT/AZ adjustment motors and the GPS receiver. The default firmware selects the ATGM336H. For the NEO-6M, [change the receiver profile](firmware/README.md#gps-and-beidou) before building. A dedicated GPS serial connection leaves the level sensor and display on their own bus. GPS diagnostics distinguish incoming receiver data from a satellite fix.
 
 The [Windows components](software) work together during polar alignment.
 

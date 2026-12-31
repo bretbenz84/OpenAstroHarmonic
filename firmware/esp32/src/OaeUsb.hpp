@@ -5,6 +5,7 @@
 #include <mbedtls/ecdsa.h>
 #include <mbedtls/sha256.h>
 #include <esp32-hal-i2c.h>
+#include "Gyro.hpp"
 #include "DialProtocol.h"
 #include "UpdateKey.h"
 
@@ -185,7 +186,15 @@ static const char* receive(bool fast=false) {
 
 #include "DialRelay.hpp"
 static bool handle(const String& cmd) {
-    if(cmd==":XUD") {Serial.print(Relay::run()); return true;}
+    if(cmd==":XUD") {
+        if(trial || !correctBoard() || !parked() || !Gyro::beginDisplayUpdate()) {
+            Serial.print("ERR,DIAL#"); return true;
+        }
+        const char *reply=Relay::run();
+        Gyro::endDisplayUpdate();
+        Serial.print(reply);
+        return true;
+    }
     if(cmd==":XUI") {info(); return true;}
     if(cmd==":XUC") {
         if(!trial || !parked() || esp_ota_mark_app_valid_cancel_rollback()!=ESP_OK) {

@@ -86,8 +86,9 @@
 
 ////////////////////////////////
 // GPS Addon configuration
-// Define whether we have the GPS addon or not. Currently: No GPS
+// ATGM336H GPS + BeiDou. Set GPS_ATGM336H to 0 for the legacy NEO-6.
 #define USE_GPS 1
+#define GPS_ATGM336H 1
 
 
 // Using the 28BYJ-48 stepper for AZ-ALT
@@ -160,5 +161,10 @@
 // ALT
 #define ALT_STEPPER_SPR 2048    // 28BYJ-48
 #define ALT_MICROSTEPPING 1
-#define ALT_STEPPER_SPEED 500
-#define ALT_STEPPER_ACCELERATION 1000
+// Draft 28: two open 16T-to-48T stages, M8 x 1.25 screw.
+#define ALT_INVERT_DIR 1  // ALT motor faces the opposite direction.
+#define ALT_BELT_RATIO ((48.0f / 16.0f) * (48.0f / 16.0f))
+#define ALT_PIVOT_DROP_MM 60.0f
+#define ALT_ROD_PITCH 1.25f
+#define ALT_STEPPER_SPEED 800
+#define ALT_STEPPER_ACCELERATION 2000

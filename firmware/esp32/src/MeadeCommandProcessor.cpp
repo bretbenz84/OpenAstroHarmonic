@@ -10,6 +10,9 @@
 #if USE_GPS == 1
 String gpsDiagnostics();
 String gpsVersionPoll(bool start);
+#if GPS_ATGM336H
+String gpsReceiverProbe(char op);
+#endif
 bool gpsAqcuisitionComplete(int &indicator);  // defined in c72_menuHA_GPS.hpp
 #endif
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -1392,6 +1395,13 @@ String MeadeCommandProcessor::handleMeadeGPSCommands(String inCmd)
 #if USE_GPS == 1
     if (inCmd == "D")
         return gpsDiagnostics();
+#if GPS_ATGM336H
+    // :gH# starts a read-only MON-HW poll. :gS# returns status, raw code,
+    // three noise and three AGC values. :gE# returns last TXT event and age (ms).
+    if (inCmd == "H" || inCmd == "S" || inCmd == "E" ||
+        inCmd == "I" || inCmd == "B" || inCmd == "M")
+        return gpsReceiverProbe(inCmd[0]);
+#endif
     if (inCmd == "V" || inCmd == "R")
         return gpsVersionPoll(inCmd == "V");
     if (inCmd[0] == 'T')

@@ -2,7 +2,10 @@
 struct Patch { int x,y,w,h; };
 constexpr int halo=11;
 constexpr int tileW=100,tileH=48;
-constexpr int badgeX[]={221,69,69}, badgeY[]={120,32,208};
+// N, W, E in screen coordinates. Rotate the dial independently of the text.
+constexpr int badgeX[]={19,171,171}, badgeY[]={120,208,32};
+constexpr int dotX(int center,int pitchPixels) { return center+pitchPixels; }
+constexpr int dotY(int center,int rollPixels) { return center+rollPixels; }
 constexpr Patch digits={89,16,62,24}, instructions={71,173,98,42}, waiting={71,104,98,33};
 constexpr int delta(int a,int b) { return a>b?a-b:b-a; }
 constexpr bool jitter(int x,int y,int a,int b) {

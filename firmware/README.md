@@ -6,14 +6,28 @@ Use the [bill of materials](../docs/bom.md) and [housing guide](../docs/base.md)
 
 | From | To |
 | --- | --- |
-| NEO-6 TX | OAE I²C header pin 3, GPIO22, ESP32 UART RX |
-| NEO-6 RX | OAE I²C header pin 4, GPIO21, ESP32 UART TX |
+| GPS TX | OAE I²C header pin 3, GPIO22, ESP32 UART RX |
+| GPS RX | OAE I²C header pin 4, GPIO21, ESP32 UART TX |
 | OAE GPIO15 | MPU-6050 SDA and XIAO D4 SDA |
 | OAE GPIO2 | MPU-6050 SCL and XIAO D5 SCL |
 | XIAO D0, D1, D2 | GC9A01A RST, CS, DC respectively |
 | XIAO D8, D10 | GC9A01A SCL (SPI clock), SDA (SPI MOSI) respectively |
 
-The OAE header marked I²C carries UART in this build. The round display uses SPI. Only the MPU-6050 and XIAO share I²C, with the XIAO at 0x42. This table covers signals only. The modules share ground.
+Both GPS options use these UART pins. The OAE header marked I²C carries UART in this build. The round display uses SPI. Only the MPU-6050 and XIAO share I²C, with the XIAO at 0x42. This table covers signals only. The modules share ground.
+
+## GPS and BeiDou
+
+The default target is the ATGM336H-5N family using 9,600 baud, 8N1. Wire by signal name, leave PPS open and verify the breakout's supply and logic levels before connecting it. No configuration commands are sent at boot. For a NEO-6, set `GPS_ATGM336H` to 0 in [Configuration_local.hpp](esp32/Configuration_local.hpp) and rebuild.
+
+* `:gD#` retains the 12-field GPS1 report. Count combined GN satellites when available, otherwise use GPS plus the most recent BD or GB count. Counts expire after 10 seconds. Increasing valid sentence counts without a fix confirm the receive path even indoors.
+* With the ATGM profile, `:gV#` polls PCAS06 software version and `:gM#` polls the receiver mode. Use `:gB#` to try binary CASIC MON-VER. Issue one request at a time, then read `:gR#` every 250 ms until it stops reporting WAIT (3.5 second timeout). The legacy NEO profile still uses UBX for `:gV#`.
+* `:gI#` shows the last probe detail. A checksum-valid `RX,NACK,10,4` means the receiver heard and rejected the binary version query. NMEA alone confirms only the path from GPS TX to ESP32 RX. Neither a version nor a mode query needs a satellite fix.
+* On the ATGM profile, read `:gE#` for the latest checksummed antenna alert and its age in milliseconds. `ANT,NONE#` means no alert has arrived since boot. An active antenna can report OK, OPEN or SHORT. OK confirms electrical detection only. A passive antenna can read OPEN even when attached.
+* Send `:gH#` once to request CASIC MON-HW, then poll `:gS#` until WAIT clears. A valid reply includes the antenna state, raw code, three noise readings and three automatic gain control readings. Some receivers reject this query with NACK while still sending antenna alerts. Use `:gE#` in that case.
+* The paired build accepts a one-time position estimate on explicit request while parked. It translates ECEF centimeters to CASIC AID-INI meters. A sent packet does not confirm a fix or persistent storage. No site coordinates are embedded.
+* Mount synchronization requires fresh valid position, time and date. Bench-check the actual receiver before relying on it for alignment.
+
+[CASIC receiver protocol, sections 2.13.1, 2.14.1 and 2.14.2](https://www.espruino.com/forumattachments/68b597874e0a617692ebebc6a878032f76b34272.pdf)
 
 ## Controller profiles
 
@@ -21,10 +35,20 @@ The OAE header marked I²C carries UART in this build. The round display uses SP
 
 | Axis | Speed (steps/s) | Acceleration (steps/s²) |
 | --- | ---: | ---: |
-| ALT | 500 | 1,000 |
+| ALT | 800 | 2,000 |
 | AZ | 800 | 2,000 |
 
+ALT direction is inverted for the reversed motor mounting. ALT uses two 16T-to-48T stages, a 60 mm pivot drop and a 1.25 mm screw lead. At center, 2,048 x 9 x (2 pi x 60 / 360) / 1.25 gives 15,441.6 steps per degree, or 257.36 steps per arcminute. This replaces the OAE 128 mm direct-drive model. Do not apply another belt multiplier in the alignment software.
+
+The panel is physically turned 180 degrees from the original mounting. LCD rotation 3 keeps all text upright. North appears on the left, east upper right and west lower right. The MPU-6050 has also turned 180 degrees around its vertical axis. The XIAO applies the new axis signs after ESP32 calibration.
+
 [Tripod.hpp](xiao/src/Tripod.hpp) projects the two measured angles onto three feet 120° apart. [DialScale.hpp](xiao/src/DialScale.hpp) expands small errors near the center. [Night.hpp](xiao/src/Night.hpp) controls brightness and wake thresholds.
+
+## Level calibration and diagnostics
+
+Level the tripod with an independent reference and let the base settle. Read `:XLGC#` repeatedly and average the raw pitch and roll in degrees. Send `:XLSP<pitch>#` and `:XLSR<roll>#` with the signed averages in place of the placeholders. Read `:XLGR#` to verify the stored pair. The ESP32 subtracts these values before transmitting tilt to the XIAO. A custom button with fixed values will write those same values on every click.
+
+Use `:XLGD#` to compare two snapshots. After LV1 the fields are uptime in milliseconds, good samples, NACKs, timeouts, other errors, rejected samples, probes, display write errors, invalid frames and age of the last good sample in milliseconds. The ESP32 retries sensor reads in a separate task. The XIAO handles one I²C event per interrupt and uses a two-second watchdog to recover from a stalled display loop.
 
 ## Compile with PlatformIO
 
@@ -32,7 +56,7 @@ Run from the repository root. These commands only build images.
 
 ```powershell
 pio run -d firmware/esp32 -e oaeboardv1
-pio run -d firmware/xiao -e xiao
+pio run -d firmware/xiao -e xiao -e remote
 ```
 
 The ESP32 build above is for direct programming. To retain in-place updates, use the [paired build](uploader/README.md) from the beginning. The XIAO **xiao** image is the resident program. The **remote** image belongs only in the display update slot.

@@ -19,14 +19,30 @@ bool Gyro::isPresent(false);
 #if OAE_XIAO_LEVEL == 1
 #include "LevelLink.hpp"
 #include <esp32-hal-i2c.h>
+#include "LevelBus.hpp"
 namespace {
-bool busReady=false, fresh=false;
-angle_t filtered;
-uint32_t lastGood=0;
-uint32_t good=0,nacks=0,timeouts=0,other=0,rejected=0,probes=0,displayErrors=0,invalidFrames=0;
-constexpr uint32_t timeoutMs=15;
-// Use the same ESP32 I2C controller as Wire, with typed errors instead of
-// Wire.requestFrom printing every failed transaction to the LX200 channel.
+// Only worker touches the live sensor state. The loop never waits for I2C.
+static SemaphoreHandle_t busLock=nullptr;
+static portMUX_TYPE stateLock=portMUX_INITIALIZER_UNLOCKED;
+static float pitchZero=0,rollZero=0;
+struct Snapshot {
+    angle_t angles;
+    bool valid=false, present=false;
+    float temperature=99;
+    uint32_t at=0,good=0,nacks=0,timeouts=0,other=0,rejected=0,probes=0,displayErrors=0,invalidFrames=0;
+};
+static Snapshot published;
+static Snapshot snapshot() {
+    portENTER_CRITICAL(&stateLock);
+    Snapshot copy=published;
+    portEXIT_CRITICAL(&stateLock);
+    return copy;
+}
+static bool fresh=false;
+static angle_t filtered;
+static float temperature=99;
+static uint32_t lastGood=0;
+static uint32_t good=0,nacks=0,timeouts=0,other=0,rejected=0,probes=0,displayErrors=0,invalidFrames=0;
 bool sensorOk(esp_err_t result) {
     if (result==ESP_OK) return true;
     if (result==ESP_ERR_TIMEOUT) ++timeouts;
@@ -35,62 +51,101 @@ bool sensorOk(esp_err_t result) {
     return false;
 }
 bool readRegs(uint8_t addr, uint8_t reg, uint8_t* data, size_t length) {
-    size_t got=0;
-    if (!sensorOk(i2cWriteReadNonStop(0,addr,&reg,1,data,length,timeoutMs,&got))) return false;
-    if (got==length) return true;
-    ++other;
-    return false;
+    return sensorOk(LevelBus::transfer(addr,&reg,1,data,length));
 }
 }
 String Gyro::diagnostics() {
-    // Uptime, good samples, NACK, timeout, other, g rejected, MPU probes,
-    // failed display transmissions, invalid frames, age of last good sample.
+    auto v=snapshot();
     String out="LV1,";
-    out+=String(millis())+","+String(good)+","+String(nacks)+","+String(timeouts)+","+String(other)+",";
-    out+=String(rejected)+","+String(probes)+","+String(displayErrors)+","+String(invalidFrames)+",";
-    out+=(good ? String(millis()-lastGood) : String("-1"));
+    out+=String(millis())+","+String(v.good)+","+String(v.nacks)+","+String(v.timeouts)+","+String(v.other)+",";
+    out+=String(v.rejected)+","+String(v.probes)+","+String(v.displayErrors)+","+String(v.invalidFrames)+",";
+    out+=(v.good ? String(millis()-v.at) : String("-1"));
     return out+"#";
 }
-#endif
-
-void Gyro::startup()
-/* Starts up the MPU-6050 device.
-   Reads the WHO_AM_I register to verify if the device is present.
-   Wakes device from power-down.
-   Sets accelerometers to minimum bandwidth to reduce measurement noise.
-*/
-{
-    // Initialize interface to the MPU6050
-    LOG(DEBUG_INFO, "[GYRO]:: Starting");
-#if OAE_XIAO_LEVEL == 1
-    if (isPresent) return;
+bool Gyro::available() { return snapshot().present; }
+// FreeRTOS semaphore and tick macros cast their own handle types.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wuseless-cast"
+void Gyro::startup() {
+    if(busLock) return;
+    busLock=xSemaphoreCreateMutex();
+    if(!busLock) return;
+    // Keep the level worker away from the stepper task on core 0.
+    if(xTaskCreatePinnedToCore(worker,"Level",4096,nullptr,1,nullptr,1)!=pdPASS) {
+        vSemaphoreDelete(busLock);
+        busLock=nullptr;
+    }
+}
+void Gyro::service(float pitchRef,float rollRef) {
+    static uint32_t last=0;
+    uint32_t now=millis();
+    if(busLock && now-last<25U) return;
+    last=now;
+    portENTER_CRITICAL(&stateLock);
+    pitchZero=pitchRef; rollZero=rollRef;
+    portEXIT_CRITICAL(&stateLock);
+    startup();
+}
+void Gyro::worker(void *) {
+    bool initialized=false;
+    for(;;) {
+        if(xSemaphoreTake(busLock,portMAX_DELAY)==pdTRUE) {
+            if(!initialized) { LevelBus::begin(); initialized=true; }
+            portENTER_CRITICAL(&stateLock);
+            float p=pitchZero,r=rollZero;
+            portEXIT_CRITICAL(&stateLock);
+            sample(p,r);
+            portENTER_CRITICAL(&stateLock);
+            published.angles=filtered;
+            published.valid=fresh;
+            published.present=isPresent;
+            published.temperature=temperature;
+            published.at=lastGood;
+            published.good=good; published.nacks=nacks; published.timeouts=timeouts;
+            published.other=other; published.rejected=rejected; published.probes=probes;
+            published.displayErrors=displayErrors; published.invalidFrames=invalidFrames;
+            portEXIT_CRITICAL(&stateLock);
+            xSemaphoreGive(busLock);
+        }
+        vTaskDelay(pdMS_TO_TICKS(5));
+    }
+}
+bool Gyro::beginDisplayUpdate() {
+    if(!busLock || xSemaphoreTake(busLock,pdMS_TO_TICKS(150))!=pdTRUE) return false;
+    LevelBus::releaseLines();
+    if(i2cInit(0,GYRO_SDA_PIN,GYRO_SCL_PIN,50000U)==ESP_OK) return true;
+    LevelBus::begin();
+    xSemaphoreGive(busLock);
+    return false;
+}
+void Gyro::endDisplayUpdate() {
+    i2cDeinit(0);
+    LevelBus::begin();
+    xSemaphoreGive(busLock);
+}
+#pragma GCC diagnostic pop
+void Gyro::probe() {
     fresh=false;
-#endif
-    isPresent = false;
-#if defined(GYRO_SDA_PIN) && defined(GYRO_SCL_PIN)
-    static bool ready = false;
-    if (!ready)
-        ready = Wire.begin(GYRO_SDA_PIN, GYRO_SCL_PIN, 50000U);
-    if (!ready)
-        return;
-#if OAE_XIAO_LEVEL == 1
-    Wire.setTimeOut(10);
-    busReady=true;
-#endif
-#else
-    Wire.begin();
-#endif
-
-#if OAE_XIAO_LEVEL == 1
     ++probes;
     uint8_t id=0;
     if(!readRegs(MPU6050_I2C_ADDR,MPU6050_REG_WHO_AM_I,&id,1)) return;
     if(((id>>1)&0x3f)!=0x34) { ++other; return; }
     const uint8_t wake[]={MPU6050_REG_PWR_MGMT_1,0};
     const uint8_t bandwidth[]={MPU6050_REG_CONFIG,6};
-    isPresent=sensorOk(i2cWrite(0,MPU6050_I2C_ADDR,wake,sizeof(wake),timeoutMs)) &&
-              sensorOk(i2cWrite(0,MPU6050_I2C_ADDR,bandwidth,sizeof(bandwidth),timeoutMs));
+    isPresent=sensorOk(LevelBus::transfer(MPU6050_I2C_ADDR,wake,sizeof(wake))) &&
+              sensorOk(LevelBus::transfer(MPU6050_I2C_ADDR,bandwidth,sizeof(bandwidth)));
+}
 #else
+void Gyro::startup() {
+    LOG(DEBUG_INFO, "[GYRO]:: Starting");
+    isPresent=false;
+#if defined(GYRO_SDA_PIN) && defined(GYRO_SCL_PIN)
+    static bool ready=false;
+    if(!ready) ready=Wire.begin(GYRO_SDA_PIN,GYRO_SCL_PIN,50000U);
+    if(!ready) return;
+#else
+    Wire.begin();
+#endif
     // Execute 1 byte read from MPU6050_REG_WHO_AM_I
     // This is a read-only register which should have the value 0x68
     Wire.beginTransmission(MPU6050_I2C_ADDR);
@@ -130,9 +185,9 @@ void Gyro::startup()
         return;
     }
 
-#endif
     LOG(DEBUG_INFO, "[GYRO]:: Started");
 }
+#endif
 
 void Gyro::shutdown()
 /* Shuts down the MPU-6050 device.
@@ -146,35 +201,38 @@ void Gyro::shutdown()
 #if OAE_XIAO_LEVEL == 1
 angle_t Gyro::getCurrentAngles()
 {
-    if (fresh && millis()-lastGood < 100U) return filtered;
+    auto v=snapshot();
+    if (v.valid && millis()-v.at < 100U) return v.angles;
     angle_t missing;
     missing.pitchAngle=missing.rollAngle=NAN;
     return missing;
 }
 
-void Gyro::service(float pitchRef, float rollRef)
+void Gyro::sample(float pitchRef, float rollRef)
 {
     static uint32_t sampled=0, probed=0, sent=0, interval=100;
     static bool tried=false;
-    static uint8_t failures=0,emptySamples=0;
+    static uint8_t failures=0,emptySamples=0,retries=0;
     static uint32_t lastMotion=0, previous=0;
     static bool bumped=false, haveVector=false;
     static float bx=0, by=0, bz=0;
     uint32_t now=millis();
-    if (now-sampled<25U) return;
+    if (!retries && now-sampled<25U) return;
     sampled=now;
     if (!isPresent && (!tried || now-probed>=250U)) {
         tried=true;
         probed=now;
-        startup();
-        failures=emptySamples=0;
+        probe();
+        retries=failures=emptySamples=0;
         return; // give MPU time to wake
     }
-    if (!busReady) return;
+
     if (isPresent) {
-        uint8_t raw[6];
+        uint8_t raw[8];
         if (!readRegs(MPU6050_I2C_ADDR,MPU6050_REG_ACCEL_XOUT_H,raw,sizeof(raw))) {
-            // Retry on the next 25 ms sample. Never extend the last-good timestamp.
+            // Retry only on a later worker tick. A failed read never refreshes lastGood.
+            if (++retries<=2) return;
+            retries=0;
             if (++failures>=3) {
                 fresh=isPresent=haveVector=false;
                 probed=now;
@@ -185,14 +243,15 @@ void Gyro::service(float pitchRef, float rollRef)
                 return int16_t((uint16_t(raw[i])<<8)|raw[i+1]);
             };
             float x=axis(0), y=axis(2), z=axis(4);
+
             if (x==0 && y==0 && z==0) {
-                if (++emptySamples>=4) {isPresent=false; probed=now;}
+                if (++emptySamples>=9) {isPresent=false; probed=now; retries=0;}
             } else emptySamples=0;
             // Reject motion or a stuck sensor well outside one g (+/-2 g range).
             float g=sqrtf(x*x+y*y+z*z)/16384.f;
-            // Compare all three axes against a slow baseline, even on samples
-            // rejected for leveling. Latch a bump long enough for a 10 Hz packet.
-            if (g>0.10f) {
+            const bool plausible=g>=0.85f && g<=1.15f;
+            // Do not feed corrupt vectors into the motion baseline or angle filter.
+            if (plausible) {
                 if (haveVector && now-previous<150U) {
                     float dx=x-bx, dy=y-by, dz=z-bz;
                     constexpr float threshold=0.12f*16384.f;
@@ -206,11 +265,15 @@ void Gyro::service(float pitchRef, float rollRef)
                 }
                 haveVector=true;
                 previous=now;
-            } else haveVector=false;
-            if (g<0.85f || g>1.15f) {
+            }
+            if (!plausible) {
                 ++rejected;
-                fresh=false;
+                if (isPresent && ++retries<=2) return;
+                retries=0;
+                if (g>1.15f) { bumped=true; lastMotion=now; }
             } else {
+                retries=0;
+                temperature=axis(6)/340.0f+36.53f;
 #if GYRO_AXIS_SWAP == 1
                 float tmp=x; x=y; y=tmp;
 #endif
@@ -225,16 +288,18 @@ void Gyro::service(float pitchRef, float rollRef)
             }
         }
     }
+    // A single bad burst may reuse only a still-fresh sample.
+    if (millis()-lastGood>=100U) fresh=false;
     if (now-sent<interval) return;
     sent=now;
-    auto a=getCurrentAngles();
+    const auto &a=filtered;
     float p=a.pitchAngle-pitchRef, r=a.rollAngle-rollRef;
-    bool ok=isfinite(p) && isfinite(r) && fabsf(p)<=180 && fabsf(r)<=180;
+    bool ok=fresh && millis()-lastGood<100U && isfinite(p) && isfinite(r) && fabsf(p)<=180 && fabsf(r)<=180;
     LevelLink::Frame frame;
     if (now-lastMotion>=400U) bumped=false;
     frame.set(ok,ok?lroundf(p*100):0,ok?lroundf(r*100):0,bumped);
     if (!ok) ++invalidFrames;
-    if (i2cWrite(0,LevelLink::address,frame.bytes,LevelLink::length,timeoutMs)==ESP_OK) interval=100;
+    if (LevelBus::transfer(LevelLink::address,frame.bytes,LevelLink::length)==ESP_OK) interval=100;
     else { ++displayErrors; interval=250; }
 }
 #else
@@ -293,14 +358,11 @@ float Gyro::getCurrentTemperature()
    If MPU-6050 is not found then returns 99 (C).
 */
 {
-    if (!isPresent)
-        return 99.0f;  // Gyro is not available
-
 #if OAE_XIAO_LEVEL == 1
-    uint8_t temp[2];
-    if(!readRegs(MPU6050_I2C_ADDR,MPU6050_REG_TEMP_OUT_H,temp,2)) return 99.0f;
-    int16_t tempValue=int16_t((uint16_t(temp[0])<<8)|temp[1]);
+    auto v=snapshot();
+    return (v.valid && millis()-v.at<100U)?v.temperature:99.0f;
 #else
+    if (!isPresent) return 99.0f;
     // Execute 2 byte read from MPU6050_REG_TEMP_OUT_H
     Wire.beginTransmission(MPU6050_I2C_ADDR);
     Wire.write(MPU6050_REG_TEMP_OUT_H);
@@ -308,9 +370,9 @@ float Gyro::getCurrentTemperature()
     Wire.requestFrom(MPU6050_I2C_ADDR, 2, 1);            // Read 2 registers total, the temperature value is stored in 2 registers
     int16_t tempValue = Wire.read() << 8 | Wire.read();  // Raw Temperature value
 
-#endif
     // Calculating the actual temperature value
     float result = static_cast<float>(tempValue) / 340.0f + 36.53f;
     return result;
+#endif
 }
 #endif

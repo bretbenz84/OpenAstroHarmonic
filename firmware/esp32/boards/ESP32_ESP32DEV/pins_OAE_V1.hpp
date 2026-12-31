@@ -136,7 +136,7 @@
 
 // -----------------------
 // GPS pin configuration (OAE_V1 on ESP32)
-// NEO-6M GPS on Serial2: RX = GPIO22 (from GPS TX), TX = GPIO21 (to GPS RX, leave GPIO2 free for boot)
+// ATGM336H GNSS on Serial2: RX = GPIO22 (from GPS TX), TX = GPIO21 (to GPS RX, leave GPIO2 free for boot)
 // The entire I2C header is dedicated to GPS UART. Do not enable I2C devices.
 // -----------------------
 

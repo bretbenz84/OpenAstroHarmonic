@@ -421,10 +421,15 @@
             #ifndef ALT_ROD_PITCH
                 #define ALT_ROD_PITCH 1.25  // mm/rev
             #endif
-            // the Circumference of the ALT rotation. Roughly 146mm radius.
-            #define ALT_CIRCUMFERENCE 128.0f * 2 * PI
-            #define ALTITUDE_STEPS_PER_REV   +                                                                                                  \
-                (ALT_CORRECTION_FACTOR * (ALT_CIRCUMFERENCE / ALT_ROD_PITCH) * ALT_STEPPER_SPR * ALT_MICROSTEPPING)  // Actually u-steps/rev
+            // Center-angle approximation. Belt ratio is motor turns per screw turn.
+            #ifndef ALT_PIVOT_DROP_MM
+                #define ALT_PIVOT_DROP_MM 128.0f
+            #endif
+            #ifndef ALT_BELT_RATIO
+                #define ALT_BELT_RATIO 1.0f
+            #endif
+            #define ALT_CIRCUMFERENCE (ALT_PIVOT_DROP_MM * 2.0f * PI)
+            #define ALTITUDE_STEPS_PER_REV (ALT_CORRECTION_FACTOR * ALT_BELT_RATIO * (ALT_CIRCUMFERENCE / ALT_ROD_PITCH) * ALT_STEPPER_SPR * ALT_MICROSTEPPING)
         #else
             // the Circumference of the AZ rotation. 770mm dia.
             #define ALT_CIRCUMFERENCE 2419.0f
