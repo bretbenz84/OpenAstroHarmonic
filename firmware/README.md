@@ -40,7 +40,18 @@ The default target is the ATGM336H-5N family using 9,600 baud, 8N1. Wire by sign
 
 ALT direction is inverted for the reversed motor mounting. ALT uses two 16T-to-48T stages, a 60 mm pivot drop and a 1.25 mm screw lead. At center, 2,048 x 9 x (2 pi x 60 / 360) / 1.25 gives 15,441.6 steps per degree, or 257.36 steps per arcminute. This replaces the OAE 128 mm direct-drive model. Do not apply another belt multiplier in the alignment software.
 
-The panel is physically turned 180 degrees from the original mounting. LCD rotation 3 keeps all text upright. North appears on the left, east upper right and west lower right. The MPU-6050 has also turned 180 degrees around its vertical axis. The XIAO applies the new axis signs after ESP32 calibration.
+## Choose the screen side
+
+Stand behind the rear thrust block and look toward the curved motor cover with the mount upright. Choose the row that matches your [printed housing and carrier](../README.md#choose-your-screen-side). Both sides use the **same ESP32 firmware**. If you fitted the screen blank and have no XIAO, skip the display build.
+
+| Screen side | First USB install / recovery | Update through ESP32 | Looking directly at the upright dial |
+| --- | --- | --- | --- |
+| [Left](../docs/left.md) | `xiao_left` | `remote_left` | N left, E upper right, W lower right |
+| [Right](../docs/base.md) | `xiao_right` | `remote_right` | N right, W upper left, E lower left |
+
+The left assembly turns the panel and the MPU-6050 by 180° relative to the right assembly, keeping the same sensor face up. The profile sets the LCD rotation, compass letters, dot movement and both sensor signs together. The ESP32 applies the saved zero offsets before the XIAO calculates which leg to adjust. Changing the screen side leaves motor direction and gearing unchanged.
+
+**Check before closing the base.** With the base unloaded and supported, confirm the text is upright. Lower the north side slightly. The dot should move toward N and the cue should say **RAISE N**. Repeat from level for the west and east legs. If the labels are correct but the cue is reversed, check the MPU orientation against the assembly guide. Recalibrate after remounting the sensor.
 
 [Tripod.hpp](xiao/src/Tripod.hpp) projects the two measured angles onto three feet 120° apart. [DialScale.hpp](xiao/src/DialScale.hpp) expands small errors near the center. [Night.hpp](xiao/src/Night.hpp) controls brightness and wake thresholds.
 
@@ -52,13 +63,16 @@ Use `:XLGD#` to compare two snapshots. After LV1 the fields are uptime in millis
 
 ## Compile with PlatformIO
 
-Run from the repository root. These commands only build images.
+Run from the repository root. These commands only compile images. Pick one XIAO line, or choose the same environment in PlatformIO under **Project Tasks → Build**.
 
 ```powershell
 pio run -d firmware/esp32 -e oaeboardv1
-pio run -d firmware/xiao -e xiao -e remote
+pio run -d firmware/xiao -e xiao_left    # Left housing
+pio run -d firmware/xiao -e xiao_right   # Right housing
 ```
 
-The ESP32 build above is for direct programming. To retain in-place updates, use the [paired build](uploader/README.md) from the beginning. The XIAO **xiao** image is the resident program. The **remote** image belongs only in the display update slot.
+Find each display binary under `firmware/xiao/.pio/build/<environment>/firmware.bin`. Use only the **xiao_** build for direct USB installation. It also controls the recovery screen during updates. The **remote_** build changes the active display through an already paired ESP32 and leaves the resident recovery screen unchanged. To update both, install the matching resident image via USB.
+
+For in-place updates, use the [paired ESP32 and display packaging instructions](uploader/README.md) from the beginning. The `oaeboardv1` build above has no updater. Existing commands using `xiao` and `remote` still build the **left** layout.
 
 The ESP32 source adapts [OpenAstroTracker Firmware](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware) V1.13.17 from the OAE branch. See the [upstream MIT license](esp32/LICENSE) and component notices. The repository geometry terms apply separately.

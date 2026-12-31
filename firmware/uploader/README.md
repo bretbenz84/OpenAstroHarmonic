@@ -15,13 +15,25 @@ Build.ps1 uses the .NET Framework and the .NET 8.0.428 SDK under the user's loca
 ```powershell
 .\Build.ps1
 pio run -d ../esp32 -e paired
-pio run -d ../xiao -e xiao
+pio run -d ../xiao -e xiao_left   # Use xiao_right for the right housing
 ```
 
-For the initial installation use direct USB programming for the **paired** ESP32 and the **xiao** resident program. The unpaired ESP32 build cannot accept packages. Never use the remote XIAO image as its resident program.
+For the initial installation use direct USB programming for the **paired** ESP32 and the [matching XIAO resident program](../README.md#choose-the-screen-side). The unpaired ESP32 build cannot accept packages. Never use the remote XIAO image as its resident program.
 
 ## Package subsequent updates
 
-After building the updated paired ESP32 image, run `.\PackageTool.exe build` to produce `OAE-V1.oae`. For the display run `pio run -d ../xiao -e remote` followed by `.\PackageTool.exe display` to produce `XIAO-Level.oae`. The packaging tool checks the image and exercises simulated transfers.
+After building the updated paired ESP32 image, run `.\PackageTool.exe build` to produce `OAE-V1.oae`. For display updates, run `.\Build.ps1` once after updating the packaging tool. Keep your existing pairing. From this folder choose one matching pair of commands.
+
+```powershell
+# Left housing
+pio run -d ../xiao -e remote_left
+.\PackageTool.exe display left
+
+# Right housing
+pio run -d ../xiao -e remote_right
+.\PackageTool.exe display right
+```
+
+Choose `XIAO-Level-left.oae` or `XIAO-Level-right.oae` in the manager. Each command reads only the matching remote build and runs simulated transfers before writing the signed package. The original `remote` build with `.\PackageTool.exe display` still produces `XIAO-Level.oae` for the left layout. A remote update leaves the resident USB recovery image in its original orientation.
 
 Park the mount, close imaging and control applications, disconnect Stellarium and isolate motor power while keeping USB and controller power stable. Open `OAEFirmwareManager.exe`, choose the mount COM port and matching package, and follow the verification prompts. The manager expects the local ASCOM Remote configuration described in the [Windows guide](../../software/README.md). A reboot can enable the drivers. Verify the parked state and physical reference before resuming operation.

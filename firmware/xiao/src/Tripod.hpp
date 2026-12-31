@@ -1,7 +1,7 @@
 #pragma once
-// MPU-6050 rotated 180 degrees about Z. Both horizontal signs now match
-// the tripod convention directly. The ESP32 already applied sensor offsets.
-constexpr bool sensorTurned180=true;
+#include "Layout.hpp"
+// Apply the sensor mounting sign once, after the ESP32 subtracts calibration.
+constexpr bool sensorTurned180=Layout::left;
 constexpr int tripodAxis(int calibrated) { return sensorTurned180 ? calibrated : -calibrated; }
 // Looking north, positive pitch means north high and positive roll means west low.
 // For an equilateral footprint the heights, relative to center, are proportional

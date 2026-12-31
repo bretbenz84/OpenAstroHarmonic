@@ -78,13 +78,19 @@ class PackageTool {
     }
     static int Main(string[] args){
         try {
-            if(args.Length!=1 || (args[0]!="build" && args[0]!="test" && args[0]!="display"))throw new Exception("Use build, display or test");
+            bool named=args.Length==2 && args[0]=="display" && (args[1]=="left" || args[1]=="right");
+            if(!named && (args.Length!=1 || (args[0]!="build" && args[0]!="test" && args[0]!="display")))
+                throw new Exception("Use build, display [left|right] or test");
             var dir=AppDomain.CurrentDomain.BaseDirectory;
             if(args[0]=="display"){
-                var pkg=Package.Sign(File.ReadAllBytes(Path.Combine(dir,@"..\xiao\.pio\build\remote\firmware.bin")),true);
+                var env=named ? "remote_"+args[1] : "remote";
+                var output=named ? "XIAO-Level-"+args[1]+".oae" : "XIAO-Level.oae";
+                var image=Path.Combine(dir,@"..\xiao\.pio\build",env,"firmware.bin");
+                var pkg=Package.Sign(File.ReadAllBytes(image),true);
                 Console.WriteLine("Display SHA256 "+Package.Verify(pkg));
                 Tests(pkg);
-                File.WriteAllBytes(Path.Combine(dir,"XIAO-Level.oae"),pkg);
+                File.WriteAllBytes(Path.Combine(dir,output),pkg);
+                Console.WriteLine("Packaged "+env+" as "+output);
                 return 0;
             }
             var file=Path.Combine(dir,"OAE-V1.oae");

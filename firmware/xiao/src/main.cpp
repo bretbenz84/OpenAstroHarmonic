@@ -225,7 +225,7 @@ static void armDisplayWatchdog() {
 void setup() {
     LevelPort::begin();
     lcd.begin(12000000);
-    lcd.setRotation(3); // Panel turned 180 degrees from the original rotation 1.
+    lcd.setRotation(Layout::rotation);
     backdrop(false);
     paint(WAITING,0,0);
     // Allow LCD power-up and initial rendering to finish before timing the loop.

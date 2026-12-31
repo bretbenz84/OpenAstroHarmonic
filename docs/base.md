@@ -4,7 +4,7 @@
 
 Look from the rear thrust block toward the curved motor cover. Use [common](../stl/common) plus either [left](../stl/left) (+Y) or [right](../stl/right) (−Y). Use matching parts 028 and 037. If fitting a display, choose carrier 200 from the same side. The [altitude guide](altitude.md) covers the seven unnumbered prints in the common folder.
 
-The instructions below describe the original right-hand assembly. For the left-hand assembly, apply the [left-side installation notes](left.md) as you go. The GPS cover, GPS carrier, tripod saddle and yoke are interchangeable.
+Select the [XIAO firmware for your printed screen side](../firmware/README.md#choose-the-screen-side). The instructions below describe the original right-hand assembly. For the left-hand assembly, apply the [left-side installation notes](left.md) as you go. The GPS cover, GPS carrier, tripod saddle and yoke are interchangeable.
 
 | IDs | Printed parts | Installation |
 | --- | --- | --- |

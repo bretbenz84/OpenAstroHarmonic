@@ -108,7 +108,7 @@ See [credits and geometry terms](NOTICE.md) for the source designs.
 
 The [OAE V1 firmware](firmware/esp32) reads the MPU-6050 and sends calibrated tilt to the [Seeed Studio XIAO SAMD21](firmware/xiao). The XIAO draws the round display so the mount controller can keep servicing the motors. With one tripod leg pointed north, the display identifies a leg to raise or lower and estimates the vertical adjustment for a 19-inch center-to-foot radius.
 
-The current dial puts north on the left, east at upper right and west at lower right. It assumes the MPU-6050 has turned 180 degrees in its mounting plane with the same face up. The white dot moves over fixed red markings. The rings represent 0.5°, 1°, 2° and 4° from the center outward. The display shows **LEVEL** within 0.5° and **PERFECT** within 0.1°. It dims when level and sleeps after five stable minutes. Moving the base wakes it. The dial orientation is fixed in firmware.
+Choose the [left or right XIAO build](firmware/README.md#choose-the-screen-side) to match the printed housing. North appears on the same side of the dial as the screen side you chose. Both layouts use the same ESP32 firmware. The white dot moves over fixed red markings. The rings represent 0.5°, 1°, 2° and 4° from the center outward. The display shows **LEVEL** within 0.5° and **PERFECT** within 0.1°. It dims when level and sleeps after five stable minutes. Moving the base wakes it.
 
 ### Connect and align
 
