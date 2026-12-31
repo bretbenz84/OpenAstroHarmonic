@@ -2,14 +2,12 @@
 
 OpenAstroHarmonic is a 3D-printable, motorized wedge for [Zach Snow’s ZXS17 harmonic drive mount](https://www.printables.com/model/1616753-3d-printable-harmonic-drive-equatorial-telescope-m) and an EQ6-style tripod. It adjusts altitude and azimuth for polar alignment. The ZXS17 head handles tracking.
 
-**Draft 28 passed a [loaded motion test](docs/validation.md).** With all observing equipment and the counterweight installed, the wedge moved up and down in altitude and left and right in azimuth. Maximum payload, long-term holding and positioning accuracy remain unmeasured.
-
 ## Start here
 
 1. **Check compatibility.** The [bill of materials](docs/bom.md) covers one wedge. Supply your own ZXS17 head, tripod and drawbolt. The drive uses two 5 V 28BYJ-48 geared steppers. Two 16T-to-48T belt stages give altitude a 9:1 reduction. Azimuth uses a direct coupling to an M5 screw.
 2. **Gather parts.** Use the [CSV checklist](docs/bom.csv) and [fastener totals](docs/bom.md#fastener-shopping-summary). Check rows marked **Verify** against your hardware before ordering or cutting.
 3. **Print one layout.** [Choose the screen side](#choose-your-screen-side), then select the common parts and matching housing and lid. The display, level sensor and GPS are optional.
-4. **Assemble and test unloaded.** Follow the [base](docs/base.md) and [altitude drive](docs/altitude.md) guides. Check [azimuth bearing retention](docs/base.md#azimuth-bearing-stack) before loading and [calibrate travel](docs/validation.md#altitude-calibration) before automatic corrections.
+4. **Assemble and test unloaded.** Follow the [base](docs/base.md) and [altitude drive](docs/altitude.md) guides. Check [azimuth bearing retention](docs/base.md#azimuth-bearing-stack) before loading and [calibrate travel](docs/calibration.md#altitude-calibration) before automatic corrections.
 
 ## Assembled mounts
 
@@ -31,7 +29,7 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 | Screen | Shared prints | Matching screen parts |
 | --- | --- | --- |
 | Left (+Y) | [20 common files](stl/common) | [Left housing, lid and display carrier](stl/left) |
-| Right (−Y, original) | [20 common files](stl/common) | [Right housing, lid and display carrier](stl/right) |
+| Right (−Y) | [20 common files](stl/common) | [Right housing, lid and display carrier](stl/right) |
 
 **Use the common folder plus one side only.** A fully equipped build uses 23 of the 26 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
 
@@ -58,7 +56,7 @@ Every build uses the [60 mm drop yoke](stl/common/yoke.stl), [drive block](stl/c
 | Find the OAE controller | [PCB and electronics](https://shop.openastrotech.com/products/openastroexplorer-electronics) · [Board files](https://github.com/OpenAstroTech/OpenAstroExplorer/tree/master/PCB) · [Wiring guide](https://wiki.openastrotech.com/en/Knowledge/Electronics) |
 | Identify purchased parts and check measurements | [Hardware and base assembly](docs/base.md) |
 | Print and assemble the two belt stages | [Altitude build guide](docs/altitude.md) |
-| Configure motion and understand the design estimates | [Calibration and limitations](docs/validation.md) |
+| Set travel limits and calibrate the drive | [Motion setup and calibration](docs/calibration.md) |
 | Edit the CAD or regenerate the STLs | [Source and verification](docs/development.md) |
 
 Download the [complete project ZIP](https://github.com/bretbenz84/OpenAstroHarmonic/archive/refs/heads/main.zip) to keep the files together. STL dimensions are in millimeters. Print one of each selected file. See the BOM for optional parts. The spacer file includes one spare ring.
@@ -69,13 +67,13 @@ See [credits and geometry terms](NOTICE.md) for the source designs.
 
 ## Firmware and software
 
-The included software settings come from an earlier mount. [Calibrate altitude travel](docs/validation.md#altitude-calibration) for the 9:1 drive and measure actual movement before enabling automatic corrections.
+[Calibrate altitude travel](docs/calibration.md#altitude-calibration) for the 9:1 drive and measure actual movement before enabling automatic corrections.
 
 ### Level the tripod
 
 The [OAE V1 firmware](firmware/esp32) reads the MPU-6050 and sends calibrated tilt to the [Seeed Studio XIAO SAMD21](firmware/xiao). The XIAO draws the round display so the mount controller can keep servicing the motors. With one tripod leg pointed north, the display identifies a leg to raise or lower and estimates the vertical adjustment for a 19-inch center-to-foot radius.
 
-The original right-hand layout puts north on the right. The white dot moves over fixed red markings. The rings represent 0.5°, 1°, 2° and 4° from the center outward. The display shows **LEVEL** within 0.5° and **PERFECT** within 0.1°. It dims when level and sleeps after five stable minutes. Moving the base wakes it. The left-hand prints do not change the firmware orientation.
+The right-hand layout puts north on the right. The white dot moves over fixed red markings. The rings represent 0.5°, 1°, 2° and 4° from the center outward. The display shows **LEVEL** within 0.5° and **PERFECT** within 0.1°. It dims when level and sleeps after five stable minutes. Moving the base wakes it. The left-hand prints do not change the firmware orientation.
 
 ### Connect and align
 

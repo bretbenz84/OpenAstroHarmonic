@@ -2,7 +2,7 @@
 
 ## Screen orientation
 
-Look from the rear thrust block toward the curved motor cover. Use [common](../stl/common) plus either [left](../stl/left) (+Y) or [right](../stl/right) (−Y, original). Parts 028, 037 and 200 must all come from the same side. The [altitude guide](altitude.md) covers the seven unnumbered prints in the common folder.
+Look from the rear thrust block toward the curved motor cover. Use [common](../stl/common) plus either [left](../stl/left) (+Y) or [right](../stl/right) (−Y). Parts 028, 037 and 200 must all come from the same side. The [altitude guide](altitude.md) covers the seven unnumbered prints in the common folder.
 
 The instructions below describe the original right-hand assembly. For the left-hand assembly, apply the [left-side installation notes](left.md) as you go. The GPS cover, GPS carrier, tripod saddle and yoke are interchangeable.
 
@@ -59,6 +59,6 @@ The upper 51111 washer pocket in the yoke is Ø78.95 mm and 4.90 mm deep. An ASA
 
 1. Fit the two M5 hub nuts under the bridge before access closes. Dry-fit the locator rings and seat the wider-bore 51111 washer flat, groove up. Each washer is Ø78 × 4.74 mm. The lower bore is Ø57 mm. Keep adhesive off the race and flat contact land.
 2. With the yoke inverted, fit the upper washer with the groove visible. Insert the four lugs of 214 and turn 40° clockwise viewed from underneath. Check that each reaches its stop without forcing it.
-3. Check the catch against the real tapered cage through a full turn. The maximum measured cage diameter is 76.45 mm. Test at the seated washer-to-catch gap of about 0.46 mm. **Resolve cage rubbing and provide a positive means to prevent the catch rotating back out before loading.** This retention detail remains experimental.
+3. Check the catch against the real tapered cage through a full turn. The maximum measured cage diameter is 76.45 mm. Test at the seated washer-to-catch gap of about 0.46 mm. **Resolve cage rubbing and provide a positive means to prevent the catch rotating back out before loading.**
 4. Assemble the cage and races with grooves facing the balls. Fit the F6006 into the upper washer. Its body is Ø55 mm, flange Ø58.25 mm and overall height 13 mm including a 3.25 mm flange. The 51111 stack is 16 mm tall.
 5. Seat pedestal 051 and hub 056 against the inner race, using two M5 × 35 screws into the captive nuts. Check free rotation, end play, pin engagement and actual lid clearance before fitting the drive block. The target underside gap is approximately 0.5 mm.

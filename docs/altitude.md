@@ -4,7 +4,7 @@ The seven unnumbered files in [common](../stl/common) include the complete upper
 
 ## Print settings
 
-These are prototype slicer settings. Check bed contact, shrinkage, supported surfaces and bore sizes on the cooled prints.
+Check bed contact, shrinkage, supported surfaces and bore sizes on the cooled prints.
 
 | File | Print |
 |---|---|
@@ -88,4 +88,4 @@ Dry-fit the bearings without belts. Use only the axial spacers. Omit all curved 
 1. Slide the barrel nut into the cradle through the open end of the transverse bore (negative Y) until it meets the stop. Align its thread with the screw line, 8.1 mm off center.
 2. Seat both pivot bearings with the flanges facing out. Slide washers 079 and 081 in from behind with their narrow faces against the inner races. Install the M12 pivot and check that the cradle tilts without binding.
 3. Hold the rear block square. Turn the rod through the barrel nut until it enters the coupler and the block seats. Install the four M4 screws. Tighten the rear coupler screw with a short hex key.
-4. Check free motion by hand throughout the intended range, then slide the cover on from the front. Check its clearance again before [calibrating](validation.md).
+4. Check free motion by hand throughout the intended range, then slide the cover on from the front. Check its clearance again before [calibrating](calibration.md).

@@ -1,6 +1,6 @@
 # OpenAstroHarmonic electronics
 
-Use the [bill of materials](../docs/bom.md) and [housing guide](../docs/base.md) with this snapshot of the original right-hand build. Draft 28 passed a loaded motion test. Verify travel calibration for your build. The [calibration notes](../docs/validation.md) explain the new ALT reduction. A speed change alone cannot calibrate travel.
+Use the [bill of materials](../docs/bom.md) and [housing guide](../docs/base.md) to install the electronics. After wiring, [calibrate the 9:1 altitude drive](../docs/calibration.md). Changing motor speed alone does not set travel per degree.
 
 ## Signal connections
 

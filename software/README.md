@@ -2,7 +2,7 @@
 
 This snapshot pairs N.I.N.A. 3.2.0.9001, TPPA 2.2.9.0, OAT PA Sync 1.0.2, OATControl 1.3 and the OpenAstroTracker ASCOM 6.6.8.2 build. [SHA256SUMS.txt](SHA256SUMS.txt) lists the five Windows binaries. The PC applications and ASCOM Platform are separate installs.
 
-**Draft 28 still needs measured ALT calibration.** Keep automatic correction off until the new printed drive is validated. The settings here are from the earlier mount.
+Before enabling automatic corrections, [calibrate altitude travel](../docs/calibration.md) and check the direction of both axes.
 
 ## What controls motion
 
