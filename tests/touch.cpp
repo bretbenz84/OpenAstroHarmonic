@@ -1,5 +1,6 @@
 // Exercise the actual mount command dispatcher with a simulated bus and axes.
 #include <cassert>
+#include <initializer_list>
 #include "../firmware/touch/src/PanelReply.hpp"
 #include <cmath>
 #include <cstring>
@@ -102,6 +103,7 @@ struct EEPROMStore {
         return true;
     }
 };
+static int gpsInView(int32_t &age){age=0; return 3;}
 #include "../firmware/esp32/src/TouchController.hpp"
 
 void send(Action op,uint8_t id=1,uint8_t rate=0) {
@@ -111,6 +113,13 @@ void send(Action op,uint8_t id=1,uint8_t rate=0) {
     Panel::tick();
 }
 int main() {
+    for(int ra:{0,43199,86399}) {
+        for(int n=0;n<255;++n) {
+            assert(viewCount(withView(ra,n))==n);
+            assert((withView(ra,n)&0x1ffff)==ra);
+        }
+        assert(viewCount(ra)==255 && viewCount(withView(ra,-1))==255);
+    }
     Request sample={17,version,3,RaPlus,2,0,0};
     sample.crc=checksum(sample);
     auto prepared=PanelReply::prepare(sample,18,45,true);
@@ -224,7 +233,7 @@ int main() {
     assert(!gate.expired(50) && gate.expired(220));
     Panel::synced=false; Panel::referenced=false;
     int before=mount.syncCount;
-    const char *queries[]={":GVP",":GVN",":GX",":GL",":GC",":GG",":XGM",":XUI",":XUC",
+    const char *queries[]={":GVP",":GVN",":GX",":GL",":GC",":GG",":XGM",":XUP",":XUT",":XUI",":XUC",
         ":XLGD",":XLGP",":XLGY",":XLGR",":D",":Fp",":FB",":gD",":gV",":gR",":gI",":gM",":gB",":gS",":gH",":gE",": G X "};
     const char *controls[]={":SC01/01/24",":SL00:00:00",":SG+08",":St+37*00",":gT",":gT1000",":MS",":SHP",":XLSR1",":FP5",":Q",":I",":unknown"};
     for(auto cmd:controls) assert(!Panel::preservesAutoSync(cmd));

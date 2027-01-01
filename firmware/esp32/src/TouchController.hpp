@@ -31,9 +31,9 @@ static bool preservesAutoSync(const char *raw) {
         return true;
     if(n==3 && cmd[0]==':' && cmd[1]=='g' && strchr("DHSEIBMVR",cmd[2]))
         return true;
-    // XUC only confirms a firmware trial. It does not configure the mount.
+    // Firmware confirmation and screen maintenance do not configure pointing or time.
     return !strcmp(cmd,":D") || !strcmp(cmd,":Fp") || !strcmp(cmd,":FB")
-        || !strcmp(cmd,":XUP") || !strcmp(cmd,":XUI") || !strcmp(cmd,":XUC");
+        || !strcmp(cmd,":XUT") || !strcmp(cmd,":XUP") || !strcmp(cmd,":XUI") || !strcmp(cmd,":XUC");
 }
 static const char *syncState() {
     if(synced) return "SYNCED#";
@@ -162,7 +162,9 @@ static Status telemetry() {
     if(synced) Civil::display(s,siteRule);
     s.page=token%4;
     if(s.page==0) {
-        s.a=mount.currentRA().getTotalSeconds();
+        int32_t age;
+        const int count=gpsInView(age);
+        s.a=withView(mount.currentRA().getTotalSeconds(),(s.flags&Receiver)?count:-1);
         s.b=lroundf((90-fabsf(mount.currentDEC().getTotalDegrees()))*(inNorthernHemisphere?3600:-3600));
     } else if(s.page==1 && (s.flags&Fix)) {
         auto site=gps.location; // Preserve TinyGPS++ isUpdated for desktop sync.

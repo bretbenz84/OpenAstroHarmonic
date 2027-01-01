@@ -252,6 +252,22 @@ static void pollGpsInput()
 }
 #endif
 
+static int gpsInView(int32_t &age) {
+    // GN reports a combined total. Otherwise add GPS and one BeiDou talker.
+    TinyGPSCustom &bd=gpsViewBD.age()<=gpsViewGB.age()?gpsViewBD:gpsViewGB;
+    int count=visibleCount(gpsViewGN);
+    age=count<0 ? -1 : int32_t(gpsViewGN.age());
+    if (count<0) {
+        const int gp=visibleCount(gpsViewGP), beidou=visibleCount(bd);
+        if (gp>=0) { count=gp; age=gpsViewGP.age(); }
+        if (beidou>=0) {
+            count=gp>=0 ? gp+beidou : beidou;
+            if (int32_t(bd.age())>age) age=bd.age();
+        }
+    }
+    return count;
+}
+
 String gpsDiagnostics()
 {
     const uint32_t now = millis();
@@ -277,18 +293,8 @@ String gpsDiagnostics()
     out += gps.satellites.isValid() ? String(gps.satellites.value()) : String("-1");
     out += ",";
     out += gps.satellites.isValid() ? String(gps.satellites.age()) : String("-1");
-    // GN reports a combined total. Otherwise add GPS and one BeiDou talker.
-    TinyGPSCustom &bd=gpsViewBD.age()<=gpsViewGB.age()?gpsViewBD:gpsViewGB;
-    int count=visibleCount(gpsViewGN);
-    int32_t age=count<0 ? -1 : int32_t(gpsViewGN.age());
-    if (count<0) {
-        const int gp=visibleCount(gpsViewGP), beidou=visibleCount(bd);
-        if (gp>=0) { count=gp; age=gpsViewGP.age(); }
-        if (beidou>=0) {
-            count=gp>=0 ? gp+beidou : beidou;
-            if (int32_t(bd.age())>age) age=bd.age();
-        }
-    }
+    int32_t age;
+    const int count=gpsInView(age);
     out += ",";
     out += String(count);
     out += ",";

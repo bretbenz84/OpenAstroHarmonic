@@ -73,7 +73,7 @@ struct Mount {
         if(s.token && now-last<50) return s;
         last=now;
         if(now>=4000) s.flags|=Fix;
-        s.satellites=(s.flags&Fix)?10+(now/5000)%4:now/700;
+        s.satellites=(s.flags&Fix)?10+(now/5000)%4:0;
         if(gate.expired(now)) {gate.cancel(); s.result=Busy;}
         if(gate.accept(r,s.token,now)) {
             s.ack=r.id;
@@ -106,7 +106,7 @@ struct Mount {
         s.hour=seconds/3600; s.minute=seconds/60%60; s.second=seconds%60;
         if(s.flags&Synced) Civil::display(s,siteRule);
         s.page=++s.token%4;
-        if(s.page==0) {s.a=axis[0]; s.b=axis[1];}
+        if(s.page==0) {s.a=withView(axis[0],(s.flags&Fix)?s.satellites+3:now/700); s.b=axis[1];}
         if(s.page==1) {
             if(s.flags&Fix) {s.a=latitude; s.b=longitude;}
             else savedSite(s,3858,-12149);

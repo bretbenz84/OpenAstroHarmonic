@@ -41,6 +41,16 @@ struct __attribute__((packed)) Status {
     int32_t a, b;
     uint8_t crc;
 };
+// Page 0 RA is seconds in [0,86400). Keep the low 17 bits for RA and
+// tag the optional GSV count above them. Older panels ignore this word.
+inline int32_t withView(int32_t ra,int count) {
+    if(ra<0 || ra>=86400 || count<0 || count>=255) return ra;
+    return int32_t(0x56000000U | (uint32_t(count)<<17) | uint32_t(ra));
+}
+inline uint8_t viewCount(int32_t word) {
+    uint32_t v=uint32_t(word);
+    return (v&0xfe000000U)==0x56000000U ? uint8_t(v>>17) : 255;
+}
 // Page 1 with Fix uses signed 1e-5 degrees. Without Fix, send the
 // saved hundredths, biasing latitude so legacy (0,0) means no site.
 // Older panels ignore all page 1 packets without Fix.

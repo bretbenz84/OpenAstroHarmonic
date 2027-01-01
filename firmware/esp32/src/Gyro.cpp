@@ -130,7 +130,7 @@ void servicePanelBus() {
         TouchLink::Request request={};
         const uint32_t started=micros();
         const esp_err_t result=LevelBus::transfer(TouchLink::address,nullptr,0,
-            reinterpret_cast<uint8_t*>(&request),sizeof(request),12000U);
+            reinterpret_cast<uint8_t*>(&request),sizeof(request),sizeof(request)>10 ? 25000U : 12000U);
         const uint32_t elapsed=micros()-started;
         portENTER_CRITICAL(&stateLock);
         reads[1]=reads[0];

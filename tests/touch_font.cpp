@@ -4,6 +4,9 @@
 
 int main() {
     using PanelFont::width;
+    assert(width("GPS  NO FIX",2)>0 && width("GPS  NO FIX",2)<115);
+    assert(width("-- IN VIEW",2)>0 && width("-- USED",2)>0);
+    assert(width("99 IN VIEW",2)+width("99 USED",2)<=165);
     assert(width("STOP",2)>0 && width("STOP",2)<=52);
     assert(width("HOME",2)>0 && width("HOME",2)<=56);
     assert(width("DEC^ ALTv RA> <AZ N W E",3)>0);

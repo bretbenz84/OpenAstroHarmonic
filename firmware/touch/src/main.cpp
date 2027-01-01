@@ -44,6 +44,7 @@ bool hasData=false;
 #endif
 int32_t values[4][2]={};
 uint8_t seenPages=0;
+uint32_t viewAt=0;
 Site panelSite;
 bool online=false, dirty=true, blocked=true, down=false, sent=false, dragged=false;
 uint8_t page=0, sequence=0, command=Idle;
@@ -153,6 +154,7 @@ void updateLink(uint32_t now) {
         state=s;
         if(s.page==1) panelSite.update(s);
         else {
+            if(s.page==0) viewAt=now;
             values[s.page][0]=s.a;
             values[s.page][1]=s.b;
             seenPages|=1<<s.page;
@@ -512,15 +514,21 @@ void drawTime() {
 void drawGPS() {
     char text[32];
     bool fixed=state.flags&Fix;
-    label(120,25,"GPS");
-    const char *status=fixed?"FIX":"NO FIX";
-    if(state.satellites==255) strcpy(text,"-- SATS");
-    else snprintf(text,sizeof text,"%u %s",state.satellites,satUnit(state.satellites));
-    int left=PanelFont::width(status,2),right=PanelFont::width(text,2);
-    int divider=120+(left-right)/2;
-    label(divider-10-left/2,51,status);
-    screen.drawFastVLine(divider,42,19,edge);
-    label(divider+10+right/2,51,text);
+    label(120,25,fixed?"GPS  FIX":"GPS  NO FIX");
+    const uint8_t view=(seenPages&1) && (state.flags&Receiver) && millis()-viewAt<2000
+        ? viewCount(values[0][0]) : 255;
+    char visible[16];
+    if(view==255) strcpy(visible,"-- IN VIEW");
+    else snprintf(visible,sizeof visible,"%u IN VIEW",unsigned(view));
+    if(state.satellites==255) strcpy(text,"-- USED");
+    else snprintf(text,sizeof text,"%u USED",unsigned(state.satellites));
+    int left=PanelFont::width(visible,2),right=PanelFont::width(text,2);
+    const int size=left+right<=165?2:1;
+    if(size==1) {left=strlen(visible)*6;right=strlen(text)*6;}
+    const int divider=120+(left-right)/2;
+    label(divider-6-left/2,51,visible,size);
+    screen.drawFastVLine(divider,43,16,edge);
+    label(divider+6+right/2,51,text,size);
     screen.drawFastHLine(47,70,147,edge);
     bool stored=panelSite.source==Site::MountSite;
     if(panelSite.source!=Site::Empty && !(fixed && stored)) {
