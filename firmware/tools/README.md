@@ -13,9 +13,9 @@ Clock rules and the [label table](../esp32/src/ZoneLabels.hpp) derive from [IANA
 Use Python 3.11 in a clean virtual environment from the repository root.
 
 ```sh
-python3.11 -m venv /tmp/oah-zones
-/tmp/oah-zones/bin/python -m pip install timezonefinder==9.0.0 timezonefinder-data==3.2026.3.post1 tzdata==2026.6 numpy==2.4.6 shapely==2.2.0
-/tmp/oah-zones/bin/python firmware/tools/build_zones.py
+python3.11 -m venv /tmp/oawpa-zones
+/tmp/oawpa-zones/bin/python -m pip install timezonefinder==9.0.0 timezonefinder-data==3.2026.3.post1 tzdata==2026.6 numpy==2.4.6 shapely==2.2.0
+/tmp/oawpa-zones/bin/python firmware/tools/build_zones.py
 c++ -std=c++11 -Wall -Wextra -Werror tests/touch_zones.cpp -o /tmp/touch-zones
 /tmp/touch-zones
 ```

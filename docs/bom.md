@@ -2,7 +2,7 @@
 
 [Download the CSV](bom.csv) · [Base assembly](base.md) · [Altitude assembly](altitude.md)
 
-These quantities cover the OpenAstroHarmonic base, yoke, cradle and both adjustment axes. The six screws joining the cradle to the head are included. The ZXS17 head itself, its internal hardware, tripod and tripod drawbolt are excluded. Count parts you already own before ordering.
+These quantities cover the Open AstroWedge PA base, yoke, cradle and both adjustment axes. The six screws joining the cradle to the head are included. The ZXS17 head itself, its internal hardware, tripod and tripod drawbolt are excluded. Count parts you already own before ordering.
 
 **Drive summary** — Two geared steppers, no servos, four pulleys and two closed belts. The bearing count is **12 complete units** including the linear bearing and four thrust sets for the adjustment screws. All shaft and fastener dimensions are in millimeters. Screw lengths are measured under the head.
 

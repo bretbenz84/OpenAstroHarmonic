@@ -5,7 +5,9 @@ $Mac=$Mac.ToUpperInvariant()
 $header=Join-Path $PSScriptRoot '..\esp32\src\UpdateKey.h'
 $profile=Join-Path $PSScriptRoot 'LocalBoard.cs'
 if((Test-Path $header) -or (Test-Path $profile)){throw 'Local pairing files already exist.'}
-$name="OpenAstroHarmonic-$Mac"
+$name="OpenAstroWedgePA-$Mac"
+# Check pre-rename key containers too, even if the local profile was lost.
+if([Security.Cryptography.CngKey]::Exists("OpenAstroHarmonic-$Mac")){throw 'Existing key. Restore the matching pairing files.'}
 if([Security.Cryptography.CngKey]::Exists($name)){throw 'Existing key. Restore the matching pairing files.'}
 $key=[Security.Cryptography.CngKey]::Create([Security.Cryptography.CngAlgorithm]::ECDsaP256,$name)
 try {

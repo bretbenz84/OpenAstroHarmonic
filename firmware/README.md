@@ -1,4 +1,4 @@
-# OpenAstroHarmonic electronics
+# Open AstroWedge PA electronics
 
 Use the [bill of materials](../docs/bom.md) and [housing guide](../docs/base.md) to install the electronics. After wiring, [calibrate the 9:1 altitude drive](../docs/calibration.md). Changing motor speed alone does not set travel per degree.
 

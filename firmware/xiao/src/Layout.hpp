@@ -3,7 +3,7 @@
 // The left housing turns both the panel and the MPU 180 degrees from
 // their right-hand mounts. Legacy xiao and remote builds use the left layout.
 #if defined(OAH_SCREEN_LEFT) && defined(OAH_SCREEN_RIGHT)
-#error "Choose only one OpenAstroHarmonic screen side"
+#error "Choose only one Open AstroWedge PA screen side"
 #endif
 namespace Layout {
 #ifdef OAH_SCREEN_RIGHT

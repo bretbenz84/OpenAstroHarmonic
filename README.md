@@ -1,12 +1,14 @@
-# OpenAstroHarmonic
+# Open AstroWedge PA
 
-OpenAstroHarmonic is a 3D-printable, motorized wedge for [Zach Snow’s ZXS17 harmonic drive mount](https://www.printables.com/model/1616753-3d-printable-harmonic-drive-equatorial-telescope-m) and an EQ6-style tripod. It adjusts altitude and azimuth for polar alignment. The ZXS17 head handles tracking. In our build, the wedge carries approximately **13.6 kg**, including the head, observing equipment and counterweight.
+Open AstroWedge PA is a 3D-printable automatic polar alignment wedge for [Zach Snow’s ZXS17 harmonic drive mount](https://www.printables.com/model/1616753-3d-printable-harmonic-drive-equatorial-telescope-m) and an EQ6-style tripod. It adjusts altitude and azimuth for polar alignment. The ZXS17 head handles tracking. In our build, the wedge carries approximately **13.6 kg**, including the head, observing equipment and counterweight.
+
+[Download the print files on Printables](https://www.printables.com/model/1993740-open-astrowedge-pa)
 
 **Budget about US$245–$270** for a new wedge with the controller, touchscreen, GPS, bearings and filament. The [itemized budget](docs/bom.md#one-build-budget-in-us-dollars) excludes the ZXS17 head, tripod, drawbolt, tools, shipping and tax.
 
 **Already built an [OpenAstroExplorer](https://wiki.openastrotech.com/OpenAstroExplorer)?** If you’re willing to dismantle it and give up the working mount, you can salvage its OAE V1 controller, ESP32, stepper drivers, cables and two 5 V 28BYJ-48 adjustment motors. Reusing the controller and electronics alone saves about **$37**. Check your parts against the [bill of materials](docs/bom.md) before ordering.
 
-[Watch OpenAstroHarmonic on YouTube Shorts](https://youtube.com/shorts/lfolvYtNEZA?feature=share)
+[Watch Open AstroWedge PA on YouTube Shorts](https://youtube.com/shorts/lfolvYtNEZA?feature=share)
 
 **Recommended filament — ASA-CF (carbon-fiber-reinforced ASA).** Use it for the load-bearing parts, including the housing, lid, tripod saddle, yoke, cradle and drive blocks. Avoid PLA and PETG for these parts. Flex under load or distortion in heat can shift polar alignment. Print the GPS antenna cover (011) and receiver carrier (150) in **unfilled plastic**. Dry-fit bearings and hardware after the prints cool.
 
@@ -100,7 +102,7 @@ Before closing the [electronics housing](docs/base.md#electronics), route the le
 | Set travel limits and calibrate the drive | [Motion setup and calibration](docs/calibration.md) |
 | Edit the CAD or regenerate the STLs | [Source and verification](docs/development.md) |
 
-Download the [complete project ZIP](https://github.com/bretbenz84/OpenAstroHarmonic/archive/refs/heads/main.zip) to keep the files together. STL dimensions are in millimeters. Print one of each selected file. See the BOM for optional parts. The spacer file includes one spare ring.
+Download the [complete project ZIP](https://github.com/bretbenz84/OpenAstroWedgePA/archive/refs/heads/main.zip) to keep the files together. STL dimensions are in millimeters. Print one of each selected file. See the BOM for optional parts. The spacer file includes one spare ring.
 
 The OAE controller uses two TMC2209 modules for RA and DEC and two A4988 modules for ALT and AZ. Check which modules are included with your board. The harmonic drive head, tripod and telescope are external to this project.
 

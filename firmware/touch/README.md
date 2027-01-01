@@ -38,7 +38,7 @@ The [left housing](../../docs/left.md) turns the MPU-6050 180° with headers inw
 
 The new builds use address 0x43 and a different protocol. The original level uses 0x42. Keep the two systems separate. Flashing oaetouch over a paired mount removes the signed update service. Retain your original pairing files and keys before switching. Never send a C3 image to the XIAO updater.
 
-From the OpenAstroHarmonic repository root, compile both projects with PlatformIO.
+From the Open AstroWedge PA repository root, compile both projects with PlatformIO.
 
 ```sh
 pio run -d firmware/touch -e touch
