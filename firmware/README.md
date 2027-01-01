@@ -4,7 +4,7 @@ Use the [bill of materials](../docs/bom.md) and [housing guide](../docs/base.md)
 
 ## Preferred display for new builds
 
-Use the [ESP32-2424S012C-I touchscreen](touch/README.md) with the `oaetouch` OAE V1 build. Choose `touch_left` for the left housing or `touch` for the right. For USB-only simulation, choose `demo_left` or `demo`. See [all nine screens](../docs/previews/touchscreen.png). Check carrier fit and test the connection before installing the panel.
+Use the [ESP32-2424S012C-I touchscreen](touch/README.md) with the `oaetouch` OAE V1 build. Choose `touch_left` for the left housing or `touch` for the right. For USB-only simulation, choose `demo_left` or `demo`. See [all nine screens](../docs/previews/touchscreen.png). Check housing and plug clearance and test the connection before installing the panel.
 
 ## Signal connections
 

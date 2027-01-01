@@ -38,7 +38,7 @@ def make_lid():
     return swap_east(original_lid)
 
 
-def make_body():
+def make_body(*, display_posts=True):
     raw = fairing.body().intersect(box(0, 0, 2.7, 200, 200, 50)).clean()
     raw = union(raw, cq.Solid.extrudeLinear(fairing.boundary(0.5), [], (0, 0, 2.2)))
     s = cut(swap_east(raw), cavity(), cz(7.2, -1, 3.8))
@@ -97,8 +97,9 @@ def make_body():
         box(0, 53.75, 3.05, 24.8, 11.1, 4.4, 1),
         panel(box(22, 0, -5, 9.6, 19.6, 3.1, 0.6)),
     )
-    for x, y in studs:
-        s = cut(union(s, cz(3.3, 6, 6, x, y)), cz(1.35, 3, 11, x, y))
+    if display_posts:
+        for x, y in studs:
+            s = cut(union(s, cz(3.3, 6, 6, x, y)), cz(1.35, 3, 11, x, y))
     s = cut(
         s,
         box(-1.35, 32.2, 4.1, 21.2, 34.5, 5, 1),

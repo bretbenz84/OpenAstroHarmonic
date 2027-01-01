@@ -2,7 +2,7 @@
 
 The DIYmalls / Guition ESP32-2424S012C-I combines an ESP32-C3, a 240 × 240 GC9A01 display and a CST816 touch controller. This is the preferred display for new builds. It replaces the XIAO and its display. The OAE V1 still owns all motion, tracking, GPS and level sensing. No laptop, phone or wireless network is needed during setup.
 
-**Bench validation is pending.** The default builds use the original right-hand sensor orientation. The existing XIAO carrier has not been checked for fit with this board. Verify your board revision, screen orientation, sensor signs and connector pinout before installation.
+**Bench validation is pending.** The default builds use the original right-hand sensor orientation. Use the [touchscreen housing and fit sample](../../stl/optional/touch/README.md) and omit the XIAO carrier. Verify your board revision, screen orientation, sensor signs and connector pinout before installation.
 
 ![Six main pages and three settings views in the left-hand demo](../../docs/previews/touchscreen.png)
 
@@ -56,13 +56,33 @@ With just the C3 on USB, expect **NO MOUNT**. Tap either arrow to change pages. 
 
 ## Wiring
 
-Power down both boards before changing wiring. For initial testing power the display through its own USB-C socket. Verify P1 against the actual board markings and schematic. Use signal names, never cable colors. Leave the P1 supply wire insulated and disconnected. Do not feed 5 V into a GPIO or an unverified connector pin.
+Power the touchscreen through **USB-C at 5 V**. Use the separate four-pin P1 lead for ground and I²C. Disconnect the mount supply and both USB cables before soldering or changing connections.
 
-| OAE V1 | C3 external 4-pin P1 | Function |
+### USB-C power from the OAE V1
+
+1. Dry-fit a low-profile USB-C male pigtail in the screen before bonding the glass. Check plug depth, wire bend and lid clearance. Identify VBUS and GND from the plug markings or a continuity check with an unpowered USB breakout. The colors in the P1 table below apply only to the screen's four-pin lead.
+2. Solder the pigtail to a matching OAE **POWERPINS** lead as shown below. Insulate each joint and any unused conductors separately. Secure the cable so it cannot pull on the screen socket.
+
+   | OAE V1 POWERPINS | USB-C pigtail |
+   | --- | --- |
+   | Pin 1, regulated +5 V | VBUS (+5 V) |
+   | Pin 2, GND | GND |
+   | Pin 3, GND | Spare |
+   | Pin 4, +12 V | **Leave disconnected. 12 V can damage the screen.** |
+
+3. Leave the screen unplugged. Power the OAE and measure the assembled lead at a USB-C breakout or accessible test points. With the meter's black probe on GND and red probe on VBUS, confirm **+5 V**. Stop if the voltage or polarity is wrong.
+4. Turn off the OAE, connect the pigtail and P1, then power up. Leave the two-pin battery socket empty. To flash the screen, power down, unplug P1 and replace the pigtail with a USB data cable to the computer.
+
+### Four-pin P1 lead
+
+These colors were observed on the supplied DIYmalls ESP32-2424S012C-I V1.2 lead. Match each wire to the **PCB label** before connecting it. Other cables may use different colors. The firmware uses the RX and TX pins for I²C alongside the MPU-6050.
+
+| P1 wire | Screen marking | OAE V1 connection |
 | --- | --- | --- |
-| GND | GND | Common reference |
-| GPIO15 | RX / GPIO20 | SDA |
-| GPIO2 | TX / GPIO21 | SCL |
+| Black | GND | Common GND |
+| White | 3.3V | **Leave disconnected and insulate separately. Never apply 5 V.** |
+| Green | TX / GPIO21 | GPIO2 (SCL) |
+| Red | RX / GPIO20 | GPIO15 (SDA) |
 
 Use 3.3 V bus logic. Check idle levels and shared pull-ups with the MPU-6050 connected. GPIO21 can emit UART boot output before the C3 firmware takes control. Check reset behavior and avoid bus contention, especially if either board can reset independently. Verify the mount boots with the bus attached. Do not use a serial adapter on P1 while connected. The OAE header labeled I²C on GPIO22/21 remains the GPS UART.
 

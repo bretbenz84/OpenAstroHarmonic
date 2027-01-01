@@ -10,6 +10,8 @@ These quantities cover the Open AstroWedge PA base, yoke, cradle and both adjust
 
 **$249.33 to buy the parts** with ELEGOO ASA-CF and the SKDIN flanged hub bearing. **$265.50 with the [VXB sealed hub bearing](https://vxb.com/products/f6006-2rs-flange-ball-bearing-sealed-bore-dia-30mm)** instead. These are item prices for a US buyer checked December 31, 2026 (Pacific time). Add shipping, import charges and tax. A small saving on a single part can disappear at checkout.
 
+**Add the cost of one [USB-C power pigtail](../firmware/touch/README.md#wiring) for the touchscreen.** It is unpriced and excluded from all totals.
+
 This basket includes the 9:1 base, left-hand housing, carrier 200 allowance, OAE PCB and electronics, power supply, C3 touchscreen, MPU6050 and ATGM336H kit. It excludes the head, tripod, tools, optional alignment pins, mounting tape, spare material and alternate display and GPS kits. Right-hand prints use the same hardware and spool count.
 
 | Group | Buy whole packs | One build |
@@ -33,7 +35,7 @@ This basket includes the 9:1 base, left-hand housing, carrier 200 allowance, OAE
 - **Central AZ hub** uses a flanged F6006. [SKDIN F6006ZZ](https://www.skdin.com/products/productid-F6006zz) lists a 58.25 mm flange, 3.25 mm thick, with metal shields. [VXB F6006-2RS, item 1119-9453](https://vxb.com/products/f6006-2rs-flange-ball-bearing-sealed-bore-dia-30mm) is the sealed option from the original build supplier. Its listing gives 30 × 55 × 13 mm. Verify the flange dimensions with VXB. The [Amazon multi-size listing](https://www.amazon.com/dp/B0HT2HG641) does not confirm the flange dimensions. Avoid plain 6006 bearings. The 51111 thrust set sits separately in the turntable.
 - **ALT drive** needs two each of the 16T and 48T pulleys for 6 mm belts, with 5 mm bores. Confirm hub clearance and set screws. At [DIYCNC](https://diycncmart.com/product/2gt-6mm-timing-belt-closed-loop/), select the 96–142 mm range twice and put **one 122 mm loop and one 142 mm loop** in the order notes.
 - **M8 barrel nut** is a price allowance. The linked listing confirms M8 × 20 but omits the body diameter. Require a centered M8 × 1.25 thread and Ø11.5 body for the 11.7 pocket. A Ø12 body is too large. Check the five **Verify** rows, pivot grip length, tripod thread, bearing clearances and positive lock before use.
-- **Electronics** use the populated OAE board and one Electronics option. Keep the [C3 carrier fit and wiring checks](../firmware/touch/README.md). Confirm the supply connector, polarity and available current for your hardware.
+- **Electronics** use the populated OAE board and one Electronics option. Keep the [C3 housing fit and wiring checks](../firmware/touch/README.md). Confirm the supply connector, polarity and available current for your hardware.
 
 ### Filament options
 
@@ -75,7 +77,7 @@ The [OAE PCB](https://shop.openastrotech.com/products/openastroexplorer-electron
 
 ## Before ordering
 
-1. Choose one [screen layout](base.md#screen-orientation). Print the common parts and the matching housing and lid. Choose [one display option](#optional-electronics-and-fasteners) before printing carrier 200.
+1. Choose one [screen layout](base.md#screen-orientation). Print the common parts and the matching housing and lid. Choose [one display option](#optional-electronics-and-fasteners) first. Only the XIAO uses carrier 200.
 2. In the CSV, include **Required** and **Verify** rows. Confirm the five **Verify** dimensions against your hardware before buying or cutting. Choose one side for the rows marked **Choose one side**.
 3. Select accessories separately. The GPS quantities below assume the original receiver and patch antenna. For the [ATGM336H option](../stl/optional/ATGM336H/README.md), replace both 011 and 150. Omit the four M3 × 8 PCB screws and their four nuts. Keep all four M3 × 10 screws and two M3 cover nuts. Use electronics-safe neutral-cure silicone to secure the receiver and antenna.
 4. Check the [azimuth bearing catch](base.md#azimuth-bearing-stack) before loading. The build guide calls for a positive lock, but the parts list does not specify one.
@@ -188,13 +190,14 @@ The base uses **40 screws and bolts plus 25 nuts** in the fastener tables, inclu
 
 ## Optional electronics and fasteners
 
-**Choose one display setup.** For new builds, use the [ESP32-C3 touchscreen](../firmware/touch/README.md). It replaces both the XIAO and the round LCD. Keep the OAE V1 and add an MPU6050 for leveling and a GPS receiver for satellite time and location. Verify the P1 pinout and carrier 200 clearance on your board before assembly. The packing and bracket hardware below describe the original XIAO assembly.
+**Choose one display setup.** For new builds, use the [ESP32-C3 touchscreen](../firmware/touch/README.md). It replaces both the XIAO and the round LCD. Keep the OAE V1 and add an MPU6050 for leveling and a GPS receiver for satellite time and location. Verify the P1 pinout and [test the touchscreen opening](../stl/optional/touch/README.md) before assembly. Omit carrier 200. The packing and bracket hardware below describe the original XIAO assembly.
 
 
 | Qty | Part | Use and fit | Unit or pack | Buy |
 | ---: | --- | --- | ---: | ---: |
 | 1 | [DIYmalls / Guition ESP32-2424S012C-I](../firmware/touch/README.md) | Preferred. Integrated ESP32-C3, 240 × 240 GC9A01 display and CST816 touch controller. | [$23.98](https://www.amazon.com/dp/B0D63DRLGG) | $23.98 |
-| 1 | [Matching four-pin P1 lead](../firmware/touch/README.md#wiring) | Touchscreen only. Included with the linked DIYmalls board. Use GND, SDA and SCL. Leave the supply lead insulated during USB testing. | [Included](https://www.amazon.com/dp/B0D63DRLGG) | $0.00 |
+| 1 | [Matching four-pin P1 lead](../firmware/touch/README.md#wiring) | Touchscreen only. Included with the linked DIYmalls board. Use GND, SDA and SCL. Insulate the 3.3 V wire and leave it disconnected. | [Included](https://www.amazon.com/dp/B0D63DRLGG) | $0.00 |
+| 1 | [Low-profile USB-C male power pigtail](../firmware/touch/README.md#wiring) | Touchscreen only. Two solderable leads for 5 V VBUS and GND from OAE POWERPINS. Check plug and cable clearance before bonding. | [Search](https://www.amazon.com/s?k=low+profile+USB+C+male+2+wire+power+pigtail) | Unpriced |
 | 1 | Round LCD module | XIAO option only. Ø35.3 glass, Ø38.01 PCB, 4.68 glass to highest chip, 8.2 header projection. | [$6.99](https://www.amazon.com/dp/B0GR44PSBL) | — |
 | 1 | Seeed Studio XIAO SAMD21 | Alternative level-only display controller, 21.06 × 17.79 PCB. | [$9.50](https://www.amazon.com/dp/B08CN5YSQF) | — |
 | 1 | MPU6050 breakout | 20.2 × 15.7, mounting holes 16.2 apart. | [$1.99](https://www.amazon.com/dp/B07K8TVD2H) | $1.99 |
@@ -243,16 +246,17 @@ Select [common](../stl/common) and **one** matching set, [left](../stl/left) or 
 | Common | [215-tripod-saddle](../stl/common/215-tripod-saddle.stl) | Print one |
 | Common | [cover](../stl/common/cover.stl) | Print one |
 | Common or latitude | [Choose one cradle](../README.md#choose-one-latitude-cradle) | Substitute the latitude version for the standard 38.58° part as needed |
-| Optional | [screen-blank](../stl/optional/screen-blank.stl) | One for either housing without a display. [Fit instead of carrier 200](base.md#screen-blank). |
+| Optional | [screen-blank](../stl/optional/screen-blank.stl) | One for either standard housing without a display. [Fit instead of carrier 200](base.md#screen-blank). |
 | Optional | [cam-test](../stl/optional/cam-test.stl) | Check cam pin fit before printing the drive block |
 | Common | [drive-block](../stl/common/drive-block.stl) | Print one |
 | Common | [motor-service](../stl/common/motor-service.stl) | Two caps, two nut keepers and the removable cam |
 | Common | [rear-block](../stl/common/rear-block.stl) | Print one |
 | Common | [spacers](../stl/common/spacers.stl) | Use two axial spacers and keep one spare |
 | Common | [yoke](../stl/common/yoke.stl) | Print one |
+| Touchscreen | [028 touchscreen housings and fit samples](../stl/optional/touch/README.md) | Print the matching sample first. Replace standard 028, keep the same-side 037 and omit 200. |
 | Left | [028-left-electronics-housing](../stl/left/028-left-electronics-housing.stl) | Left screen only |
 | Left | [037-left-lid](../stl/left/037-left-lid.stl) | Left screen only |
-| Left | [200-left-display-carrier](../stl/left/200-left-display-carrier.stl) | Left screen only · optional |
+| Left | [200-left-display-carrier](../stl/left/200-left-display-carrier.stl) | Left XIAO only |
 | Right | [028-electronics-housing](../stl/right/028-electronics-housing.stl) | Right screen only |
 | Right | [037-bridge-face-down](../stl/right/037-bridge-face-down.stl) | Right screen only |
-| Right | [200-reinforced-display-carrier](../stl/right/200-reinforced-display-carrier.stl) | Right screen only · optional |
+| Right | [200-reinforced-display-carrier](../stl/right/200-reinforced-display-carrier.stl) | Right XIAO only |

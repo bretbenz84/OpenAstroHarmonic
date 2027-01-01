@@ -4,7 +4,7 @@ Open AstroWedge PA is a 3D-printable automatic polar alignment wedge for [Zach S
 
 [Download the print files on Printables](https://www.printables.com/model/1993740-open-astrowedge-pa)
 
-**Budget about US$245–$270** for a new wedge with the controller, touchscreen, GPS, bearings and filament. The [itemized budget](docs/bom.md#one-build-budget-in-us-dollars) excludes the ZXS17 head, tripod, drawbolt, tools, shipping and tax.
+**Budget about US$245–$270** plus a [USB-C power pigtail](firmware/touch/README.md#wiring) for a new wedge with the controller, touchscreen, GPS, bearings and filament. The [itemized budget](docs/bom.md#one-build-budget-in-us-dollars) excludes the ZXS17 head, tripod, drawbolt, tools, shipping and tax.
 
 **Already built an [OpenAstroExplorer](https://wiki.openastrotech.com/OpenAstroExplorer)?** If you’re willing to dismantle it and give up the working mount, you can salvage its OAE V1 controller, ESP32, stepper drivers, cables and two 5 V 28BYJ-48 adjustment motors. Reusing the controller and electronics alone saves about **$37**. Check your parts against the [bill of materials](docs/bom.md) before ordering.
 
@@ -62,11 +62,11 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 | Left (+Y) | [20 common files](stl/common) | [Left housing, lid and display carrier](stl/left) |
 | Right (−Y) | [20 common files](stl/common) | [Right housing, lid and display carrier](stl/right) |
 
-**Use 19 common files plus one selected cradle and one screen set.** A fully equipped build uses 23 files. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
+**Use 19 common files plus one selected cradle and one screen set.** Use the matching 028 housing and 037 lid. Only the separate LCD and XIAO use carrier 200. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
 
-**Preferred display for new builds** · Choose the [ESP32-C3 touchscreen](#esp32-c3-touchscreen) for local mount controls. Carrier 200 was designed for the separate LCD and XIAO. Check the touchscreen board and connector clearance before printing the carrier.
+**Preferred display for new builds** · Choose the [ESP32-C3 touchscreen](#esp32-c3-touchscreen) for local mount controls. Print the [fit sample and matching touchscreen housing](stl/optional/touch/README.md) in place of the standard housing. Test the sample first.
 
-**Building without a screen?** Print one [screen blank](stl/optional/screen-blank.stl) instead of carrier 200. It fits either housing from the inside and sits flush with the outside wall. See [installation instructions](docs/base.md#screen-blank) and the [STEP model](stl/optional/screen-blank.step).
+**Building without a screen?** Print one [screen blank](stl/optional/screen-blank.stl) instead of carrier 200. It fits either standard housing from the inside and sits flush with the outside wall. See [installation instructions](docs/base.md#screen-blank) and the [STEP model](stl/optional/screen-blank.step).
 
 Both layouts use the same yoke, tripod saddle 215 and 9:1 altitude drive. The [six saddle screws enter from below](docs/base.md#tripod-and-housing) so the electronics can stay enclosed during saddle removal. Check the sensor orientation and GPS cable before closing the housing.
 
@@ -148,7 +148,7 @@ Use the side arrows to move between Time, GPS, Level, RA/DEC, Alt/Az and Setting
 | [Left preview](docs/previews/touchscreen.png) | `demo_left` | `touch_left` | `oaetouch` |
 | [Right preview](docs/previews/touchscreen-right.png) | `demo` | `touch` | `oaetouch` |
 
-Start with the [touchscreen wiring and installation guide](firmware/touch/README.md). The demo runs on the screen alone. **Carrier fit and operation with a connected mount still need bench verification.** Program each board directly over USB.
+Start with the [touchscreen wiring and installation guide](firmware/touch/README.md). The demo runs on the screen alone. **Cable clearance and operation with a connected mount still need bench verification.** Program each board directly over USB.
 
 The [XIAO and separate round LCD](firmware/README.md#choose-the-screen-side) remain supported for a level-only display and the paired Windows updater.
 
