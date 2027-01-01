@@ -1,0 +1,45 @@
+name: Firmware checks
+on:
+  push:
+    paths: ['firmware/**', 'tests/touch*.cpp', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['firmware/**', 'tests/touch*.cpp', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controller:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch.cpp -o /tmp/touch-test && /tmp/touch-test
+      - run: g++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/esp32/src tests/touch_demo.cpp -o /tmp/demo-test && /tmp/demo-test
+      - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_zones.cpp -o /tmp/zones && /tmp/zones
+      - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_layout.cpp -o /tmp/layout && /tmp/layout
+      - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_prefs.cpp -o /tmp/prefs && /tmp/prefs
+      - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_font.cpp -o /tmp/font-test && /tmp/font-test
+      - run: g++ -std=c++11 -Wall -Wextra -Werror -DOAE_TOUCH_LEFT -Ifirmware/esp32/src tests/touch_demo.cpp -o /tmp/left-test && /tmp/left-test
+      - run: g++ -std=c++11 -Wall -Wextra -Werror firmware/tests/level_bus.cpp -o /tmp/bus-test && /tmp/bus-test
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {project: esp32, target: oaeboardv1}
+          - {project: esp32, target: oaetouch}
+          - {project: touch, target: touch}
+          - {project: touch, target: demo}
+          - {project: touch, target: touch_left}
+          - {project: touch, target: demo_left}
+          - {project: xiao, target: xiao}
+          - {project: xiao, target: remote}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install platformio
+      - run: pio run -d firmware/${{ matrix.project }} -e ${{ matrix.target }}

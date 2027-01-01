@@ -1,0 +1,126 @@
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#include <string.h>
+
+// Both targets are little endian. No native pointers, enums or bools on the wire.
+namespace TouchLink {
+constexpr uint8_t address = 0x43, version = 0xB3;
+enum Action : uint8_t {
+    Idle, Halt, Mark, ReturnHome, ParkMount, TrackOn, TrackOff, SyncGPS, Calibrate,
+    RaMinus, RaPlus, DecMinus, DecPlus, AltMinus, AltPlus, AzMinus, AzPlus
+};
+enum Flag : uint8_t {
+    LevelOK=1, Receiver=2, Fix=4, Synced=8, Referenced=16, Moving=32, Tracking=64, Remote=128
+};
+enum Result : uint8_t { Done, Busy, NeedHome, NeedFix, NeedLevel, Invalid, StopTracking };
+struct __attribute__((packed)) Status {
+    uint32_t token;
+    uint8_t tag, ack, result, flags;
+    int16_t pitch, roll;
+    uint8_t hour, minute, second, day, month, year, satellites;
+    int8_t offset; // mount clock offset in whole hours
+    uint8_t zone; // civil label for synced date/time, 0 for UTC fallback
+    // Rotate between equatorial coordinates, GPS site and adjustment counts.
+    uint8_t page;
+    int32_t a, b;
+    uint8_t crc;
+};
+// Page 1 with Fix uses signed 1e-5 degrees. Without Fix, send the
+// saved hundredths, biasing latitude so legacy (0,0) means no site.
+// Older panels ignore all page 1 packets without Fix.
+inline void savedSite(Status &s,int16_t lat100,int16_t lon100) {
+    s.a=lat100+9001;
+    s.b=lon100;
+}
+struct Site {
+    enum Source { Empty, MountSite, GPS } source=Empty;
+    int32_t lat=0,lon=0;
+    void update(const Status &s) {
+        if(s.page!=1) return;
+        if(s.flags&Fix) {
+            if(s.a< -9000000 || s.a>9000000 || s.b< -18000000 || s.b>18000000) return;
+            lat=s.a; lon=s.b; source=GPS;
+        } else if(source!=GPS) {
+            if(s.a<1 || s.a>18001 || s.b< -18000 || s.b>18000) {
+                source=Empty;
+                return;
+            }
+            lat=(s.a-9001)*1000; lon=s.b*1000; source=MountSite;
+        }
+    }
+};
+// Page 3 carries the mount version digits in the two payload words.
+inline void setVersion(Status &s,const char *text) {
+    if(*text=='V') ++text;
+    char value[8]={};
+    for(size_t i=0;i<sizeof(value) && text[i];++i) value[i]=text[i];
+    memcpy(&s.a,value,4);
+    memcpy(&s.b,value+4,4);
+}
+inline int jogSpan(bool equatorial,uint8_t rate) {
+    static const int spans[2][3]={{2,5,10},{6,20,48}};
+    return rate<3?spans[equatorial][rate]:0;
+}
+struct __attribute__((packed)) Request {
+    uint32_t token;
+    uint8_t tag, id, action, rate;
+    int8_t reserved;
+    uint8_t crc;
+};
+static_assert(sizeof(Status)==31 && sizeof(Request)==10,"Touch protocol layout");
+template<class T> uint8_t checksum(const T &packet) {
+    const uint8_t *bytes=reinterpret_cast<const uint8_t*>(&packet);
+    uint8_t c=0;
+    for (size_t i=0;i<sizeof(T)-1;++i) {
+        c^=bytes[i];
+        for(int bit=0;bit<8;++bit) c=(c&128)?(c<<1)^7:c<<1;
+    }
+    return c;
+}
+template<class T> bool valid(const T &packet) {
+    return packet.tag==version && packet.crc==checksum(packet);
+}
+inline bool jog(uint8_t action) { return action>=RaMinus && action<=AzPlus; }
+
+// A fresh idle exchange arms one gesture. Repeating a held command cannot
+// repeat one-shot actions. A stale response cannot renew the motion lease.
+struct Gate {
+    bool armed=false, holding=false;
+    uint8_t id=0, action=Idle, rate=0;
+    uint32_t renewed=0, started=0;
+    void cancel() { armed=holding=false; }
+    bool expired(uint32_t now) const {
+        return holding && (now-renewed>=220 || now-started>=10000);
+    }
+    bool accept(const Request &r,uint32_t expected,uint32_t now) {
+        if (!valid(r) || r.token!=expected || r.action>AzPlus || r.rate>2 ||
+            r.reserved!=0) return false;
+        if (r.action==Idle) { holding=false; armed=true; return false; }
+        if (r.action==Halt) { cancel(); return true; }
+        if (holding && !expired(now) && r.id==id && r.action==action && r.rate==rate) {
+            renewed=now;
+            return true;
+        }
+        if (!armed || holding) return false;
+        armed=false;
+        id=r.id; action=r.action; rate=r.rate;
+        holding=jog(action);
+        started=renewed=now;
+        return true;
+    }
+};
+}
+
+namespace TouchLink {
+// Shift a civil date by one day when the UTC and local clocks straddle midnight.
+inline void shiftDate(int &year,int &month,int &day,int delta) {
+    if (!delta || month<1 || month>12) return;
+    static const int days[]={31,28,31,30,31,30,31,31,30,31,30,31};
+    day+=delta;
+    if (day==0 && --month==0) { month=12; --year; }
+    int last=days[month-1]+(month==2 && year%4==0 && (year%100!=0 || year%400==0));
+    if(day==0) day=last;
+    else if(day>last) { day=1; if(++month==13) {month=1; ++year;} }
+}
+}

@@ -280,6 +280,9 @@ void loop()
     #endif
     #if OAE_XIAO_LEVEL == 1
     Gyro::service(mount.getPitchCalibrationAngle(), mount.getRollCalibrationAngle());
+    #ifdef OAE_TOUCH
+    Panel::tick();
+    #endif
     #endif
 }
 

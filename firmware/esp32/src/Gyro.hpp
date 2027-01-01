@@ -6,10 +6,17 @@ struct angle_t {
     float rollAngle  = 0;
 };
 
+#ifdef OAE_TOUCH
+#include "TouchLink.hpp"
+#endif
 class Gyro
 {
   public:
     static void startup();
+#ifdef OAE_TOUCH
+    static void postPanel(const TouchLink::Status &status);
+    static bool takePanel(TouchLink::Request &request);
+#endif
 #if OAE_XIAO_LEVEL == 1
     static String diagnostics();
     static void service(float pitchRef, float rollRef);

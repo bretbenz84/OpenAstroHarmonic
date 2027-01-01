@@ -11,6 +11,7 @@ typedef int esp_err_t;
 enum {ESP_OK,ESP_FAIL,ESP_ERR_TIMEOUT};
 static bool pins[16],stuckClock,stuckData,ack;
 static unsigned tick,pulses;
+static bool panelWrite=false,panelRead=false;
 void digitalWrite(unsigned n,int v) {
     if(n==2 && !pins[n] && v) ++pulses;
     pins[n]=v;
@@ -18,6 +19,8 @@ void digitalWrite(unsigned n,int v) {
 bool digitalRead(unsigned n) {
     if(n==2) return !stuckClock && pins[2];
     if(stuckData) return false;
+    if(panelWrite && pulses>0 && pulses%9==0) return false;
+    if(panelRead && pulses==9) return false;
     if(ack && (pulses==9 || pulses==18 || pulses==28)) return false;
     return pins[n];
 }
@@ -40,4 +43,12 @@ int main() {
     ack=true; pulses=tick=0;
     assert(LevelBus::transfer(104,&reg,1,buf,8)==ESP_OK);
     assert(buf[7]==255 && tick<9000 && pins[15] && pins[2]);
+    // Full status write exceeds the original sensor transaction budget.
+    uint8_t packet[31]={};
+    ack=false; panelWrite=true; pulses=tick=0;
+    assert(LevelBus::transfer(0x43,packet,31,nullptr,0,25000U)==ESP_OK);
+    assert(tick>9000 && tick<25000);
+    panelWrite=false; panelRead=true; pulses=tick=0;
+    assert(LevelBus::transfer(0x43,nullptr,0,packet,10)==ESP_OK);
+    assert(packet[0]==255 && packet[9]==255 && pulses==100);
 }

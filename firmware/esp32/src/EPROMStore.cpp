@@ -633,6 +633,16 @@ void EEPROMStore::storeBacklashCorrectionSteps(int16_t backlashCorrectionSteps)
     commit();  // Complete the transaction
 }
 
+// Return a complete saved pair without substituting factory defaults.
+bool EEPROMStore::readSavedSite(int16_t &lat100, int16_t &lon100)
+{
+    if (!isPresent(LATITUDE_FLAG) || !isPresent(LONGITUDE_FLAG))
+        return false;
+    lat100 = readInt16(LATITUDE_ADDR);
+    lon100 = readInt16(LONGITUDE_ADDR);
+    return lat100 >= -9000 && lat100 <= 9000 && lon100 >= -18000 && lon100 <= 18000;
+}
+
 // Return the stored location Latitude.
 // If it is not present then the default value of 45 degrees North is returned.
 Latitude EEPROMStore::getLatitude()

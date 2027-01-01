@@ -106,6 +106,7 @@ See [credits and geometry terms](NOTICE.md) for the source designs.
 
 [Calibrate altitude travel](docs/calibration.md#altitude-calibration) for the 9:1 drive and measure actual movement before enabling automatic corrections.
 
+
 ### Level the tripod
 
 The [OAE V1 firmware](firmware/esp32) reads the MPU-6050 and sends calibrated tilt to the [Seeed Studio XIAO SAMD21](firmware/xiao). The XIAO draws the round display so the mount controller can keep servicing the motors. With one tripod leg pointed north, the display identifies a leg to raise or lower and estimates the vertical adjustment for a 19-inch center-to-foot radius.

@@ -6,6 +6,10 @@
 #endif
 
 #include "b_setup.hpp"
+#ifdef OAE_TOUCH
+#include "Gyro.hpp"
+#include "TouchController.hpp"
+#endif
 #if defined(ESP32) && defined(OAE_LOCAL_UPDATER) && OAE_LOCAL_UPDATER
 #include "OaeUsb.hpp"
 #endif
@@ -138,6 +142,9 @@ void processSerialData()
                 // Ignoring trailing hash
                 buffer[index]      = '\0';
                 const String inCmd = String(buffer);
+#ifdef OAE_TOUCH
+                Panel::serialActivity();
+#endif
 #if defined(ESP32) && defined(OAE_LOCAL_UPDATER) && OAE_LOCAL_UPDATER
                 if (OaeUsb::handle(inCmd)) { index=0; return; }
 #endif

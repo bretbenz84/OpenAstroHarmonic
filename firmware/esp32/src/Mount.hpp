@@ -358,6 +358,15 @@ class Mount
 
     // Set the current stepper positions to be home.
     void setHome(bool clearZeroPos);
+#ifdef OAE_TOUCH
+    void panelStop();
+    void panelHome();
+    void panelJog(StepperAxis axis,long steps);
+  private:
+    bool _panelIdleAfterMove=false;
+    bool _panelJogging=false;
+  public:
+#endif
 
     // Set the DEC limit position to the given angle in degrees (saved as DEC steps).
     // If upper is true, sets the upper limit, else the lower limit.

@@ -5,6 +5,9 @@
 #include "HallSensorHoming.hpp"
 #include "EndSwitches.hpp"
 #include "Mount.hpp"
+#ifdef OAE_TOUCH
+#include "TouchLink.hpp"
+#endif
 #include "Gyro.hpp"
 #include "Sidereal.hpp"
 #include "libs/MappedDict/MappedDict.hpp"
@@ -3159,6 +3162,9 @@ void Mount::loop()
             if (!isParking())
             {
                 LOG(DEBUG_STEPPERS, "[STEPPERS]: Loop: Not parking");
+#ifdef OAE_TOUCH
+                if (_panelIdleAfterMove) _compensateForTrackerOff=false;
+#endif
                 if (_compensateForTrackerOff)
                 {
                     now                             = millis();
@@ -3175,7 +3181,11 @@ void Mount::loop()
                     _compensateForTrackerOff = false;
                 }
 
-                if (!isFindingHome())  // If we're homing, RA must stay in Slew configuration
+                if (!isFindingHome()
+#ifdef OAE_TOUCH
+                    && !_panelIdleAfterMove
+#endif
+                )  // If we're homing, RA must stay in Slew configuration
                 {
                     LOG(DEBUG_STEPPERS, "[STEPPERS]: Loop: Not finding home, so start tracking");
                     startSlewing(TRACKING);
@@ -3245,6 +3255,9 @@ void Mount::loop()
                 else
                 {
                     LOG(DEBUG_MOUNT | DEBUG_STEPPERS, "[MOUNT]: Loop:   Slewed home, not parking, so restart tracking.");
+#ifdef OAE_TOUCH
+                    if (!_panelIdleAfterMove)
+#endif
                     startSlewing(TRACKING);
                 }
                 _slewingToHome = false;
@@ -3260,6 +3273,9 @@ void Mount::loop()
                 _mountStatus   = STATUS_PARKED;
                 _slewingToPark = false;
             }
+#ifdef OAE_TOUCH
+            _panelIdleAfterMove=false;
+#endif
             _totalDECMove = _totalRAMove = 0;
 
             // Make sure we do one last update when the steppers have stopped.
@@ -3682,7 +3698,11 @@ void Mount::moveSteppersTo(float targetRASteps, float targetDECSteps, StepperAxi
 
     if ((direction == RA_AND_DEC_STEPS) || (direction == RA_STEPS))
     {
-        if ((_backlashCorrectionSteps != 0) && ((_stepperRA->currentPosition() - targetRASteps) > 0))
+        if (
+#ifdef OAE_TOUCH
+            !_panelJogging &&
+#endif
+            (_backlashCorrectionSteps != 0) && ((_stepperRA->currentPosition() - targetRASteps) > 0))
         {
             LOG(DEBUG_STEPPERS, "[STEPPERS]: MoveSteppersTo: Needs backlash correction of %d!", _backlashCorrectionSteps);
             targetRASteps -= _backlashCorrectionSteps;
@@ -4147,6 +4167,10 @@ DayTime Mount::calculateLst()
 {
     DayTime timeUTC     = getUtcTime();
     LocalDate localDate = getLocalDate();
+#ifdef OAE_TOUCH
+    int utcHour=getLocalTime().getHours()-getLocalUtcOffset();
+    TouchLink::shiftDate(localDate.year,localDate.month,localDate.day,utcHour<0?-1:(utcHour>=24?1:0));
+#endif
     DayTime lst = Sidereal::calculateByDateAndTime(longitude().getTotalHours(), localDate.year, localDate.month, localDate.day, &timeUTC);
     // LOG(DEBUG_INFO,
     //     "[MOUNT]: Calculating LST. UTC time: %s. Date: %d-%d-%d. Longitude: %s",
@@ -4280,3 +4304,39 @@ float Mount::checkRALimit()
 
     return RALimit - homeCurrentDeltaRA;
 }
+
+#ifdef OAE_TOUCH
+void Mount::panelJog(StepperAxis axis,long steps)
+{
+    _panelIdleAfterMove=axis==RA_STEPS || axis==DEC_STEPS;
+    _panelJogging=true;
+    // Refresh a short destination relative to actual position, never the
+    // previous target. Keep the driver in slew mode during a sustained hold.
+    if (!isAxisRunning(axis))
+        moveStepperBy(axis,steps);
+    else if (axis==RA_STEPS)
+        moveSteppersTo(_stepperRA->currentPosition()+steps,0,axis);
+    else if (axis==DEC_STEPS)
+        moveSteppersTo(0,_stepperDEC->currentPosition()+steps,axis);
+    else
+        moveStepperBy(axis,steps);
+    _panelJogging=false;
+}
+
+void Mount::panelHome()
+{
+    _panelIdleAfterMove=!isSlewingTRK();
+    startSlewingToHome();
+}
+
+void Mount::panelStop()
+{
+    stopGuiding();
+    _panelIdleAfterMove=_stepperWasRunning || _stepperRA->isRunning() || _stepperDEC->isRunning();
+    _slewingToHome=_slewingToPark=_correctForBacklash=_compensateForTrackerOff=false;
+    _mountStatus &= ~(STATUS_PARKING | STATUS_PARKING_POS | STATUS_SLEWING_MANUAL);
+    stopSlewing(ALL_DIRECTIONS | TRACKING);
+    stopSlewing(ALTITUDE_STEPS);
+    stopSlewing(AZIMUTH_STEPS);
+}
+#endif

@@ -31,6 +31,8 @@ The default target is the ATGM336H-5N family using 9,600 baud, 8N1. Wire by sign
 
 ## Controller profiles
 
+**Optional [ESP32-C3 touchscreen hand controller](touch/README.md)** · Build `oaetouch` on the OAE and `touch` on the ESP32-2424S012C-I for four-axis jogging, manual home, leveling, GPS and tracking. This option awaits bench testing. The original XIAO builds remain the defaults.
+
 [Configuration_local.hpp](esp32/Configuration_local.hpp) sets RA and DEC to 400 steps per revolution with 375:1 reduction and TMC2209 drivers. Tracking at boot and Wi-Fi are off. Both A4988 adjustment axes use 2,048 steps per revolution and full stepping.
 
 | Axis | Speed (steps/s) | Acceleration (steps/s²) |

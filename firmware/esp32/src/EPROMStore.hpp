@@ -41,6 +41,7 @@ class EEPROMStore
     static int16_t getBacklashCorrectionSteps();
     static void storeBacklashCorrectionSteps(int16_t backlashCorrectionSteps);
 
+    static bool readSavedSite(int16_t &lat100, int16_t &lon100);
     static Latitude getLatitude();
     static void storeLatitude(Latitude const &latitude);
 

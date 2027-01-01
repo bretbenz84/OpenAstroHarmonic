@@ -1,0 +1,154 @@
+#pragma once
+#include "TouchLink.hpp"
+#include "CivilTime.hpp"
+#include "../Version.h"
+
+// Included in Core.cpp after the GPS decoder. Only the mount loop owns motion.
+namespace Panel {
+using namespace TouchLink;
+static Gate gate;
+static uint32_t usbAt=0, lastPoll=0, token=0;
+static bool usbSeen=false, referenced=false, synced=false, pending=false;
+static uint8_t ack=0, result=Done, siteRule=0;
+
+static bool busy() {
+    return mount.isGuiding() || mount.isFindingHome() || mount.isSlewingRAorDEC()
+        || mount.isRunningAZ() || mount.isRunningALT();
+}
+static bool remote() { return usbSeen && millis()-usbAt<2000U; }
+static void serialActivity() {
+    usbAt=millis();
+    usbSeen=true;
+    if(gate.holding) mount.panelStop();
+    gate.cancel();
+}
+static bool hasFix() {
+    auto date=gps.date;
+    auto time=gps.time;
+    return gps.location.isValid() && gps.location.age()<2500 &&
+           gps.time.isValid() && gps.time.age()<2500 &&
+           gps.date.isValid() && gps.date.age()<2500 && Civil::validDate(date.year(),date.month(),date.day()) &&
+           time.hour()<24 && time.minute()<60 && time.second()<60;
+}
+static uint8_t execute(const Request &r,bool repeat) {
+    if(r.action==Halt) { mount.panelStop(); return Done; }
+    if(remote()) return Busy;
+    if(busy() && !repeat) return Busy;
+    if(r.action==TrackOff) { mount.stopSlewing(TRACKING); return Done; }
+    if(mount.isSlewingTRK() && r.action!=ReturnHome && r.action!=ParkMount) return StopTracking;
+    if(jog(r.action)) {
+        const StepperAxis axes[]={RA_STEPS,DEC_STEPS,ALTITUDE_STEPS,AZIMUTH_STEPS};
+        unsigned i=(r.action-RaMinus)/2;
+        // Never queue multiple increments. One segment remains bounded even
+        // during blocking desktop commands or a stalled I2C transaction.
+        long steps=jogSpan(i<2,r.rate);
+        if(repeat && busy() && !mount.isAxisRunning(axes[i])) return Busy;
+        mount.panelJog(axes[i],(r.action-RaMinus)%2?steps:-steps);
+    } else if(r.action==SyncGPS) {
+        if(!hasFix()) return NeedFix;
+        // Copies avoid consuming TinyGPS++ update flags needed by desktop sync.
+        auto date=gps.date;
+        auto time=gps.time;
+        auto site=gps.location;
+        double lat=site.lat(),lon=site.lng();
+        if(!isfinite(lat) || !isfinite(lon) || fabs(lat)>90 || fabs(lon)>180) return NeedFix;
+        int y=date.year(),m=date.month(),d=date.day();
+        siteRule=Civil::locate(lround(lat*100000),lround(lon*100000));
+        int offset=Civil::mountHours(Civil::at(siteRule,y,m,d,time.hour(),time.minute()));
+        if(mount.getLocalUtcOffset()!=offset) mount.setLocalUtcOffset(offset);
+        int minutes=time.hour()*60+time.minute();
+        Civil::shift(y,m,d,minutes,60*offset);
+        mount.setLocalStartTime(DayTime(minutes/60,minutes%60,time.second()));
+        mount.setLocalStartDate(y,m,d);
+        mount.setLatitude(lat);
+        mount.setLongitude(lon);
+        synced=true;
+        referenced=false;
+    } else if(r.action==Calibrate) {
+        auto a=Gyro::getCurrentAngles();
+        if(!isfinite(a.pitchAngle) || !isfinite(a.rollAngle) ||
+           fabsf(a.pitchAngle)>5 || fabsf(a.rollAngle)>5) return NeedLevel;
+        mount.setPitchCalibrationAngle(a.pitchAngle);
+        mount.setRollCalibrationAngle(a.rollAngle);
+    } else if(r.action==Mark) {
+        mount.setHome(false);
+        referenced=true;
+    } else if((r.action==ReturnHome || r.action==ParkMount) && !referenced) return NeedHome;
+    else if(r.action==ReturnHome) mount.panelHome();
+    else if(r.action==ParkMount) mount.park();
+    else if(r.action==TrackOn) mount.startSlewing(TRACKING);
+    else return Invalid;
+    return Done;
+}
+
+static Status telemetry() {
+    Status s={};
+    s.tag=version; s.token=++token; s.ack=ack; s.result=result;
+    auto a=Gyro::getCurrentAngles();
+    float p=a.pitchAngle-mount.getPitchCalibrationAngle();
+    float r=a.rollAngle-mount.getRollCalibrationAngle();
+    if(isfinite(p) && isfinite(r) && fabsf(p)<=180 && fabsf(r)<=180) {
+        s.flags|=LevelOK; s.pitch=lroundf(-100*p); s.roll=lroundf(-100*r);
+    }
+    if(gpsByteSeen && millis()-lastGpsByteMs<2500) s.flags|=Receiver;
+    if(hasFix()) s.flags|=Fix;
+    if(synced) s.flags|=Synced;
+    if(referenced) s.flags|=Referenced;
+    if(busy()) s.flags|=Moving;
+    if(mount.isSlewingTRK()) s.flags|=Tracking;
+    if(remote()) s.flags|=Remote;
+    s.satellites=gps.satellites.isValid() && gps.satellites.age()<3000 ? gps.satellites.value():255;
+    auto t=mount.getLocalTime();
+    auto date=mount.getLocalDate();
+    s.hour=t.getHours(); s.minute=t.getMinutes(); s.second=t.getSeconds();
+    s.year=date.year%100; s.month=date.month; s.day=date.day;
+    s.offset=mount.getLocalUtcOffset();
+    if(synced) Civil::display(s,siteRule);
+    s.page=token%4;
+    if(s.page==0) {
+        s.a=mount.currentRA().getTotalSeconds();
+        s.b=lroundf((90-fabsf(mount.currentDEC().getTotalDegrees()))*(inNorthernHemisphere?3600:-3600));
+    } else if(s.page==1 && (s.flags&Fix)) {
+        auto site=gps.location; // Preserve TinyGPS++ isUpdated for desktop sync.
+        s.a=lround(site.lat()*100000); s.b=lround(site.lng()*100000);
+    } else if(s.page==1) {
+        int16_t lat100,lon100;
+        if(EEPROMStore::readSavedSite(lat100,lon100)) savedSite(s,lat100,lon100);
+    } else if(s.page==2) {
+        s.a=mount.getCurrentStepperPosition(ALTITUDE_STEPS);
+        s.b=mount.getCurrentStepperPosition(AZIMUTH_STEPS);
+    }
+    if(s.page==3) setVersion(s,VERSION);
+    s.crc=checksum(s);
+    return s;
+}
+static void tick() {
+    uint32_t now=millis();
+    if(gate.expired(now)) {
+        mount.panelStop();
+        gate.cancel();
+        result=Busy;
+    }
+    if(now-lastPoll<50) return;
+    if(pending && now-lastPoll<180) {
+        Request r={};
+        bool held=gate.holding;
+        if(Gyro::takePanel(r) && gate.accept(r,token,now)) {
+            ack=r.id; result=execute(r,held);
+            if(result!=Done) gate.cancel();
+        } else if(held && !gate.holding) mount.panelStop();
+    }
+    // Leave desktop-controlled sessions alone even after the USB lock expires.
+    // Run once per boot, independently of whether the panel is connected.
+    if(!synced && !usbSeen && !referenced && !gate.holding && hasFix() &&
+       !busy() && !mount.isSlewingTRK()) {
+        Request automatic={};
+        automatic.action=SyncGPS;
+        execute(automatic,false);
+    }
+    auto s=telemetry();
+    lastPoll=millis();
+    Gyro::postPanel(s);
+    pending=true;
+}
+}

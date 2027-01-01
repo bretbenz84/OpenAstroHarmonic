@@ -86,6 +86,54 @@ void Gyro::service(float pitchRef,float rollRef) {
     portEXIT_CRITICAL(&stateLock);
     startup();
 }
+#ifdef OAE_TOUCH
+// Only the existing sensor worker drives the shared pins. The main loop
+// owns all motor commands and rejects replies for an older poll token.
+namespace {
+TouchLink::Status outbound;
+TouchLink::Request inbound;
+bool haveStatus=false,haveReply=false;
+void servicePanelBus() {
+    static bool awaiting=false;
+    static uint32_t sentAt=0;
+    TouchLink::Status packet;
+    portENTER_CRITICAL(&stateLock);
+    bool send=haveStatus;
+    if(send) { packet=outbound; haveStatus=false; }
+    portEXIT_CRITICAL(&stateLock);
+    if(send) {
+        awaiting=LevelBus::transfer(TouchLink::address,reinterpret_cast<const uint8_t*>(&packet),
+                                     sizeof(packet),nullptr,0,25000U)==ESP_OK;
+        sentAt=millis();
+        if(!awaiting) ++displayErrors;
+    } else if(awaiting && millis()-sentAt>=12U) {
+        awaiting=false;
+        TouchLink::Request request={};
+        if(LevelBus::transfer(TouchLink::address,nullptr,0,reinterpret_cast<uint8_t*>(&request),
+                              sizeof(request))!=ESP_OK) { ++displayErrors; return; }
+        portENTER_CRITICAL(&stateLock);
+        inbound=request;
+        haveReply=true;
+        portEXIT_CRITICAL(&stateLock);
+    }
+}
+}
+void Gyro::postPanel(const TouchLink::Status &status) {
+    portENTER_CRITICAL(&stateLock);
+    outbound=status;
+    haveStatus=true;
+    haveReply=false;
+    portEXIT_CRITICAL(&stateLock);
+}
+bool Gyro::takePanel(TouchLink::Request &request) {
+    portENTER_CRITICAL(&stateLock);
+    bool ok=haveReply;
+    if(ok) request=inbound;
+    haveReply=false;
+    portEXIT_CRITICAL(&stateLock);
+    return ok;
+}
+#endif
 void Gyro::worker(void *) {
     bool initialized=false;
     for(;;) {
@@ -95,6 +143,9 @@ void Gyro::worker(void *) {
             float p=pitchZero,r=rollZero;
             portEXIT_CRITICAL(&stateLock);
             sample(p,r);
+#ifdef OAE_TOUCH
+            servicePanelBus();
+#endif
             portENTER_CRITICAL(&stateLock);
             published.angles=filtered;
             published.valid=fresh;
@@ -299,8 +350,12 @@ void Gyro::sample(float pitchRef, float rollRef)
     if (now-lastMotion>=400U) bumped=false;
     frame.set(ok,ok?lroundf(p*100):0,ok?lroundf(r*100):0,bumped);
     if (!ok) ++invalidFrames;
+#ifdef OAE_TOUCH
+    (void)frame;
+#else
     if (LevelBus::transfer(LevelLink::address,frame.bytes,LevelLink::length)==ESP_OK) interval=100;
     else { ++displayErrors; interval=250; }
+#endif
 }
 #else
 angle_t Gyro::getCurrentAngles()

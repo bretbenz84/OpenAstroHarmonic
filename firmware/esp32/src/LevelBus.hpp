@@ -73,18 +73,19 @@ static esp_err_t put(uint8_t value) {
     if(!bitCycle(true,sample)) return ESP_ERR_TIMEOUT;
     return sample?ESP_FAIL:ESP_OK;
 }
-static esp_err_t transfer(uint8_t addr,const uint8_t *tx,size_t n,uint8_t *rx=nullptr,size_t count=0) {
+static esp_err_t transfer(uint8_t addr,const uint8_t *tx,size_t n,uint8_t *rx=nullptr,size_t count=0,uint32_t budget=9000U) {
     const uint32_t since=micros();
-    esp_err_t result=start(true)?put(addr<<1):ESP_ERR_TIMEOUT;
+    const bool readOnly=!n && count;
+    esp_err_t result=start(true)?put((addr<<1)|(readOnly?1:0)):ESP_ERR_TIMEOUT;
     for(size_t i=0;i<n && result==ESP_OK;++i)
-        result=micros()-since<9000U?put(tx[i]):ESP_ERR_TIMEOUT;
-    if(count && result==ESP_OK)
+        result=micros()-since<budget?put(tx[i]):ESP_ERR_TIMEOUT;
+    if(n && count && result==ESP_OK)
         result=start(false)?put((addr<<1)|1):ESP_ERR_TIMEOUT;
     for(size_t i=0;i<count && result==ESP_OK;++i) {
         bool b=false;
         uint8_t value=0;
         for(unsigned k=0;k<8;++k) {
-            if(micros()-since>=9000U || !bitCycle(true,b)) {
+            if(micros()-since>=budget || !bitCycle(true,b)) {
                 result=ESP_ERR_TIMEOUT;
                 break;
             }
