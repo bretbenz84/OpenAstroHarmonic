@@ -2,6 +2,7 @@
 #define OAE_PHONE 1
 #include "../esp32/src/CivilTime.hpp"
 #include <cassert>
+#include "../touch/src/PhoneControl.hpp"
 using namespace TouchLink;
 
 int main() {
@@ -35,6 +36,30 @@ int main() {
     assert(!g.accept(r,r.token,100));
     r.phone.hour++;
     assert(!valid(r));
+    Status status={};
+    status.token=f.challenge;
+    status.ack=9;
+    f.mode=3;
+    assert(Phone::action(f,status)==PhoneSync);
+    for(int flags=0;flags<256;++flags) {
+        status.flags=flags;
+        for(int mode=0;mode<256;++mode) {
+            f.mode=mode;
+            auto op=Phone::action(f,status);
+            assert(op!=ParkMount);
+            if(mode==32+Halt) assert(op==Halt);
+            else if(flags&(Moving|Remote)) assert(op==Idle);
+            else if(flags&Tracking) assert(op==Idle || op==TrackOff);
+            else if(op==ReturnHome) assert(flags&Referenced);
+            else if(op==PhoneSync) assert(!(flags&Referenced));
+        }
+    }
+    PanelPrefs prefs;
+    for(unsigned i=0;i<6;i++) {
+        assert(Phone::change(prefs,64+i,0));
+        assert(!Phone::change(prefs,64+i,4));
+    }
+    assert(prefs.pack()==0x4f410400);
     f.mode=Halt+10;
     assert(!f.allowed(f.challenge,0));
 }

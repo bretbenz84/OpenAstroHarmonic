@@ -110,7 +110,7 @@ struct __attribute__((packed)) Request {
 #ifdef OAE_PHONE
 inline bool PhoneData::allowed(uint32_t token,uint8_t flags) const {
     return !(flags&(Tracking|Moving|Remote|Referenced)) && token-challenge<=24 &&
-        (mode==1 || mode==2) && latitude>=-9000000 && latitude<=9000000 &&
+        (mode>=1 && mode<=3) && latitude>=-9000000 && latitude<=9000000 &&
         longitude>=-18000000 && longitude<=18000000 &&
         hour<24 && minute<60 && second<60 && year>=20 && year<=99;
 }

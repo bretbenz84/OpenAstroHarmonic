@@ -58,6 +58,14 @@ static bool hasFix() {
 }
 static uint8_t execute(const Request &r,bool repeat,bool automatic=false) {
     if(r.action==Halt) { mount.panelStop(); return Done; }
+#ifdef OAE_PHONE
+    // Recheck at execution, even if tracking started after the C3 status sample.
+    if(r.phone.mode>=32) {
+        if(r.phone.mode!=32+r.action || r.phone.id!=r.id || token-r.phone.challenge>24) return Invalid;
+        if(desktopControl || (r.action==SyncGPS && referenced)) return Busy;
+        if(mount.isSlewingTRK() && r.action!=TrackOff) return StopTracking;
+    }
+#endif
     if(remote() && !(automatic && r.action==SyncGPS && !desktopControl)) return Busy;
     if(busy() && !repeat) return Busy;
     if(r.action==TrackOff) { mount.stopSlewing(TRACKING); return Done; }
@@ -70,6 +78,15 @@ static uint8_t execute(const Request &r,bool repeat,bool automatic=false) {
         if(busy() || mount.isAxisRunning(RA_STEPS) || mount.isAxisRunning(DEC_STEPS)) return Busy;
         if(desktopControl || referenced || !f.allowed(token,0) || f.id!=r.id ||
            !Civil::validDate(2000+f.year,f.month,f.day)) return Invalid;
+        // Location-only updates leave the current UTC instant and offset alone.
+        if(f.mode!=1 && hasFix()) return Busy;
+        if(f.mode==3) {
+            mount.setLatitude(f.latitude/100000.0);
+            mount.setLongitude(f.longitude/100000.0);
+            siteRule=Civil::locate(f.latitude,f.longitude);
+            synced=true;
+            return Done;
+        }
         int y=2000+f.year,m=f.month,d=f.day,minutes=f.hour*60+f.minute;
         int offset=mount.getLocalUtcOffset();
         if(f.mode==2) {

@@ -120,7 +120,8 @@ void receive(int count) {
 void publish(uint32_t now) {
     Request r={state.token,version,sequence,command,uint8_t(jog(command)?prefs.rate:0),0,0};
 #ifdef OAE_PHONE
-    if(command==PhoneSync) r.phone=phoneRequest;
+    if(command!=Idle && sequence==phoneRequest.id &&
+       (command==PhoneSync || phoneRequest.mode==32+command)) r.phone=phoneRequest;
 #endif
     r.crc=checksum(r);
 #ifdef OAE_TOUCH_DEMO
@@ -152,7 +153,7 @@ void updateLink(uint32_t now) {
     if(live) {
         if((s.flags&Tracking) && !(state.flags&Tracking)) lastInput=now;
         state=s;
-        if(s.page==1) panelSite.update(s);
+        if(s.page==1) { panelSite.update(s); seenPages|=2; }
         else {
             if(s.page==0) viewAt=now;
             values[s.page][0]=s.a;
@@ -368,7 +369,11 @@ void drawSettings() {
         option(trackingKey,"SLEEP WHILE TRACKING",prefs.trackingSleep?"30 SEC":"OFF");
     } else {
         label(120,28,"ABOUT");
+#ifdef OAE_PHONE
+        label(120,55,"PANEL 1.2.0");
+#else
         label(120,55,"PANEL 1.1.0");
+#endif
         char info[28];
 #ifdef OAE_TOUCH_DEMO
         label(120,80,"SIMULATOR");
@@ -771,13 +776,43 @@ void loop() {
     input(now);
 #ifdef OAE_PHONE
     bool setupOpen=online && page==Settings && menu==AboutMenu && powerState!=PanelPrefs::Asleep;
+    // One phone press publishes one bounded jog until its first acknowledgement.
+    // Never synthesize a held touch or renew a jog from a stale BLE write.
+    static uint8_t pulse=Idle;
+    static uint32_t pulseAt=0;
+    if(!setupOpen || down || state.ack==sequence || now-pulseAt>=180 ||
+       (state.flags&(Tracking|Remote|Moving))) pulse=Idle;
     PhoneData next;
-    if(Phone::tick(setupOpen,state,next) && !down && command==Idle) {
-        phoneRequest=next;
-        issue(PhoneSync,now);
-        sequence=next.id;
+    if(online) Phone::details(state,values,seenPages,prefs);
+    if(Phone::tick(setupOpen,state,next)) {
+        uint8_t op=Phone::action(next,state);
+        if(op==Halt || (!down && command==Idle && op!=Idle)) {
+            pulse=jog(op)?op:Idle;
+            pulseAt=now;
+            phoneRequest=next;
+            issue(op,now);
+            sequence=next.id;
+            lastInput=now;
+        } else if(!down && command==Idle && next.mode>=64 && next.mode<=69) {
+            PanelPrefs changed=prefs;
+            bool ok=Phone::change(changed,next.mode,next.latitude) && storageReady &&
+                storage.putUInt("options",changed.pack())==sizeof(uint32_t);
+            if(ok) {
+                prefs=changed;
+                lastInput=now;
+                powerState=PanelPrefs::Awake;
+                backlight(levels[prefs.brightness]);
+                dirty=true;
+            }
+            Phone::r.prefAck=next.id;
+            Phone::r.prefResult=ok?Done:Invalid;
+        }
     }
-    if(!setupOpen && command==PhoneSync) command=Idle;
+    if(pulse!=Idle) command=pulse;
+    // Cancel unsent phone actions when the operator leaves About.
+    if(!setupOpen && command!=Halt && command!=Idle && sequence==phoneRequest.id &&
+       phoneRequest.mode!=0) command=Idle;
+    if(!setupOpen) phoneRequest={};
 #endif
     publish(now);
     if(powerState!=PanelPrefs::Asleep && (dirty || now-lastFrame>=100)) {
