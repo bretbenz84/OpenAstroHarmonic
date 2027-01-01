@@ -242,7 +242,7 @@ Select [common](../stl/common) and **one** matching set, [left](../stl/left) or 
 | Common | [214-upper-washer-catch](../stl/common/214-upper-washer-catch.stl) | Print one |
 | Common | [215-tripod-saddle](../stl/common/215-tripod-saddle.stl) | Print one |
 | Common | [cover](../stl/common/cover.stl) | Print one |
-| Common | [cradle](../stl/common/cradle.stl) | Print one |
+| Common or latitude | [Choose one cradle](../README.md#choose-one-latitude-cradle) | Substitute the latitude version for the standard 38.58° part as needed |
 | Optional | [screen-blank](../stl/optional/screen-blank.stl) | One for either housing without a display. [Fit instead of carrier 200](base.md#screen-blank). |
 | Optional | [cam-test](../stl/optional/cam-test.stl) | Check cam pin fit before printing the drive block |
 | Common | [drive-block](../stl/common/drive-block.stl) | Print one |

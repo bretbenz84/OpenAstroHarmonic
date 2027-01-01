@@ -2,6 +2,23 @@
 
 The seven unnumbered files in [common](../stl/common) include the complete upper mechanism for the [matching base](base.md). Use the drive block and yoke together. The motor sits in a pocket in the yoke and the block slides sideways during installation.
 
+## Choose the cradle
+
+Use the [latitude table](../README.md#choose-one-latitude-cradle) to pick **one** cradle. The original `common/cradle.stl` is centered at 38.58°. Substitute the selected file from [latitude](../stl/latitude) for any other center. Keep the yoke, drive block, M12 pivot, barrel nut and six head screws.
+
+| Cradle center | Suggested wall loops | Inspect in the sliced preview |
+| --- | --- | --- |
+| 38.58° original | 8 | Pivot seats and screw passages |
+| 47°, 55° | 10 | Material around the angled screw passages |
+| 19°, 26°, 32° | 12 | Transition from the reversed or raised head to the lever |
+| 63°, 67° | 12 | Long driver passages near the lever and barrel pocket |
+
+These are starting settings for a 0.4 mm nozzle. Inspect the layers for continuous material around the pivot and beneath all six screw heads. Narrow sections may fill solid before the requested wall count. Extra walls cannot restore missing material across a hole. Check that supports can be removed from all passages.
+
+**19° only** — Point the rear thrust block toward the pole. The upper face is reversed and the lower lever stays in its usual position. Check ALT direction with a short manual move and reverse the controller setting relative to the forward versions. Recalibrate before automatic corrections.
+
+The new cradles passed sampled CAD checks with the ZXS17 attached through ±5° ALT and ±95° RA. Additional checks included ±8° AZ with estimated tripod and counterweight geometry. The 26° version had about 4.8 mm minimum sampled clearance to the base, plugs and tripod with the bar and weight installed. Check that area especially at low ALT. Full legs, cables, optics and load deflection vary. Check the complete sweep by hand with the head supported, then test with a restrained dummy load. The new wall settings and load capacity are unverified.
+
 ## Print settings
 
 Use ASA-CF for the load-bearing parts. Check bed contact, shrinkage, supported surfaces and bore sizes on the cooled prints.
@@ -12,7 +29,7 @@ Use ASA-CF for the load-bearing parts. Check bed contact, shrinkage, supported s
 | drive-block | As exported, flat side down, **8 walls, 100 %**. Check the hub recess, lower screw window and key tunnel for bridging. Keep supports out of the tool paths. |
 | motor-service | Print all five pieces as oriented, solid with a small brim. Verify the cam socket and nut fit before assembly. |
 | cover | As exported, open side down, 3 walls, 20 %, supports inside |
-| cradle | As exported, round face down, 8 walls, 70 %, supports on |
+| One selected cradle | As exported, round face down, **[8, 10 or 12 walls by angle](#choose-the-cradle)**, 70% infill, supports on |
 | rear-block | As exported, upright, 6 walls, 50 % |
 | spacers | Print solid with a brim. Use two rings and keep one spare. |
 

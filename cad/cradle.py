@@ -2,9 +2,10 @@
 
 from geometry import (
     ALT_Z,
+    BUILD,
     FACE,
     RA_PHASE,
-    A,
+    A as STANDARD,
     Y,
     Z,
     arm_port,
@@ -22,7 +23,30 @@ from geometry import (
     xy,
     xz,
 )
-from layout import P, headframe, rod, rotalt, yy
+from layout import P, rod, rotalt, yy
+
+# Drive origin offsets (X toward the motor, Z up) in mm from the pivot.
+OFFSETS = {
+    19: (0, 0), 26: (6, 12), 32: (0, 6), 47: (0, 0),
+    55: (0, 0), 63: (0, 0), 67: (-7, 3),
+}
+A = STANDARD
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Build one alternative latitude cradle")
+    parser.add_argument("angle", type=int, choices=OFFSETS)
+    A = parser.parse_args().angle
+
+SHIFT, LIFT = OFFSETS.get(A, (0, 0))
+REVERSE = A == 19
+
+
+def headframe(s):
+    origin = (P[0] + SHIFT, 0, P[2] + LIFT)
+    placed = tr(rot(around(s, 180), Y, 90 - A), origin)
+    return rot(placed, Z, 180, P) if REVERSE else placed
+
 
 DOWEL_OD = 11.5  # owner's M8 barrel nut, 11.5 x 20
 POCKET_WIDTH = 11.7
@@ -80,19 +104,23 @@ def service_relief():
 # pivot and down to the end of the lever. The rear view narrows from the pivot to the lever.
 def face(u, t):
     """Side-view point u up the drive face from its center and t behind it."""
+    angle = STANDARD if REVERSE else A
     n, q = (
-        (m.cos(m.radians(A)), m.sin(m.radians(A))),
-        (-m.sin(m.radians(A)), m.cos(m.radians(A))),
+        (m.cos(m.radians(angle)), m.sin(m.radians(angle))),
+        (-m.sin(m.radians(angle)), m.cos(m.radians(angle))),
     )
-    return P[0] + (FACE - t) * n[0] + u * q[0], P[2] + (FACE - t) * n[1] + u * q[1]
+    return P[0] + SHIFT + (FACE - t) * n[0] + u * q[0], P[2] + LIFT + (FACE - t) * n[1] + u * q[1]
 
 
 BACK = [face(LAND_R + 0.3, 0), (-32.6, 170.0), (-37.2, 150.0), (-34.0, 84.0)]
 BACK_T = [(-0.7817, -0.6236), None, (0, -1), (0.085, -1)]
+if A != STANDARD and not REVERSE:
+    BACK[1] = (-36 if A >= 50 else -32.6, 168 + LIFT / 2)
+    BACK_T[0] = (-m.cos(m.radians(A)), -m.sin(m.radians(A)))
 ROLL = 4.5
 
 
-def back_skin():
+def back_skin(width_only=False):
     """Everything in front of the smooth back and inside its outline, edges rolled."""
     w = (
         cq.Workplane("XZ", origin=(0, 60, 0))
@@ -102,8 +130,8 @@ def back_skin():
     side = (
         w.lineTo(-33.4, TIP - 6)
         .lineTo(40, TIP - 6)
-        .lineTo(40, 205)
-        .lineTo(BACK[0][0] + 0.7817 * 20, BACK[0][1] + 0.6236 * 20)
+        .lineTo(40, 205 + LIFT)
+        .lineTo(BACK[0][0] - BACK_T[0][0] * 20, BACK[0][1] - BACK_T[0][1] * 20)
         .close()
         .extrude(120)
         .val()
@@ -112,7 +140,7 @@ def back_skin():
     q = c * (1 - m.sqrt(0.5))
     o = (
         cq.Workplane("YZ", origin=(-60, 0, 0))
-        .moveTo(-WIDE, 210)
+        .moveTo(-WIDE, 210 + LIFT)
         .lineTo(-WIDE, 136)
         .spline([(-NARROW, 110)], tangents=[(0, -1), (0, -1)], includeCurrent=True)
         .lineTo(-NARROW, TIP + c)
@@ -121,17 +149,19 @@ def back_skin():
         .threePointArc((NARROW - q, TIP + q), (NARROW, TIP + c))
         .lineTo(NARROW, 110)
         .spline([(WIDE, 136)], tangents=[(0, 1), (0, 1)], includeCurrent=True)
-        .lineTo(WIDE, 210)
+        .lineTo(WIDE, 210 + LIFT)
         .close()
         .extrude(120)
         .val()
     )
+    if width_only:
+        return o
     s = side.intersect(o)
     back = min(
         (f for f in s.Faces() if f.geomType() not in ("PLANE", "CYLINDER")),
         key=lambda f: f.Center().x,
     )
-    rim = [e for e in back.Edges() if e.Center().z < 186]
+    rim = [e for e in back.Edges() if e.Center().z < 186 + LIFT]
     return s.fillet(ROLL, rim)
 
 
@@ -149,10 +179,21 @@ BEVEL = [
 ]  # small, since the nut pushes on the plastic just above it
 
 
+base_angle = m.radians(STANDARD)
+face_std_x = P[0] + FACE * m.cos(base_angle) + 28.4 * m.sin(base_angle)
+face_std_z = P[2] + FACE * m.sin(base_angle) - 28.4 * m.cos(base_angle)
+
+
 def front(line, y0, y1, foot=()):
     """Everything behind the drive face, the slope and one lever face."""
     x0, LEAN = line
     (ax, az), (bx, bz) = SLOPE
+    # Preserve the standard motor-side slope to the shoulder.
+    shoulder = []
+    if A != STANDARD and not REVERSE:
+        shoulder = [(ax, az)]
+        az = 137
+        ax = bx + (az - bz) * (face_std_x - bx) / (face_std_z - bz)
     k = (ax - bx) / (az - bz)
     z = (x0 - LEAN * TIP - bx + k * bz) / (
         k - LEAN
@@ -165,6 +206,7 @@ def front(line, y0, y1, foot=()):
             *(foot or [(at(TIP - 6), TIP - 6)]),
             (at(z), z),
             (ax, az),
+            *shoulder,
             top,
             (-60, top[1]),
         ],
@@ -214,7 +256,18 @@ def full_plate():
     cone = union(
         cone, box(0, 0, 0, 200, 200, 122)
     )  # the cone shapes the head only, not the lever
-    block = back_skin().intersect(keep).intersect(cone).clean()
+    block = back_skin().intersect(keep)
+    if REVERSE:
+        # The lever still points toward the motor. Above it, widen toward
+        # the rear and take the drive face down to a full 56 mm circle.
+        def rear(u, depth):
+            return headframe(cq.Vertex.makeVertex(u, 0, FACE-depth)).Center().toTuple()[::2]
+
+        side = xz([(-35,122), rear(-28.4,0), rear(28.4,0),
+                   rear(28.4,12), (-2.8,163), (-2.8,136), (-5,122)],0,80)
+        upper = side.intersect(back_skin(True))
+        block = union(block.intersect(box(0,0,0,200,200,124)),upper)
+    block = block.intersect(cone).clean()
     back = [
         f
         for f in block.Faces()
@@ -309,3 +362,13 @@ print(
     arm.distance(sweep),
     flush=True,
 )
+
+if __name__ == "__main__":
+    out = BUILD / "stl" / "latitude"
+    out.mkdir(parents=True, exist_ok=True)
+    name = f"cradle-{A}deg"
+    arm.exportStep(str(BUILD / f"{name}.step"))
+    part = rot(arm, Z, 180, P) if REVERSE else arm
+    part = rot(part, Y, 90 + A)
+    part = tr(part, (0, 0, -part.BoundingBox().zmin))
+    part.exportStl(str(out / f"{name}.stl"), 0.005, 0.035, relative=False)

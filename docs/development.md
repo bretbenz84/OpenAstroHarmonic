@@ -16,6 +16,10 @@ On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell. Keep Pytho
 
 The exporter writes assembly-coordinate STEP solids under `build/` and bed-oriented meshes under `build/stl/common/`, `build/stl/left/` and `build/stl/right/`. It leaves the distributed STLs untouched. Run `python cad/base.py` for the 13 numbered common parts and both three-part screen sets. The cam fit sample and screen blank go in `build/stl/optional/`. The screen blank script checks the insertion path and shoulder seating against both exported housings and checks both lids.
 
+## Latitude variants
+
+Run `python cad/cradle.py 19` to generate the rear-facing STEP and print STL in `build/` and `build/stl/latitude/`. Substitute 26, 32, 47, 55, 63 or 67 for a forward variant. Imports and the standard exporter retain 38.58°. The assembly checks in `cad/check.py` use the standard head position.
+
 ## Source map
 
 | Modules in [cad](../cad) | Responsibility |

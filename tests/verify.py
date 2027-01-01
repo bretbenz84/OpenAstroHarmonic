@@ -77,6 +77,17 @@ if args.rebuilt:
     fresh, v = read(ROOT / "build" / "stl" / blank)
     assert np.max(abs(fresh - bounds)) < 0.02 and abs(v / volume - 1) < 0.0005
 print("Optional screen blank passed.")
+latitude = ROOT / "stl" / "latitude"
+expected = {f"cradle-{a}deg.stl" for a in (19, 26, 32, 47, 55, 63, 67)}
+assert {p.name for p in latitude.glob("*.stl")} == expected
+for name in sorted(expected):
+    bounds, volume = read(latitude / name)
+    assert np.allclose(bounds[[1, 4]], [-30.5, 30.5], atol=0.01), name
+    rebuilt = ROOT / "build" / "stl" / "latitude" / name
+    if args.rebuilt and rebuilt.exists():
+        fresh, v = read(rebuilt)
+        assert np.max(abs(fresh - bounds)) < 0.02 and abs(v / volume - 1) < 0.0005
+print("Seven alternative cradles passed.")
 if errors:
     raise SystemExit(f"Bounds or volume mismatch: {errors}")
-print("26 base STL files passed. Each orientation uses 20 common and 3 matching files.")
+print("26 base STL files passed. Use 19 shared files, one cradle and 3 matching screen files.")

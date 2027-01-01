@@ -16,7 +16,7 @@ Open AstroWedge PA is a 3D-printable automatic polar alignment wedge for [Zach S
 
 1. **Check compatibility.** The [bill of materials](docs/bom.md) covers one wedge. Supply your own ZXS17 head, tripod and drawbolt. The drive uses two 5 V 28BYJ-48 geared steppers. Two 16T-to-48T belt stages give altitude a 9:1 reduction. Azimuth uses a direct coupling to an M5 screw.
 2. **Gather parts.** Use the [CSV checklist](docs/bom.csv) and [fastener totals](docs/bom.md#fastener-shopping-summary). Check rows marked **Verify** against your hardware before ordering or cutting.
-3. **Print one layout.** [Choose the screen side](#choose-your-screen-side), then select the common parts and matching housing and lid. The display, level sensor and GPS are optional.
+3. **Print one layout.** [Choose the screen side](#choose-your-screen-side), then [select one cradle for your latitude](#choose-one-latitude-cradle) and the matching housing and lid. The display, level sensor and GPS are optional.
 4. **Assemble and test unloaded.** Follow the [base](docs/base.md) and [altitude drive](docs/altitude.md) guides. Check [azimuth bearing retention](docs/base.md#azimuth-bearing-stack) before loading and [calibrate travel](docs/calibration.md#altitude-calibration) before automatic corrections.
 
 ## Assembled mounts
@@ -32,6 +32,27 @@ The assembly previews are for viewing only. Use the [print files](#choose-your-s
 
 [Inside the 9:1 drive](#91-altitude-drive) · [Cutaways](#drive-cutaways) · [Build guides](#build-guides) · [Firmware and software](#firmware-and-software) · [Quick 3D previews in this README](#quick-3d-previews)
 
+## Choose one latitude cradle
+
+Use the latitude of your observing site. Pick the closest center so you have room to level and align the mount. For example, use **19° for Mexico City** and **63° for a site at 62° N**. Each cradle provides up to ±5° of adjustment.
+
+| Center | Latitude range | Print one file | Suggested walls |
+| --- | --- | --- | --- |
+| 19° | 14°–24° | [cradle-19deg.stl](stl/latitude/cradle-19deg.stl) | 12 |
+| 26° | 21°–31° | [cradle-26deg.stl](stl/latitude/cradle-26deg.stl) | 12 |
+| 32° | 27°–37° | [cradle-32deg.stl](stl/latitude/cradle-32deg.stl) | 12 |
+| 38.58° | 33.58°–43.58° | [cradle.stl](stl/common/cradle.stl) | 8 |
+| 47° | 42°–52° | [cradle-47deg.stl](stl/latitude/cradle-47deg.stl) | 10 |
+| 55° | 50°–60° | [cradle-55deg.stl](stl/latitude/cradle-55deg.stl) | 10 |
+| 63° | 58°–68° | [cradle-63deg.stl](stl/latitude/cradle-63deg.stl) | 12 |
+| 67° | 62°–72° | [cradle-67deg.stl](stl/latitude/cradle-67deg.stl) | 12 |
+
+**Print only one cradle.** For any of the seven alternatives, skip `stl/common/cradle.stl` and use the selected [latitude STL](stl/latitude) in its place. Both screen layouts take the same cradle. Use ASA-CF with the round face down, 70% infill and supports. See the [print and fit checks](docs/altitude.md#choose-the-cradle).
+
+**19° points over the rear thrust block.** Turn the base so that end faces the celestial pole. Reverse the ALT correction direction relative to the forward cradles and verify it manually before enabling automatic corrections.
+
+The seven alternatives are CAD-checked prototypes. The wall counts are starting settings. Physical clearance, strength and holding performance still need testing with your equipment.
+
 ## Choose your screen side
 
 Stand behind the rear thrust block and look toward the curved motor cover with the mount upright. Choose the side you want the round screen to face.
@@ -41,7 +62,7 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 | Left (+Y) | [20 common files](stl/common) | [Left housing, lid and display carrier](stl/left) |
 | Right (−Y) | [20 common files](stl/common) | [Right housing, lid and display carrier](stl/right) |
 
-**Use the common folder plus one side only.** A fully equipped build uses 23 of the 26 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
+**Use 19 common files plus one selected cradle and one screen set.** A fully equipped build uses 23 files. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
 
 **Preferred display for new builds** · Choose the [ESP32-C3 touchscreen](#esp32-c3-touchscreen) for local mount controls. Carrier 200 was designed for the separate LCD and XIAO. Check the touchscreen board and connector clearance before printing the carrier.
 
