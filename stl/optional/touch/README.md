@@ -8,7 +8,11 @@ Both housings use the Ø37.70 mm opening that passed the physical trial. The USB
 
 The [lower left housing](028-left-touch-down-0.4mm.stl), [lower right housing](028-right-touch-down-0.4mm.stl) and [right-hand sample](touch-fit-down-0.4mm.stl) move the entire cutout down 0.40 mm to Z = 22.10 mm. The wall above the bore increases from 0.65 to 1.05 mm. The bore ends 0.20 mm above the pocket floor. Center the glass carefully before sticking it down. Its lower edge sits just 0.225 mm above the housing bottom and its upper edge overlaps the lid by 1.475 mm. Dry-fit this version before bonding.
 
-Use the [left-hand four-pin sample](touch-fit-left-4pin-down-0.4mm.stl) for the lowered left housing. The wire channel extends the existing interior floor pocket 6 mm toward USB, runs 4 mm inward from the inside wall and drops 3 mm below the floor surface. It clears the rounded pocket corner. The display wall and underside stay intact. Check the wire bend before bonding the glass.
+Use the [left-hand USB and four-pin sample](touch-fit-left-4pin-down-0.4mm.stl) for the lowered left housing. This 63 × 14.5 mm section includes the recessed M4 lid post. Keep the USB port on your left when facing the glass. The existing left lid 037 and M4 × 16 screw still fit the CAD model.
+
+The recess clears a modeled 11.3 mm long plug with an 8.6 mm square cross-section by 2.3 mm at the post and 3.2 mm at the screw tip. Check the actual plug, wire bend and printed post before bonding. The original-height housing lacks this recess.
+
+The wire channel extends the existing interior floor pocket 6 mm toward USB, runs 4 mm inward from the inside wall and drops 3 mm below the floor surface. It clears the rounded pocket corner. The display wall and underside stay intact. Check the wire bend before bonding the glass.
 
 The lowered left housing has a Ø7.65 mm power jack bore and Ø13.10 mm outer recess. Both diameters are 0.40 mm larger than the originals. The nut pocket and jack seat are unchanged. Print the [power jack fit sample](power-jack-fit-left.stl) upright as supplied to check the threaded barrel, nut and plug before printing the full base.
 
@@ -18,7 +22,7 @@ The lowered left housing has a Ø7.65 mm power jack bore and Ø13.10 mm outer re
 
 This 50 × 8.5 × 41.5 mm section of housing 028 includes the floor relief and full 3.7 mm wall. It matches both sides by reflection. Print it upright as supplied, using the same material, supports and settings planned for the housing. Check the thin bridge above the opening for sag after removing supports.
 
-Face the flat outside toward you with the foot on the bench. With USB to your left, slide the electronics straight through from outside. Check that the glass rests on the wall without rocking or pressure on the flex. If it binds, stop and check the round bore, USB corners and top of the opening separately. Check the connector and cable from behind before securing the glass. The sample tests the panel opening only.
+Face the flat outside toward you with the foot on the bench. With USB to your left, slide the electronics straight through from outside. Check that the glass rests on the wall without rocking or pressure on the flex. If it binds, stop and check the round bore, USB corners and top of the opening separately. Check the connector and cable from behind before securing the glass. The original-height sample tests the panel opening only.
 
 | Screen side | Substitute for 028 | Reuse | USB viewed from outside |
 | --- | --- | --- | --- |

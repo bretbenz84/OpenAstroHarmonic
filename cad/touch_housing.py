@@ -100,6 +100,23 @@ def wire_relief(left):
     return routed
 
 
+def usb_post_relief(left):
+    # Leave the +X M4 screw and wall in place. Round the back of the
+    # recess in elevation and stop 0.9 mm below the M4 x 16 screw tip.
+    tool = box(26.5, 53.3, 15.5, 16, 12, 13.2)
+    tool = cq.Workplane(obj=tool).edges("|Y and >X").fillet(1.5).val()
+    routed = cut(left, tool)
+    # Model the 11.3 mm pigtail from X20 with a square 8.6 mm section.
+    plug = box(25.65, 55, CENTER_Z - DROP - 4.3, 11.3, 8.6, 8.6)
+    post = routed.intersect(box(32.7, 53.29, 7.1, 11, 12, 34))
+    screw = cz(2, 29.6, 16, 32.7, 57.4)
+    assert left.intersect(plug).Volume() > 0
+    assert routed.intersect(plug).Volume() < 1e-6
+    assert post.distance(plug) >= 2.3 - 1e-6
+    assert screw.distance(plug) >= 3.2 - 1e-6
+    return routed
+
+
 def power_clearance(left):
     # Keep the panel seat at X62.15 and the nut shoulder at X58.95.
     bore = cx(7.65 / 2, 54, 18, -31, 26)
@@ -119,10 +136,10 @@ def export_touch(left_body, left_lid, right_body, right_lid, drop=0):
     other = right.mirror("XZ").intersect(box(0, 59, 0, 50, 9, 43))
     assert sample.cut(other).Volume() + other.cut(sample).Volume() < 1e-6
     if drop == DROP:
-        left = power_clearance(wire_relief(left))
+        left = usb_post_relief(power_clearance(wire_relief(left)))
         jack_sample = left.intersect(box(64, -31, 16, 18, 18, 19)).clean()
         save(jack_sample, "power-jack-fit-left")
-        routed_sample = left.intersect(box(0, 59, 0, 50, 9, 43)).clean()
+        routed_sample = left.intersect(box(6.5, 56, 0, 63, 15, 43)).clean()
         save(routed_sample, "touch-fit-left-4pin" + suffix)
     save(left, "028-left-touch" + suffix)
     save(right, "028-right-touch" + suffix)
