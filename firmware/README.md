@@ -2,18 +2,22 @@
 
 Use the [bill of materials](../docs/bom.md) and [housing guide](../docs/base.md) to install the electronics. After wiring, [calibrate the 9:1 altitude drive](../docs/calibration.md). Changing motor speed alone does not set travel per degree.
 
+## Preferred display for new builds
+
+Use the [ESP32-2424S012C-I touchscreen](touch/README.md) with the `oaetouch` OAE V1 build. Choose `touch_left` for the left housing or `touch` for the right. For USB-only simulation, choose `demo_left` or `demo`. See [all nine screens](../docs/previews/touchscreen.png). Check carrier fit and test the connection before installing the panel.
+
 ## Signal connections
 
 | From | To |
 | --- | --- |
 | GPS TX | OAE I²C header pin 3, GPIO22, ESP32 UART RX |
 | GPS RX | OAE I²C header pin 4, GPIO21, ESP32 UART TX |
-| OAE GPIO15 | MPU-6050 SDA and XIAO D4 SDA |
-| OAE GPIO2 | MPU-6050 SCL and XIAO D5 SCL |
+| OAE GPIO15 | MPU-6050 SDA and either C3 P1 RX (GPIO20) or XIAO D4 |
+| OAE GPIO2 | MPU-6050 SCL and either C3 P1 TX (GPIO21) or XIAO D5 |
 | XIAO D0, D1, D2 | GC9A01A RST, CS, DC respectively |
 | XIAO D8, D10 | GC9A01A SCL (SPI clock), SDA (SPI MOSI) respectively |
 
-Both GPS options use these UART pins. The OAE header marked I²C carries UART in this build. The round display uses SPI. Only the MPU-6050 and XIAO share I²C, with the XIAO at 0x42. This table covers signals only. The modules share ground.
+Both GPS options use these UART pins. The OAE header marked I²C carries UART in this build. The MPU-6050 shares I²C with one display controller. The C3 uses 0x43 and the XIAO uses 0x42. Follow the [C3 power and P1 instructions](touch/README.md#wiring) before connecting the touchscreen. The external SPI connections apply only to the XIAO. This table covers signals only. The modules share ground.
 
 ## GPS and BeiDou
 
@@ -31,8 +35,6 @@ The default target is the ATGM336H-5N family using 9,600 baud, 8N1. Wire by sign
 
 ## Controller profiles
 
-**Optional [ESP32-C3 touchscreen hand controller](touch/README.md)** · Build `oaetouch` on the OAE and `touch` on the ESP32-2424S012C-I for four-axis jogging, manual home, leveling, GPS and tracking. This option awaits bench testing. The original XIAO builds remain the defaults.
-
 [Configuration_local.hpp](esp32/Configuration_local.hpp) sets RA and DEC to 400 steps per revolution with 375:1 reduction and TMC2209 drivers. Tracking at boot and Wi-Fi are off. Both A4988 adjustment axes use 2,048 steps per revolution and full stepping.
 
 | Axis | Speed (steps/s) | Acceleration (steps/s²) |
@@ -43,6 +45,8 @@ The default target is the ATGM336H-5N family using 9,600 baud, 8N1. Wire by sign
 ALT direction is inverted for the reversed motor mounting. ALT uses two 16T-to-48T stages, a 60 mm pivot drop and a 1.25 mm screw lead. At center, 2,048 x 9 x (2 pi x 60 / 360) / 1.25 gives 15,441.6 steps per degree, or 257.36 steps per arcminute. This replaces the OAE 128 mm direct-drive model. Do not apply another belt multiplier in the alignment software.
 
 ## Choose the screen side
+
+The table below covers the alternative XIAO level display. For the touchscreen, use the [C3 builds](#preferred-display-for-new-builds).
 
 Stand behind the rear thrust block and look toward the curved motor cover with the mount upright. Choose the row that matches your [printed housing and carrier](../README.md#choose-your-screen-side). Both sides use the **same ESP32 firmware**. If you fitted the screen blank and have no XIAO, skip the display build.
 
@@ -65,7 +69,15 @@ Use `:XLGD#` to compare two snapshots. After LV1 the fields are uptime in millis
 
 ## Compile with PlatformIO
 
-Run from the repository root. These commands only compile images. Pick one XIAO line, or choose the same environment in PlatformIO under **Project Tasks → Build**.
+Run from the repository root. For the preferred touchscreen, build the mount and one matching panel image.
+
+```sh
+pio run -d firmware/esp32 -e oaetouch
+pio run -d firmware/touch -e touch_left  # Left housing
+pio run -d firmware/touch -e touch       # Right housing
+```
+
+For the alternative XIAO setup, build the mount and choose one XIAO line.
 
 ```powershell
 pio run -d firmware/esp32 -e oaeboardv1

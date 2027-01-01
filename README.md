@@ -39,6 +39,8 @@ Stand behind the rear thrust block and look toward the curved motor cover with t
 
 **Use the common folder plus one side only.** A fully equipped build uses 23 of the 26 base STLs. Keep housing 028, lid 037 and carrier 200 together. The GPS antenna and receiver move to the opposite corner when you change sides. The OAE V1 board, USB and power ports keep their positions.
 
+**Preferred display for new builds** · Choose the [ESP32-C3 touchscreen](#esp32-c3-touchscreen) for local mount controls. Carrier 200 was designed for the separate LCD and XIAO. Check the touchscreen board and connector clearance before printing the carrier.
+
 **Building without a screen?** Print one [screen blank](stl/optional/screen-blank.stl) instead of carrier 200. It fits either housing from the inside and sits flush with the outside wall. See [installation instructions](docs/base.md#screen-blank) and the [STEP model](stl/optional/screen-blank.step).
 
 Both layouts use the same yoke, tripod saddle 215 and 9:1 altitude drive. The [six saddle screws enter from below](docs/base.md#tripod-and-housing) so the electronics can stay enclosed during saddle removal. Check the sensor orientation and GPS cable before closing the housing.
@@ -106,12 +108,28 @@ See [credits and geometry terms](NOTICE.md) for the source designs.
 
 [Calibrate altitude travel](docs/calibration.md#altitude-calibration) for the 9:1 drive and measure actual movement before enabling automatic corrections.
 
+### ESP32-C3 touchscreen
+
+For a new build, we recommend the **DIYmalls / Guition ESP32-2424S012C-I**. One board combines the ESP32-C3, a round 240 × 240 display and touch input. Keep the OAE V1 as the mount controller. You can skip the separate LCD and XIAO SAMD21.
+
+Use the side arrows to move between Time, GPS, Level, RA/DEC, Alt/Az and Settings. You can check the saved observing site before GPS locks, level the tripod, jog all four axes, set or return home and switch tracking on or off. Settings opens Display, Mount and About.
+
+[![All nine touchscreen views, including the six main pages and three settings pages](docs/previews/touchscreen.png)](docs/previews/touchscreen.png)
+
+*Left-hand demo with simulated readings. Select the image to view it at full resolution.*
+
+| Screen side | Try on USB alone | Connect to the mount | OAE V1 firmware |
+| --- | --- | --- | --- |
+| [Left preview](docs/previews/touchscreen.png) | `demo_left` | `touch_left` | `oaetouch` |
+| [Right preview](docs/previews/touchscreen-right.png) | `demo` | `touch` | `oaetouch` |
+
+Start with the [touchscreen wiring and installation guide](firmware/touch/README.md). The demo runs on the screen alone. **Carrier fit and operation with a connected mount still need bench verification.** Program each board directly over USB.
+
+The [XIAO and separate round LCD](firmware/README.md#choose-the-screen-side) remain supported for a level-only display and the paired Windows updater.
 
 ### Level the tripod
 
-The [OAE V1 firmware](firmware/esp32) reads the MPU-6050 and sends calibrated tilt to the [Seeed Studio XIAO SAMD21](firmware/xiao). The XIAO draws the round display so the mount controller can keep servicing the motors. With one tripod leg pointed north, the display identifies a leg to raise or lower and estimates the vertical adjustment for a 19-inch center-to-foot radius.
-
-Choose the [left or right XIAO build](firmware/README.md#choose-the-screen-side) to match the printed housing. North appears on the same side of the dial as the screen side you chose. Both layouts use the same ESP32 firmware. The white dot moves over fixed red markings. The rings represent 0.5°, 1°, 2° and 4° from the center outward. The display shows **LEVEL** within 0.5° and **PERFECT** within 0.1°. It dims when level and sleeps after five stable minutes. Moving the base wakes it.
+The OAE V1 reads the MPU-6050. Point one leg north and select the display build that matches the housing. The dial identifies which leg to raise or lower and estimates the adjustment for a 19-inch center-to-foot radius. From the center outward, the rings mark 0.5°, 1°, 2° and 4°. **LEVEL** means within 0.5° and **PERFECT** means within 0.1°.
 
 ### Connect and align
 
@@ -128,7 +146,7 @@ The [Windows components](software) work together during polar alignment.
 
 ### Update the electronics in the housing
 
-The [Windows firmware uploader](firmware/uploader) uses the existing mount USB connection. A paired ESP32 can receive a signed application update or relay a display update to the XIAO over I²C. This avoids pulling the ESP32 from its socket to update the assembled base. Initial programming still requires direct access. Each build needs its own pairing, and the default unpaired firmware leaves the updater disabled.
+For the XIAO configuration, the [Windows firmware uploader](firmware/uploader) uses the existing mount USB connection. A paired ESP32 can receive a signed application update or relay a display update to the XIAO over I²C. This avoids pulling the ESP32 from its socket to update the assembled base. Initial programming still requires direct access. Each build needs its own pairing, and the default unpaired firmware leaves the updater disabled.
 
 [Controller settings, wiring and builds](firmware/README.md) · [Windows setup and offline tests](software/README.md) · [Pairing and updates](firmware/uploader/README.md)
 

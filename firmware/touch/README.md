@@ -1,8 +1,10 @@
 # Round touchscreen hand controller
 
-The DIYmalls / Guition ESP32-2424S012C-I combines an ESP32-C3, a 240 × 240 GC9A01 display and a CST816 touch controller. This experimental option replaces the XIAO and its display. The OAE V1 still owns all motion, tracking, GPS and level sensing. No laptop, phone or wireless network is needed during setup.
+The DIYmalls / Guition ESP32-2424S012C-I combines an ESP32-C3, a 240 × 240 GC9A01 display and a CST816 touch controller. This is the preferred display for new builds. It replaces the XIAO and its display. The OAE V1 still owns all motion, tracking, GPS and level sensing. No laptop, phone or wireless network is needed during setup.
 
 **Bench validation is pending.** The default builds use the original right-hand sensor orientation. The existing XIAO carrier has not been checked for fit with this board. Verify your board revision, screen orientation, sensor signs and connector pinout before installation.
+
+![Six main pages and three settings views in the left-hand demo](../../docs/previews/touchscreen.png)
 
 ## Try the screen alone
 
@@ -12,9 +14,13 @@ Build the standalone **demo** environment with just the C3 on USB-C. The simulat
 pio run -d firmware/touch -e demo -t upload
 ```
 
-Tap the small side arrows to cycle through six pages. Swipes still work. GPS acquires a sample Sacramento fix after four seconds. The simulated mount automatically syncs the sample evening clock and shows PST with its offset. Hold SYNC GPS for one second to resync. Tap the LEVEL dial to place the bubble. Tap a ring to try its tilt value or the center to try PERFECT. In the demo, tap and release ZERO LEVEL to center the bubble. The connected build requires a one-second hold. Brightness and dimming affect the real display.
+Tap the small side arrows to cycle through six pages. Swipes still work. GPS shows a simulated MOUNT SITE before acquiring a sample Sacramento fix after four seconds. The simulated mount automatically syncs the sample evening clock and shows PST with its offset. Hold SYNC GPS for one second to resync. Tap the LEVEL dial to place the bubble. Tap a ring to try its tilt value or the center to try PERFECT. In the demo, tap and release ZERO LEVEL to center the bubble. The connected build requires a one-second hold. Brightness and dimming affect the real display.
 
 Hold SET HOME, jog RA or DEC, then hold GO HOME to return to the saved coordinates. Try STOP during a return, or turn tracking on and check that jogging is blocked. ALT and AZ change independent counters. The simulated motion is accelerated for visibility and does not predict real travel or stopping distance.
+
+## Right-hand screen
+
+Use `demo` for USB simulation or `touch` with the `oaetouch` mount. The [right-hand preview](../../docs/previews/touchscreen-right.png) shows N at right, W at upper left and E at lower left. Select the build that matches the sensor installation.
 
 ## Left-hand screen
 
@@ -26,9 +32,9 @@ The [left housing](../../docs/left.md) turns the MPU-6050 180° with headers inw
 
 | Mount environment | Display environment | Update method |
 | --- | --- | --- |
-| esp32 / oaeboardv1 | xiao / xiao | Original direct USB |
+| esp32 / oaetouch | touch / touch_left or touch | Direct USB to each board |
+| esp32 / oaeboardv1 | xiao / xiao_left or xiao_right | Original direct USB |
 | esp32 / paired | xiao / xiao | Existing [signed update procedure](../uploader/README.md) |
-| esp32 / oaetouch | touch / touch | Direct USB to each board |
 
 The new builds use address 0x43 and a different protocol. The original level uses 0x42. Keep the two systems separate. Flashing oaetouch over a paired mount removes the signed update service. Retain your original pairing files and keys before switching. Never send a C3 image to the XIAO updater.
 
@@ -66,7 +72,7 @@ The C3 firmware uses hardware I²C peripheral mode on P1. Touch uses software I�
 
 Tap the left or right edge near the arrows. Button backgrounds brighten on contact. For a hold action, keep pressing until the bar fills. The result appears after acknowledgment. STOP acts on contact and STOP SENT confirms the request, not physical standstill. The pages wrap in both directions. **STOP** sends a software stop for all four axes and tracking. It needs a functioning link and controller. Keep a physical power cutoff within reach. A stop can include deceleration.
 
-1. **TIME** shows local time, date, time zone, UTC and clock sync status. Tap the large local clock to toggle the saved 24-hour or AM/PM display. UTC and RA stay in 24-hour format. Wait for CLOCK SYNCED before setting home.
+1. **TIME** shows local time, date, time zone, UTC and clock sync status. Tap the large local clock to toggle the saved 24-hour or AM/PM display. UTC stays in 24-hour format. Wait for CLOCK SYNCED before setting home.
 2. **GPS** shows FIX or NO FIX, satellite count and latitude and longitude with compass directions. Missing satellite counts display as dashes. After signal loss, LAST FIX keeps the latest GPS coordinates in RAM until a new fix, restart or reconnect. Before the first fix, MOUNT SITE shows the mount’s single saved location at its stored precision of 0.01° when both coordinates are available. It can come from GPS or desktop configuration and has no timestamp. Factory defaults are hidden. A saved site does not sync time or count as a live fix. The first fresh GPS fix sets the site, clock, date and zone automatically during standalone setup. Hold SYNC GPS for one second to resync manually. Manual sync clears the touchscreen home confirmation, so set home again.
 3. **LEVEL** shows 0.5°, 1°, 2° and 4° rings. The highlighted leg and inches assume an equilateral tripod with a 19-inch center-to-foot radius. Above 5° the dial reads COARSE. LEVEL appears within 0.5° and PERFECT within 0.1°. Hold ZERO LEVEL for one second only on an independently leveled base. This writes sensor offsets to the mount. LEVEL ZEROED appears for one second after a successful acknowledgment. While moving or tracking, the status replaces ZERO LEVEL and calibration is disabled.
 4. **RA / DEC** combines jogging, tracking and home controls. Jog until the counterweight points down and the telescope points at the pole. Hold SET HOME for one second to establish the reference without moving ALT/AZ. Repeat after restart, lost steps or manual displacement. Hold GO HOME to return to that reference while preserving the tracking choice. Hold TRACK ON or TRACK OFF to change tracking. Tracking works before SET HOME. GO HOME still requires a saved reference. Parking remains available through desktop control.
@@ -113,4 +119,4 @@ c++ -std=c++11 -Wall -Wextra -Werror tests/touch.cpp -o /tmp/touch-test
 /tmp/touch-test
 ```
 
-Before using a payload, test with the head supported and motor power isolated. Verify GPS and tilt, button alignment, a reboot of each board, USB priority and loss of the link. Use a logic analyzer on STEP/DIR to verify release, STOP and watchdog behavior. Then test unloaded with clear travel, one axis at a time, using short holds. Check that a small RA/DEC jog followed by GO HOME returns to physical witness marks with tracking off. The [Draft 28 altitude conversion](../../docs/validation.md) is still uncalibrated. Keep automatic corrections off.
+Before using a payload, test with the head supported and motor power isolated. Verify GPS and tilt, button alignment, a reboot of each board, USB priority and loss of the link. Use a logic analyzer on STEP/DIR to verify release, STOP and watchdog behavior. Then test unloaded with clear travel, one axis at a time, using short holds. Check that a small RA/DEC jog followed by GO HOME returns to physical witness marks with tracking off. Follow the [9:1 altitude calibration guide](../../docs/calibration.md) before enabling automatic corrections.

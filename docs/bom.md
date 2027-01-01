@@ -8,7 +8,7 @@ These quantities cover the OpenAstroHarmonic base, yoke, cradle and both adjustm
 
 ## Before ordering
 
-1. Choose one [screen layout](base.md#screen-orientation). Print the common parts and the matching housing and lid. Add the matching display carrier only if fitting the screen.
+1. Choose one [screen layout](base.md#screen-orientation). Print the common parts and the matching housing and lid. Choose [one display option](#optional-electronics-and-fasteners) before printing carrier 200.
 2. In the CSV, include **Required** and **Verify** rows. Confirm the five **Verify** dimensions against your hardware before buying or cutting. Choose one side for the rows marked **Choose one side**.
 3. Select accessories separately. The GPS quantities below assume the original receiver and patch antenna. For the [ATGM336H option](../stl/optional/ATGM336H/README.md), replace both 011 and 150. Omit the four M3 × 8 PCB screws and their four nuts. Keep all four M3 × 10 screws and two M3 cover nuts. Use electronics-safe neutral-cure silicone to secure the receiver and antenna.
 4. Check the [azimuth bearing catch](base.md#azimuth-bearing-stack) before loading. The build guide calls for a positive lock, but the parts list does not specify one.
@@ -120,19 +120,24 @@ The base uses **40 screws and bolts plus 25 nuts** in the fastener tables, inclu
 
 ## Optional electronics and fasteners
 
+**Choose one display setup.** For new builds, use the [ESP32-C3 touchscreen](../firmware/touch/README.md). It replaces both the XIAO and the round LCD. Keep the OAE V1 and add an MPU6050 for leveling and a GPS receiver for satellite time and location. Verify the P1 pinout and carrier 200 clearance on your board before assembly. The packing and bracket hardware below describe the original XIAO assembly.
+
+
 | Qty | Part | Use and fit |
 | ---: | --- | --- |
-| 1 | Round LCD module | Ø35.3 glass, Ø38.01 PCB, 4.68 glass to highest chip, 8.2 header projection. |
-| 1 | Seeed Studio XIAO SAMD21 | Display controller, 21.06 × 17.79 PCB. |
+| 1 | [DIYmalls / Guition ESP32-2424S012C-I](../firmware/touch/README.md) | Preferred. Integrated ESP32-C3, 240 × 240 GC9A01 display and CST816 touch controller. |
+| 1 | [Matching four-pin P1 lead](../firmware/touch/README.md#wiring) | Touchscreen only. Check whether supplied. Use GND, SDA and SCL. Leave the supply lead insulated during USB testing. |
+| 1 | Round LCD module | XIAO option only. Ø35.3 glass, Ø38.01 PCB, 4.68 glass to highest chip, 8.2 header projection. |
+| 1 | Seeed Studio XIAO SAMD21 | Alternative level-only display controller, 21.06 × 17.79 PCB. |
 | 1 | MPU6050 breakout | 20.2 × 15.7, mounting holes 16.2 apart. |
 | 1 | GPS receiver PCB | NEO-6M only. 36.56 × 25.95, hole pattern 31.56 × 20.95. |
 | 1 | GPS patch antenna with coax | NEO-6M only. 28.46 × 28.3 backing, 25.5 square ceramic. |
 | 1 | DORHEA ATGM336H kit | Alternative to NEO-6M. Check 13 × 16 PCB and 20.2 × 6.1 × 6.18 antenna. |
 | 1 | Electronics-safe neutral-cure silicone | Retains the optional screen blank or the ATGM336H receiver and antenna. |
 | 1 | Accessory wiring kit | Headers, Dupont sockets and leads for installed modules. |
-| 1 | Display packing set | Two PCB pads, edge gasket and insulating film. Adjust to fit. |
+| 1 | Display packing set | XIAO option. Two PCB pads, edge gasket and insulating film. Adjust to fit. |
 | 2 | M2 × 4 screw | MPU6050. Verify post depth. |
-| 2 | M3 × 25 socket screw | Display bracket. |
+| 2 | M3 × 25 socket screw | XIAO display bracket. |
 | 4 | M3 × 8 socket screw | NEO-6M only. GPS board to carrier. |
 | 4 | M3 × 10 socket screw | Two GPS carrier feet and two antenna cover screws. |
 | 6 | M3 hex nut | Two antenna cover nuts for either kit. Add four PCB nuts for NEO-6M only. |
