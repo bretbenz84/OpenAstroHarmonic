@@ -62,6 +62,32 @@ static uint8_t execute(const Request &r,bool repeat,bool automatic=false) {
     if(busy() && !repeat) return Busy;
     if(r.action==TrackOff) { mount.stopSlewing(TRACKING); return Done; }
     if(mount.isSlewingTRK() && r.action!=ReturnHome && r.action!=ParkMount) return StopTracking;
+#ifdef OAE_PHONE
+    // Only the mount loop can commit a phone request. Never displace a saved
+    // home reference or a desktop session, even after the USB timeout.
+    if(r.action==PhoneSync) {
+        const auto &f=r.phone;
+        if(busy() || mount.isAxisRunning(RA_STEPS) || mount.isAxisRunning(DEC_STEPS)) return Busy;
+        if(desktopControl || referenced || !f.allowed(token,0) || f.id!=r.id ||
+           !Civil::validDate(2000+f.year,f.month,f.day)) return Invalid;
+        int y=2000+f.year,m=f.month,d=f.day,minutes=f.hour*60+f.minute;
+        int offset=mount.getLocalUtcOffset();
+        if(f.mode==2) {
+            siteRule=Civil::locate(f.latitude,f.longitude);
+            offset=Civil::mountHours(Civil::at(siteRule,y,m,d,f.hour,f.minute));
+            if(mount.getLocalUtcOffset()!=offset) mount.setLocalUtcOffset(offset);
+        }
+        Civil::shift(y,m,d,minutes,60*offset);
+        mount.setLocalStartTime(DayTime(minutes/60,minutes%60,f.second));
+        mount.setLocalStartDate(y,m,d);
+        if(f.mode==2) {
+            mount.setLatitude(f.latitude/100000.0);
+            mount.setLongitude(f.longitude/100000.0);
+            synced=true;
+        }
+        return Done;
+    }
+#endif
     if(jog(r.action)) {
         const StepperAxis axes[]={RA_STEPS,DEC_STEPS,ALTITUDE_STEPS,AZIMUTH_STEPS};
         unsigned i=(r.action-RaMinus)/2;
@@ -123,6 +149,10 @@ static Status telemetry() {
     if(busy()) s.flags|=Moving;
     if(mount.isSlewingTRK()) s.flags|=Tracking;
     if(remote()) s.flags|=Remote;
+#ifdef OAE_PHONE
+    if(desktopControl) s.flags|=Remote;
+    if(mount.isAxisRunning(RA_STEPS) || mount.isAxisRunning(DEC_STEPS)) s.flags|=Moving;
+#endif
     s.satellites=gps.satellites.isValid() && gps.satellites.age()<3000 ? gps.satellites.value():255;
     auto t=mount.getLocalTime();
     auto date=mount.getLocalDate();

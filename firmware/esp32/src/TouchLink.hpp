@@ -5,10 +5,25 @@
 
 // Both targets are little endian. No native pointers, enums or bools on the wire.
 namespace TouchLink {
+#ifdef OAE_PHONE
+constexpr uint8_t address = 0x43, version = 0xB4;
+struct __attribute__((packed)) PhoneData {
+    uint8_t mode, id;
+    uint32_t challenge;
+    int32_t latitude, longitude;
+    uint8_t year, month, day, hour, minute, second;
+    bool allowed(uint32_t token,uint8_t flags) const;
+};
+static_assert(sizeof(PhoneData)==20,"BLE write");
+#else
 constexpr uint8_t address = 0x43, version = 0xB3;
+#endif
 enum Action : uint8_t {
     Idle, Halt, Mark, ReturnHome, ParkMount, TrackOn, TrackOff, SyncGPS, Calibrate,
     RaMinus, RaPlus, DecMinus, DecPlus, AltMinus, AltPlus, AzMinus, AzPlus
+#ifdef OAE_PHONE
+    , PhoneSync
+#endif
 };
 enum Flag : uint8_t {
     LevelOK=1, Receiver=2, Fix=4, Synced=8, Referenced=16, Moving=32, Tracking=64, Remote=128
@@ -77,9 +92,24 @@ struct __attribute__((packed)) Request {
     uint32_t token;
     uint8_t tag, id, action, rate;
     int8_t reserved;
+#ifdef OAE_PHONE
+    PhoneData phone;
+#endif
     uint8_t crc;
 };
+#ifdef OAE_PHONE
+inline bool PhoneData::allowed(uint32_t token,uint8_t flags) const {
+    return !(flags&(Tracking|Moving|Remote|Referenced)) && token-challenge<=24 &&
+        (mode==1 || mode==2) && latitude>=-9000000 && latitude<=9000000 &&
+        longitude>=-18000000 && longitude<=18000000 &&
+        hour<24 && minute<60 && second<60 && year>=20 && year<=99;
+}
+static_assert(sizeof(Status)==31 && sizeof(Request)==30,"Phone protocol layout");
+constexpr uint8_t lastAction=PhoneSync;
+#else
+constexpr uint8_t lastAction=AzPlus;
 static_assert(sizeof(Status)==31 && sizeof(Request)==10,"Touch protocol layout");
+#endif
 template<class T> uint8_t checksum(const T &packet) {
     const uint8_t *bytes=reinterpret_cast<const uint8_t*>(&packet);
     uint8_t c=0;
@@ -105,7 +135,7 @@ struct Gate {
         return holding && (now-renewed>=220 || now-started>=10000);
     }
     bool accept(const Request &r,uint32_t expected,uint32_t now) {
-        if (!valid(r) || r.token!=expected || r.action>AzPlus || r.rate>2 ||
+        if (!valid(r) || r.token!=expected || r.action>lastAction || r.rate>2 ||
             r.reserved!=0) return false;
         if (r.action==Idle) { holding=false; armed=true; return false; }
         if (r.action==Halt) { cancel(); return true; }

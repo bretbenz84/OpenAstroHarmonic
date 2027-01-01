@@ -24,6 +24,10 @@
 #include "Fixed.hpp"
 #include "Steady.hpp"
 
+#ifdef OAE_PHONE
+#include "Phone.hpp"
+static TouchLink::PhoneData phoneRequest={};
+#endif
 using namespace TouchLink;
 namespace {
 Adafruit_GC9A01A lcd(10,2,-1);
@@ -54,6 +58,9 @@ constexpr uint16_t pressedColor=0xfba8; // warm highlight, distinct from solid r
 const char *accepted(uint8_t op) {
     switch(op) {
         case SyncGPS: return "GPS SYNCED";
+#ifdef OAE_PHONE
+        case PhoneSync: return "PHONE SYNCED";
+#endif
         case Calibrate: return "LEVEL ZEROED";
         case Mark: return "HOME SET";
         case ReturnHome: return "GOING HOME";
@@ -111,6 +118,9 @@ void receive(int count) {
 #endif
 void publish(uint32_t now) {
     Request r={state.token,version,sequence,command,uint8_t(jog(command)?prefs.rate:0),0,0};
+#ifdef OAE_PHONE
+    if(command==PhoneSync) r.phone=phoneRequest;
+#endif
     r.crc=checksum(r);
 #ifdef OAE_TOUCH_DEMO
     reply=r;
@@ -370,8 +380,14 @@ void drawSettings() {
 #endif
         snprintf(info,sizeof info,"LINK %02X  /  ADDRESS 0x%02X",unsigned(version),unsigned(address));
         label(120,120,info,1);
+#ifdef OAE_PHONE
+        snprintf(info,sizeof info,"PIN %06lu",(unsigned long)Phone::pin);
+        label(120,145,online?info:"PHONE OFF");
+        label(120,166,"BLUETOOTH SETUP",1);
+#else
         label(120,142,!online?"GPS --":state.flags&Fix?"GPS FIX":state.flags&Receiver?"NO FIX":"NO GPS");
         label(120,166,!online?"LEVEL --":state.flags&LevelOK?"LEVEL OK":"NO LEVEL");
+#endif
     }
     keyLabel(backKey,"BACK",false,2);
 }
@@ -729,6 +745,9 @@ void loop() {
     static bool updating=false;
     if(ScreenOta::tick()) {
         if(!updating) {
+#ifdef OAE_PHONE
+            Phone::tick(false,state,phoneRequest);
+#endif
             updating=true; command=Idle; down=false; blocked=true;
             backlight(levels[prefs.brightness]);
             screen.fillScreen(0);
@@ -742,6 +761,16 @@ void loop() {
     uint32_t now=millis();
     updateLink(now);
     input(now);
+#ifdef OAE_PHONE
+    bool setupOpen=online && page==Settings && menu==AboutMenu && powerState!=PanelPrefs::Asleep;
+    PhoneData next;
+    if(Phone::tick(setupOpen,state,next) && !down && command==Idle) {
+        phoneRequest=next;
+        issue(PhoneSync,now);
+        sequence=next.id;
+    }
+    if(!setupOpen && command==PhoneSync) command=Idle;
+#endif
     publish(now);
     if(powerState!=PanelPrefs::Asleep && (dirty || now-lastFrame>=100)) {
         draw(); dirty=false; lastFrame=now;

@@ -146,3 +146,21 @@ c++ -std=c++11 -Wall -Wextra -Werror tests/touch.cpp -o /tmp/touch-test
 ```
 
 Before using a payload, test with the head supported and motor power isolated. Verify GPS and tilt, button alignment, a reboot of each board, USB priority and loss of the link. Use a logic analyzer on STEP/DIR to verify release, STOP and watchdog behavior. Then test unloaded with clear travel, one axis at a time, using short holds. Check that a small RA/DEC jog followed by GO HOME returns to physical witness marks with tracking off. Follow the [9:1 altitude calibration guide](../../docs/calibration.md) before enabling automatic corrections.
+
+## Optional iPhone setup over Bluetooth
+
+The **OpenAstroWedgePA** Bluetooth Low Energy peripheral runs on the C3 touchscreen. The mount uses P1 only. The phone environments use protocol 0xB4 with a 30-byte reply. Both boards must run matching phone builds. Existing 0xB3 builds remain available without Bluetooth.
+
+| Update path | OAE V1 | Right C3 | Left C3 |
+| --- | --- | --- | --- |
+| Direct USB | oaetouch_phone | phone | phone_left |
+| Signed updates with existing board keys | oaetouch_phone_paired | phone_ota | phone_left_ota |
+
+For direct USB, use the flashing steps above with the matching environment names. **Preserve the signed update service on paired hardware.** Use the [signed update procedure](../uploader/C3.md) and existing key files for those boards. Plan for a temporary loss of screen communication while switching protocols. Both signed builds and real hardware operation need bench validation.
+
+1. With motor power disconnected, open **Settings → About** on the connected C3. A six-digit PIN appears. Advertising is limited to this page while awake and linked.
+2. Tap **Find a screen** in OpenAstro Control and choose **OpenAstroWedgePA**. Enter the displayed PIN if iOS asks. Only accept pairing on your own screen.
+3. Use **Sync time only** to preserve site and UTC offset. This leaves automatic receiver sync armed if it was armed before. Alternatively, get the iPhone location, check the coordinates, then tap **Send site & time**. This saves the site, uses the onboard civil time rules and suppresses automatic GPS overwrite for this boot. Receiver fix and satellite counts still describe the physical receiver.
+4. Verify the clock and saved site before setting home. Leave About to disconnect. A command already accepted can finish after disconnect. Check the mount if confirmation was lost.
+
+Only clock and site setup can originate over Bluetooth. Tracking, movement, guiding, home reference and desktop control inhibit phone sync. A desktop control command can reserve the rest of the boot session. Screen controls remain separate. Verify all locks before field use.
