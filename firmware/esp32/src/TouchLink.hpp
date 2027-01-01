@@ -58,6 +58,17 @@ inline void setVersion(Status &s,const char *text) {
     memcpy(&s.a,value,4);
     memcpy(&s.b,value+4,4);
 }
+// Allow 125 ms for renewed targets, plus room to decelerate to a stop.
+// Start with a short move. Only fresh requests at speed extend the runout.
+inline long coarseSpan(float speed,float limit,float accel) {
+    if (limit<=0 || accel<=0) return 0;
+    const float t=0.125f;
+    float v=speed<0?-speed:speed;
+    if(v>limit) v=limit;
+    float next=v+accel*t;
+    if(next>limit) next=limit;
+    return long(next*t + next*next/(2*accel))+1;
+}
 inline int jogSpan(bool equatorial,uint8_t rate) {
     static const int spans[2][3]={{2,5,10},{6,20,48}};
     return rate<3?spans[equatorial][rate]:0;

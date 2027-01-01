@@ -8,7 +8,7 @@ namespace Panel {
 using namespace TouchLink;
 static Gate gate;
 static uint32_t usbAt=0, lastPoll=0, token=0;
-static bool usbSeen=false, referenced=false, synced=false, pending=false;
+static bool desktopControl=false, usbSeen=false, referenced=false, synced=false, pending=false;
 static uint8_t ack=0, result=Done, siteRule=0;
 
 static bool busy() {
@@ -16,7 +16,33 @@ static bool busy() {
         || mount.isRunningAZ() || mount.isRunningALT();
 }
 static bool remote() { return usbSeen && millis()-usbAt<2000U; }
-static void serialActivity() {
+// Input includes the colon but the serial reader has removed '#'. Mirror
+// the parser's handling of spaces. Unknown command families claim control.
+static bool preservesAutoSync(const char *raw) {
+    char cmd[20];
+    size_t n=0;
+    for(;*raw;++raw) {
+        if(*raw==' ') continue;
+        if(n>=sizeof(cmd)-1) return false;
+        cmd[n++]=*raw;
+    }
+    cmd[n]=0;
+    if(!strncmp(cmd,":G",2) || !strncmp(cmd,":XG",3) || !strncmp(cmd,":XLG",4))
+        return true;
+    if(n==3 && cmd[0]==':' && cmd[1]=='g' && strchr("DHSEIBMVR",cmd[2]))
+        return true;
+    // XUC only confirms a firmware trial. It does not configure the mount.
+    return !strcmp(cmd,":D") || !strcmp(cmd,":Fp") || !strcmp(cmd,":FB")
+        || !strcmp(cmd,":XUP") || !strcmp(cmd,":XUI") || !strcmp(cmd,":XUC");
+}
+static const char *syncState() {
+    if(synced) return "SYNCED#";
+    if(desktopControl) return "DESKTOP#";
+    if(referenced) return "HOME#";
+    return "ARMED#";
+}
+static void serialActivity(const char *cmd) {
+    if(!preservesAutoSync(cmd)) desktopControl=true;
     usbAt=millis();
     usbSeen=true;
     if(gate.holding) mount.panelStop();
@@ -30,9 +56,9 @@ static bool hasFix() {
            gps.date.isValid() && gps.date.age()<2500 && Civil::validDate(date.year(),date.month(),date.day()) &&
            time.hour()<24 && time.minute()<60 && time.second()<60;
 }
-static uint8_t execute(const Request &r,bool repeat) {
+static uint8_t execute(const Request &r,bool repeat,bool automatic=false) {
     if(r.action==Halt) { mount.panelStop(); return Done; }
-    if(remote()) return Busy;
+    if(remote() && !(automatic && r.action==SyncGPS && !desktopControl)) return Busy;
     if(busy() && !repeat) return Busy;
     if(r.action==TrackOff) { mount.stopSlewing(TRACKING); return Done; }
     if(mount.isSlewingTRK() && r.action!=ReturnHome && r.action!=ParkMount) return StopTracking;
@@ -43,7 +69,7 @@ static uint8_t execute(const Request &r,bool repeat) {
         // during blocking desktop commands or a stalled I2C transaction.
         long steps=jogSpan(i<2,r.rate);
         if(repeat && busy() && !mount.isAxisRunning(axes[i])) return Busy;
-        mount.panelJog(axes[i],(r.action-RaMinus)%2?steps:-steps);
+        mount.panelJog(axes[i],(r.action-RaMinus)%2?steps:-steps,i<2 && r.rate==2);
     } else if(r.action==SyncGPS) {
         if(!hasFix()) return NeedFix;
         // Copies avoid consuming TinyGPS++ update flags needed by desktop sync.
@@ -130,21 +156,24 @@ static void tick() {
         result=Busy;
     }
     if(now-lastPoll<50) return;
-    if(pending && now-lastPoll<180) {
+    if(pending && now-lastPoll<90) {
         Request r={};
         bool held=gate.holding;
-        if(Gyro::takePanel(r) && gate.accept(r,token,now)) {
+        // The worker may still be completing a panel write/read pair at 50 ms.
+        // Keep the current token outstanding without blocking other loop work.
+        if(!Gyro::takePanel(r)) return;
+        if(gate.accept(r,token,now)) {
             ack=r.id; result=execute(r,held);
             if(result!=Done) gate.cancel();
         } else if(held && !gate.holding) mount.panelStop();
     }
     // Leave desktop-controlled sessions alone even after the USB lock expires.
     // Run once per boot, independently of whether the panel is connected.
-    if(!synced && !usbSeen && !referenced && !gate.holding && hasFix() &&
+    if(!synced && !desktopControl && !referenced && !gate.holding && hasFix() &&
        !busy() && !mount.isSlewingTRK()) {
         Request automatic={};
         automatic.action=SyncGPS;
-        execute(automatic,false);
+        execute(automatic,false,true);
     }
     auto s=telemetry();
     lastPoll=millis();

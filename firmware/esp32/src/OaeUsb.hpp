@@ -6,6 +6,9 @@
 #include <mbedtls/sha256.h>
 #include <esp32-hal-i2c.h>
 #include "Gyro.hpp"
+#ifdef OAE_TOUCH
+#include "C3Link.hpp"
+#endif
 #include "DialProtocol.h"
 #include "UpdateKey.h"
 
@@ -184,8 +187,17 @@ static const char* receive(bool fast=false) {
     return "ERR,REBOOT#";
 }
 
+#ifndef OAE_TOUCH
 #include "DialRelay.hpp"
+#endif
+#ifdef OAE_TOUCH
+#include "C3Relay.hpp"
+#endif
 static bool handle(const String& cmd) {
+#ifdef OAE_TOUCH
+    if(cmd==":XUP" || cmd==":XUT") {ScreenRelay::handlePanel(cmd==":XUP");return true;}
+    if(cmd==":XUD") {Serial.print("ERR,DIAL#");return true;}
+#else
     if(cmd==":XUD") {
         if(trial || !correctBoard() || !parked() || !Gyro::beginDisplayUpdate()) {
             Serial.print("ERR,DIAL#"); return true;
@@ -195,6 +207,7 @@ static bool handle(const String& cmd) {
         Serial.print(reply);
         return true;
     }
+#endif
     if(cmd==":XUI") {info(); return true;}
     if(cmd==":XUC") {
         if(!trial || !parked() || esp_ota_mark_app_valid_cancel_rollback()!=ESP_OK) {

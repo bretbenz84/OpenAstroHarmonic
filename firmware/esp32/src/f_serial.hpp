@@ -143,7 +143,12 @@ void processSerialData()
                 buffer[index]      = '\0';
                 const String inCmd = String(buffer);
 #ifdef OAE_TOUCH
-                Panel::serialActivity();
+                Panel::serialActivity(buffer);
+                if (inCmd==":XLGY") {
+                    Serial.print(Panel::syncState());
+                    index=0;
+                    return;
+                }
 #endif
 #if defined(ESP32) && defined(OAE_LOCAL_UPDATER) && OAE_LOCAL_UPDATER
                 if (OaeUsb::handle(inCmd)) { index=0; return; }

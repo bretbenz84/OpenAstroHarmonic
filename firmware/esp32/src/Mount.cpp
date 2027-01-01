@@ -3274,6 +3274,10 @@ void Mount::loop()
                 _slewingToPark = false;
             }
 #ifdef OAE_TOUCH
+            if(_panelCoarse) {
+                setSlewRate(_moveRate);
+                _panelCoarse=false;
+            }
             _panelIdleAfterMove=false;
 #endif
             _totalDECMove = _totalRAMove = 0;
@@ -4306,9 +4310,24 @@ float Mount::checkRALimit()
 }
 
 #ifdef OAE_TOUCH
-void Mount::panelJog(StepperAxis axis,long steps)
+void Mount::panelJog(StepperAxis axis,long steps,bool coarse)
 {
     _panelIdleAfterMove=axis==RA_STEPS || axis==DEC_STEPS;
+    if(coarse && _panelIdleAfterMove) {
+        const bool ra=axis==RA_STEPS;
+        const float limit=ra?_maxRASpeed:_maxDECSpeed;
+        const float accel=ra?_maxRAAcceleration:_maxDECAcceleration;
+        const float speed=ra?_stepperRA->speed():_stepperDEC->speed();
+        const long span=TouchLink::coarseSpan(speed,limit,accel);
+        if(!span) return;
+        steps=steps<0?-span:span;
+        // Same full axis limit as :RS# without changing the desktop rate.
+        if(!_panelCoarse) {
+            if(ra) _stepperRA->setMaxSpeed(limit);
+            else _stepperDEC->setMaxSpeed(limit);
+            _panelCoarse=true;
+        }
+    }
     _panelJogging=true;
     // Refresh a short destination relative to actual position, never the
     // previous target. Keep the driver in slew mode during a sustained hold.

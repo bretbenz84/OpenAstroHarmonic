@@ -14,6 +14,7 @@ class Gyro
   public:
     static void startup();
 #ifdef OAE_TOUCH
+    static String panelTrace();
     static void postPanel(const TouchLink::Status &status);
     static bool takePanel(TouchLink::Request &request);
 #endif

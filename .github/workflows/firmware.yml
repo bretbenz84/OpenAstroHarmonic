@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch.cpp -o /tmp/touch-test && /tmp/touch-test
+      - run: g++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/esp32/src tests/touch.cpp -o /tmp/touch-test && /tmp/touch-test
       - run: g++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/esp32/src tests/touch_demo.cpp -o /tmp/demo-test && /tmp/demo-test
       - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_zones.cpp -o /tmp/zones && /tmp/zones
       - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_layout.cpp -o /tmp/layout && /tmp/layout

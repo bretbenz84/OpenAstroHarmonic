@@ -361,7 +361,8 @@ class Mount
 #ifdef OAE_TOUCH
     void panelStop();
     void panelHome();
-    void panelJog(StepperAxis axis,long steps);
+    void panelJog(StepperAxis axis,long steps,bool coarse);
+    bool _panelCoarse=false;
   private:
     bool _panelIdleAfterMove=false;
     bool _panelJogging=false;

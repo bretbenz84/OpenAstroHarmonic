@@ -1,5 +1,6 @@
 // Exercise the actual mount command dispatcher with a simulated bus and axes.
 #include <cassert>
+#include "../firmware/touch/src/PanelReply.hpp"
 #include <cmath>
 #include <cstring>
 #include <cstdio>
@@ -59,7 +60,8 @@ struct MountSim {
     bool isAxisRunning(StepperAxis a){return moving && a==last;}
     void stopSlewing(int){tracking=false;}
     void startSlewing(int){tracking=true;}
-    void panelJog(StepperAxis axis,long steps){last=axis; delta=steps; moving=true; ++jogs;}
+    bool coarse=false;
+    void panelJog(StepperAxis axis,long steps,bool fast){coarse=fast;last=axis; delta=steps; moving=true; ++jogs;}
     void panelStop(){moving=tracking=false; ++stops;}
     void panelHome(){++homes;}
     void park(){++parks;}
@@ -87,7 +89,9 @@ void postPanel(const Status &packet) {
     statusPacket=packet;
     assert(valid(statusPacket));
 }
+bool ready=true;
 bool takePanel(Request &packet) {
+    if(!ready) return false;
     packet=reply;
     return true;
 }
@@ -107,6 +111,23 @@ void send(Action op,uint8_t id=1,uint8_t rate=0) {
     Panel::tick();
 }
 int main() {
+    Request sample={17,version,3,RaPlus,2,0,0};
+    sample.crc=checksum(sample);
+    auto prepared=PanelReply::prepare(sample,18,45,true);
+    assert(valid(prepared) && prepared.token==18 && prepared.action==RaPlus && prepared.id==3 && prepared.rate==2);
+    assert(!valid(PanelReply::prepare(sample,18,131,true)));
+    assert(!valid(PanelReply::prepare(sample,18,20,false)));
+    assert(!valid(PanelReply::prepare(sample,19,45,true)));
+    sample.crc^=1;
+    assert(!valid(PanelReply::prepare(sample,18,45,true)));
+    assert(coarseSpan(0,5000,5000)==118);
+    assert(coarseSpan(5000,5000,5000)==3126);
+    assert(coarseSpan(-5000,5000,5000)==3126);
+    assert(coarseSpan(0,5000,0)==0);
+    for(int v=0;v<=5000;v+=250) {
+        long span=coarseSpan(v,5000,5000);
+        assert(span>v*v/10000+v/10 && span<=3126);
+    }
     send(Idle);
     Site site;
     site.update(statusPacket);
@@ -151,9 +172,24 @@ int main() {
     assert(statusPacket.result==StopTracking && !mount.jogs);
     send(Idle); send(TrackOff);
     StepperAxis axes[]={RA_STEPS,DEC_STEPS,ALTITUDE_STEPS,AZIMUTH_STEPS};
+    send(Idle);
+    Gyro::ready=false;
+    const auto outstanding=statusPacket.token;
+    send(RaPlus,11,2);
+    assert(statusPacket.token==outstanding && !mount.moving);
+    Gyro::ready=true;
+    now+=22; Panel::tick();
+    assert(mount.moving && statusPacket.ack==11);
+    send(Idle); assert(!mount.moving);
+    Gyro::ready=false;
+    send(DecPlus,12,2);
+    Gyro::ready=true;
+    now+=41; Panel::tick();
+    assert(!mount.moving && statusPacket.ack!=12);
     const int eq[]={6,20,48},adj[]={2,5,10};
     for(int rate=0;rate<3;++rate) for(int i=0;i<8;++i) {
         send(Idle); send(Action(RaMinus+i),2,rate);
+        assert(mount.coarse==(i<4 && rate==2));
         assert(mount.last==axes[i/2] && mount.delta==(i%2?1:-1)*(i<4?eq[rate]:adj[rate]));
         send(Idle); assert(!mount.moving);
     }
@@ -169,7 +205,7 @@ int main() {
     assert(!mount.moving);
     send(DecPlus); assert(!mount.moving);
     send(Idle); send(AzPlus);
-    Panel::serialActivity(); assert(!mount.moving);
+    Panel::serialActivity(":GX"); assert(!mount.moving);
     send(Idle); send(Mark); assert(statusPacket.result==Busy && mount.marks==1);
     mount.moving=true; send(Halt); assert(!mount.moving);
     now+=2100; send(Idle); send(Idle); send(Calibrate);
@@ -188,7 +224,26 @@ int main() {
     assert(!gate.expired(50) && gate.expired(220));
     Panel::synced=false; Panel::referenced=false;
     int before=mount.syncCount;
-    Panel::serialActivity(); now+=3000; send(Idle); send(Idle);
+    const char *queries[]={":GVP",":GVN",":GX",":GL",":GC",":GG",":XGM",":XUI",":XUC",
+        ":XLGD",":XLGP",":XLGY",":XLGR",":D",":Fp",":FB",":gD",":gV",":gR",":gI",":gM",":gB",":gS",":gH",":gE",": G X "};
+    const char *controls[]={":SC01/01/24",":SL00:00:00",":SG+08",":St+37*00",":gT",":gT1000",":MS",":SHP",":XLSR1",":FP5",":Q",":I",":unknown"};
+    for(auto cmd:controls) assert(!Panel::preservesAutoSync(cmd));
+    gps.location.fresh=false;
+    for(auto cmd:queries) {
+        Panel::serialActivity(cmd); send(Idle);
+        assert(Panel::remote() && !strcmp(Panel::syncState(),"ARMED#"));
+    }
+    gps.location.fresh=true;
+    mount.tracking=true; Panel::serialActivity(":gD"); send(Idle);
+    assert(mount.syncCount==before);
+    mount.tracking=false; Panel::serialActivity(":GX"); send(Idle);
+    assert(mount.syncCount==before+1 && !strcmp(Panel::syncState(),"SYNCED#"));
+    Panel::serialActivity(":GL"); send(Idle); send(RaPlus);
+    assert(mount.syncCount==before+1 && statusPacket.result==Busy && !mount.moving);
+    Panel::synced=false; before=mount.syncCount;
+    Panel::serialActivity(":SL00:00:00"); Panel::serialActivity(":GX");
+    assert(!strcmp(Panel::syncState(),"DESKTOP#"));
+    now+=3000; send(Idle); send(Idle);
     assert(mount.syncCount==before);
     send(SyncGPS); assert(mount.syncCount==before+1);
     puts("Touch controller tests passed");

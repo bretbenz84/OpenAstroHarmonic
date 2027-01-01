@@ -4,6 +4,11 @@
 #include "DemoMount.hpp"
 #else
 #include <Wire.h>
+#include <soc/i2c_struct.h>
+#include "PanelReply.hpp"
+#ifdef OAE_C3_OTA
+#include "ScreenOta.hpp"
+#endif
 #endif
 #include <Adafruit_GC9A01A.h>
 #include "TouchLink.hpp"
@@ -75,18 +80,33 @@ void receive(int count) {
         int v=Wire.read();
         if(n<sizeof(s)) reinterpret_cast<uint8_t*>(&s)[n++]=v;
     }
+#ifdef OAE_C3_OTA
+    if(count==sizeof(C3Link::Packet) && n==sizeof(C3Link::Packet)) {
+        C3Link::Packet packet;
+        memcpy(&packet,&s,sizeof(packet));
+        ScreenOta::receive(packet);
+        return;
+    }
+#endif
     if(count!=sizeof(s) || n!=sizeof(s) || !valid(s) || s.page>=4) return;
+#ifdef OAE_C3_OTA
+    ScreenOta::pollSeen();
+#endif
+    // The C3 has one I2C peripheral. Discard leftovers if the previous
+    // read was skipped. Wire runs both callbacks on the same slave task.
+    I2C0.fifo_conf.tx_fifo_rst=1;
+    I2C0.fifo_conf.tx_fifo_rst=0;
     portENTER_CRITICAL(&mux);
-    inbox=s; received=millis(); hasData=true;
+    const uint32_t now=millis();
+    const bool continuous=hasData && now-received<200 && inbox.token+1U==s.token;
+    const Request sample=reply;
+    const uint32_t age=now-published;
+    inbox=s; received=now; hasData=true;
     portEXIT_CRITICAL(&mux);
-}
-void respond() {
-    portENTER_CRITICAL(&mux);
-    Request r=reply;
-    uint32_t age=millis()-published;
-    portEXIT_CRITICAL(&mux);
-    if(age>130) r.tag=0;
-    Wire.write(reinterpret_cast<uint8_t*>(&r),sizeof(r));
+    // Fill the FIFO before the master clocks a read, independently of the
+    // render loop. Never append another frame in the read callback.
+    Request r=PanelReply::prepare(sample,s.token,age,continuous);
+    Wire.slaveWrite(reinterpret_cast<const uint8_t*>(&r),sizeof(r));
 }
 #endif
 void publish(uint32_t now) {
@@ -407,7 +427,7 @@ void drawMotor(bool eq) {
     caption(West,56,120,eq?"<RA":"<AZ",3);
     caption(East,184,120,eq?"RA>":"AZ>",3);
     if(eq) {
-        caption(TrackingKey,120,26,state.flags&Tracking?"TRACK OFF":"TRACK ON");
+        caption(TrackingKey,120,26,state.flags&Tracking?"STOP TRK":"START TRK");
         caption(SetKey,89,200,"SET"); caption(SetKey,89,216,"HOME");
         caption(GoKey,151,200,"GO"); caption(GoKey,151,216,"HOME");
     } else {
@@ -688,13 +708,37 @@ void setup() {
     backlight(levels[prefs.brightness]);
     Pad::begin();
 #ifndef OAE_TOUCH_DEMO
+#ifdef OAE_C3_OTA
+    ScreenOta::begin();
+#endif
     Wire.onReceive(receive);
-    Wire.onRequest(respond);
-    Wire.begin(TouchLink::address,20,21,50000U);
+    // A warm restart can overlap a sensor transaction. The C3 slave
+    // driver rejects a busy bus, so retry after a quiet interval.
+    pinMode(20,INPUT_PULLUP);
+    pinMode(21,INPUT_PULLUP);
+    for(unsigned attempt=0;attempt<100;++attempt) {
+        if(digitalRead(20) && digitalRead(21) &&
+           Wire.begin(TouchLink::address,20,21,50000U)) break;
+        delay(17+attempt%13);
+    }
 #endif
 }
 void loop() {
     if(!screen.getBuffer()) {delay(100);return;}
+#ifdef OAE_C3_OTA
+    static bool updating=false;
+    if(ScreenOta::tick()) {
+        if(!updating) {
+            updating=true; command=Idle; down=false; blocked=true;
+            backlight(levels[prefs.brightness]);
+            screen.fillScreen(0);
+            label(120,120,"UPDATING",2);
+            lcd.drawRGBBitmap(0,0,screen.getBuffer(),240,240);
+        }
+        return;
+    }
+    if(updating) {updating=false; dirty=true; online=false;}
+#endif
     uint32_t now=millis();
     updateLink(now);
     input(now);

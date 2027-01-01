@@ -32,6 +32,9 @@ struct Snapshot {
     uint32_t at=0,good=0,nacks=0,timeouts=0,other=0,rejected=0,probes=0,displayErrors=0,invalidFrames=0;
 };
 static Snapshot published;
+#ifdef OAE_TOUCH
+uint32_t currentReplies=0,staleReplies=0,invalidReplies=0;
+#endif
 static Snapshot snapshot() {
     portENTER_CRITICAL(&stateLock);
     Snapshot copy=published;
@@ -60,6 +63,12 @@ String Gyro::diagnostics() {
     out+=String(millis())+","+String(v.good)+","+String(v.nacks)+","+String(v.timeouts)+","+String(v.other)+",";
     out+=String(v.rejected)+","+String(v.probes)+","+String(v.displayErrors)+","+String(v.invalidFrames)+",";
     out+=(v.good ? String(millis()-v.at) : String("-1"));
+#ifdef OAE_TOUCH
+    portENTER_CRITICAL(&stateLock);
+    const uint32_t ok=currentReplies,old=staleReplies,bad=invalidReplies;
+    portEXIT_CRITICAL(&stateLock);
+    out+=","+String(ok)+","+String(old)+","+String(bad);
+#endif
     return out+"#";
 }
 bool Gyro::available() { return snapshot().present; }
@@ -92,31 +101,72 @@ void Gyro::service(float pitchRef,float rollRef) {
 namespace {
 TouchLink::Status outbound;
 TouchLink::Request inbound;
+struct PanelRead {
+    uint32_t token, duration;
+    int result;
+    TouchLink::Request bytes;
+};
+PanelRead reads[2]={};
+uint32_t writeErrors=0, readErrors=0;
 bool haveStatus=false,haveReply=false;
 void servicePanelBus() {
-    static bool awaiting=false;
-    static uint32_t sentAt=0;
     TouchLink::Status packet;
     portENTER_CRITICAL(&stateLock);
     bool send=haveStatus;
     if(send) { packet=outbound; haveStatus=false; }
     portEXIT_CRITICAL(&stateLock);
     if(send) {
-        awaiting=LevelBus::transfer(TouchLink::address,reinterpret_cast<const uint8_t*>(&packet),
-                                     sizeof(packet),nullptr,0,25000U)==ESP_OK;
-        sentAt=millis();
-        if(!awaiting) ++displayErrors;
-    } else if(awaiting && millis()-sentAt>=12U) {
-        awaiting=false;
+        if(LevelBus::transfer(TouchLink::address,reinterpret_cast<const uint8_t*>(&packet),
+                              sizeof(packet),nullptr,0,25000U)!=ESP_OK) {
+            ++displayErrors;
+            portENTER_CRITICAL(&stateLock);
+            ++writeErrors;
+            portEXIT_CRITICAL(&stateLock);
+            return;
+        }
+        // Keep the bus quiet until the C3's one preloaded response is read.
+        // Only this worker waits. Never drain the FIFO a second time.
+        vTaskDelay(pdMS_TO_TICKS(3)+1);
         TouchLink::Request request={};
-        if(LevelBus::transfer(TouchLink::address,nullptr,0,reinterpret_cast<uint8_t*>(&request),
-                              sizeof(request))!=ESP_OK) { ++displayErrors; return; }
+        const uint32_t started=micros();
+        const esp_err_t result=LevelBus::transfer(TouchLink::address,nullptr,0,
+            reinterpret_cast<uint8_t*>(&request),sizeof(request),12000U);
+        const uint32_t elapsed=micros()-started;
         portENTER_CRITICAL(&stateLock);
+        reads[1]=reads[0];
+        reads[0]=PanelRead{packet.token,elapsed,int(result),request};
+        if(result!=ESP_OK) {
+            ++readErrors;
+            ++displayErrors;
+            portEXIT_CRITICAL(&stateLock);
+            return;
+        }
+        if(!TouchLink::valid(request)) ++invalidReplies;
+        else if(request.token!=packet.token) ++staleReplies;
+        else ++currentReplies;
         inbound=request;
         haveReply=true;
         portEXIT_CRITICAL(&stateLock);
     }
 }
+}
+String Gyro::panelTrace() {
+    PanelRead copy[2];
+    portENTER_CRITICAL(&stateLock);
+    memcpy(copy,reads,sizeof(copy));
+    const uint32_t we=writeErrors,re=readErrors;
+    portEXIT_CRITICAL(&stateLock);
+    String out=String("P1,")+String(we)+","+String(re);
+    const char *hex="0123456789ABCDEF";
+    for(const auto &r:copy) {
+        out+=","+String(r.token)+","+String(r.duration)+","+String(r.result)+",";
+        const auto *bytes=reinterpret_cast<const uint8_t*>(&r.bytes);
+        for(size_t i=0;i<sizeof(r.bytes);++i) {
+            out+=hex[bytes[i]>>4];
+            out+=hex[bytes[i]&15];
+        }
+    }
+    return out+"#";
 }
 void Gyro::postPanel(const TouchLink::Status &status) {
     portENTER_CRITICAL(&stateLock);

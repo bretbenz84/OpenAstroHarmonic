@@ -2080,6 +2080,9 @@ String MeadeCommandProcessor::handleMeadeExtraCommands(String inCmd)
         if (inCmd[1] == 'G')
         {                         // get values
 #if OAE_XIAO_LEVEL == 1
+#ifdef OAE_TOUCH
+            if (inCmd[2]=='P') return Gyro::panelTrace(); // :XLGP#
+#endif
             if (inCmd[2]=='D') return Gyro::diagnostics(); // :XLGD#
 #endif
             if (inCmd[2] == 'R')  // :XLGR

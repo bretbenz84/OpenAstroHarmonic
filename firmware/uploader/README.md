@@ -1,5 +1,8 @@
 # Serial firmware uploader
 
+For the round ESP32-C3 touchscreen use the [C3 update guide](C3.md) and `Update-Screen.ps1`. The XIAO display option is for the SAMD21 only.
+
+
 The ESP32 handles updates inside the running mount firmware. It starts at 19,200 baud and can negotiate 460,800 for supported transfers. The mount image goes into the spare application slot. A display update goes through the ESP32 to the XIAO over I²C. The resident XIAO program must already be installed.
 
 ## Pair a new controller once
