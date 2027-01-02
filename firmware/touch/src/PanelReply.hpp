@@ -3,7 +3,7 @@
 
 namespace PanelReply {
 // Only a UI sample from the immediately preceding poll may supply a command.
-// A missed UI refresh must never renew a held jog or rearm a one-shot action.
+// A missed UI refresh must never renew a held slew or rearm a one-shot action.
 inline TouchLink::Request prepare(TouchLink::Request sample, uint32_t token,
                                   uint32_t age, bool continuous) {
     using namespace TouchLink;

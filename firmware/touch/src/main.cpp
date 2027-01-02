@@ -432,7 +432,7 @@ void drawSettings() {
         char distance[20];
         snprintf(distance,sizeof distance,prefs.metric?"%.1f mm":"%.2f in",prefs.length());
         option(radiusKey,"TRIPOD RADIUS",distance);
-        option(rateKey,"JOG SPEED",speedNames[prefs.rate]);
+        option(rateKey,"SLEW SPEED",speedNames[prefs.rate]);
         option(trackingKey,"SLEEP WHILE TRACKING",prefs.trackingSleep?"30 SEC":"OFF");
     } else {
         label(120,28,"ABOUT");
@@ -653,7 +653,7 @@ void draw() {
         for(int i=0;i<Count;i++) screen.fillCircle(120-(Count-1)*6+i*12,230,2,i==page?red:edge);
     arrows();
     if(page==Level && online) drawBubble();
-    // Keep the center STOP exposed. Result banners never accept jog touches.
+    // Keep the center STOP exposed. Result banners never accept slew touches.
     bool holding=down && !blocked && !sent && !dragged && online &&
                  control()!=Idle && !jog(control());
 #ifdef OAE_TOUCH_DEMO
@@ -855,8 +855,8 @@ void loop() {
     if(Phone::panelPairingOpen() && (linked || !online || page!=Settings ||
        menu!=BluetoothMenu || powerState==PanelPrefs::Asleep || !Phone::remaining()))
         Phone::setPairing(false);
-    // One phone press publishes one bounded jog until its first acknowledgement.
-    // Never synthesize a held touch or renew a jog from a stale BLE write.
+    // One phone press publishes one bounded slew until its first acknowledgement.
+    // Never synthesize a held touch or renew a slew from a stale BLE write.
     static uint8_t pulse=Idle;
     static uint32_t pulseAt=0;
     if(!linked || down || state.ack==sequence || now-pulseAt>=180 ||
