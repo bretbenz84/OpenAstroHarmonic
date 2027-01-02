@@ -27,6 +27,8 @@ int main() {
                 }
                 assert(matches<=1);
             };
+            check({phoneMenuKeys[0],phoneMenuKeys[1],phoneMenuKeys[2],phoneMenuKeys[3]});
+            check({pairKey,backKey});
             check({localClock});
             check({syncKey});
             check({menuKeys[0],menuKeys[1],menuKeys[2]});

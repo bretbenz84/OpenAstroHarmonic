@@ -7,10 +7,45 @@ namespace Phone {
 using namespace TouchLink;
 static NimBLECharacteristic *status;
 static NimBLEServer *server;
-static uint32_t pin;
 static portMUX_TYPE lock=portMUX_INITIALIZER_UNLOCKED;
 static PhoneData queued={};
 static bool enabled=false, pending=false;
+static int bonds=0;
+static uint32_t pin, openedAt;
+static constexpr uint32_t windowMs=5U*60U*1000U;
+static unsigned remaining() {
+    uint32_t age=millis()-openedAt;
+    return age>=windowMs ? 0 : (windowMs-age+999U)/1000U;
+}
+static bool pairing=false, authenticated=false;
+extern "C" bool panelPairingOpen() {
+    portENTER_CRITICAL(&lock);
+    bool open=pairing;
+    portEXIT_CRITICAL(&lock);
+    return open;
+}
+static bool connected() {
+    portENTER_CRITICAL(&lock);
+    bool value=authenticated;
+    portEXIT_CRITICAL(&lock);
+    return value;
+}
+struct Connections: NimBLEServerCallbacks {
+    void onAuthenticationComplete(ble_gap_conn_desc *desc) override {
+        const bool ok=desc->sec_state.encrypted && desc->sec_state.authenticated &&
+                      desc->sec_state.bonded;
+        portENTER_CRITICAL(&lock);
+        authenticated=enabled && ok;
+        pending=false;
+        portEXIT_CRITICAL(&lock);
+        if(!ok) server->disconnect(desc->conn_handle);
+    }
+    void onDisconnect(NimBLEServer*) override {
+        portENTER_CRITICAL(&lock);
+        authenticated=pending=false;
+        portEXIT_CRITICAL(&lock);
+    }
+};
 static uint32_t queuedAt;
 struct __attribute__((packed)) Report {
     uint8_t protocol,flags;
@@ -54,7 +89,7 @@ struct Writer: NimBLECharacteristicCallbacks {
         if(bytes.size()!=sizeof(PhoneData)) return;
         portENTER_CRITICAL(&lock);
         // A STOP must never sit behind a queued movement.
-        if(enabled && (!pending || uint8_t(bytes[0])==32+Halt)) {
+        if(enabled && authenticated && (!pending || uint8_t(bytes[0])==32+Halt)) {
             memcpy(&queued,bytes.data(),sizeof queued);
             queuedAt=millis();
             pending=true;
@@ -68,6 +103,7 @@ static void begin() {
     NimBLEDevice::setSecurityAuth(true,true,true);
     NimBLEDevice::setSecurityIOCap(BLE_HS_IO_DISPLAY_ONLY);
     server=NimBLEDevice::createServer();
+    server->setCallbacks(new Connections());
     server->advertiseOnDisconnect(false);
     auto svc=server->createService("94db7a00-eb23-440c-a312-32af1aca3600");
     status=svc->createCharacteristic("94db7a01-eb23-440c-a312-32af1aca3600",
@@ -86,27 +122,53 @@ static void begin() {
     adv->setAdvertisementData(primary);
     adv->setScanResponseData(response);
 }
-// Called only from the panel loop. Leaving About ends the setup session.
-static bool tick(bool open,const TouchLink::Status &s,PhoneData &out) {
-    if(!open && !enabled) return false;
-    if(!server) begin();
-    auto adv=NimBLEDevice::getAdvertising();
-    if(open && !enabled) {
+static void setPairing(bool open) {
+    if(open==panelPairingOpen()) return;
+    if(open) {
         do { pin=100000+esp_random()%900000; } while(pin==123456);
         NimBLEDevice::setSecurityPasskey(pin);
+        openedAt=millis();
     }
     portENTER_CRITICAL(&lock);
-    enabled=open;
-    bool take=open && pending && millis()-queuedAt<250;
+    pairing=open;
+    portEXIT_CRITICAL(&lock);
+    if(!open && server && !connected())
+        for(auto id:server->getPeerDevices()) server->disconnect(id);
+}
+static void suspend() {
+    portENTER_CRITICAL(&lock);
+    enabled=pairing=authenticated=pending=false;
+    portEXIT_CRITICAL(&lock);
+    if(!server) return;
+    auto adv=NimBLEDevice::getAdvertising();
+    if(adv->isAdvertising()) adv->stop();
+    for(auto id:server->getPeerDevices()) server->disconnect(id);
+}
+static bool tick(bool online,const TouchLink::Status &s,PhoneData &out) {
+    if(!online) {
+        if(enabled) suspend();
+        return false;
+    }
+    if(!server) begin();
+    auto adv=NimBLEDevice::getAdvertising();
+    portENTER_CRITICAL(&lock);
+    enabled=true;
+    bool take=authenticated && pending && millis()-queuedAt<250;
     if(take) out=queued;
     pending=false;
     portEXIT_CRITICAL(&lock);
-    if(!open) {
-        if(adv->isAdvertising()) adv->stop();
+    // A scan client that never authenticates must not hold the only slot.
+    static uint32_t idleAt=0;
+    if(!server->getConnectedCount()) {
+        idleAt=millis();
+        if(!adv->isAdvertising()) adv->start();
+    } else if(connected() || panelPairingOpen()) idleAt=millis();
+    else if(millis()-idleAt>15000U) {
+        idleAt=millis();
         for(auto id:server->getPeerDevices()) server->disconnect(id);
-        return false;
     }
-    if(!server->getConnectedCount() && !adv->isAdvertising()) adv->start();
+    static uint32_t checked=0;
+    if(millis()-checked>=2000U) {checked=millis(); bonds=NimBLEDevice::getNumBonds();}
     int zone=s.offset*60;
     if((s.flags&Synced) && s.zone<sizeof(Civil::labels)/sizeof(Civil::labels[0]))
         zone=Civil::labels[s.zone].minutes;

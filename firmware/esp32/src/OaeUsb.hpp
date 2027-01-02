@@ -195,6 +195,7 @@ static const char* receive(bool fast=false) {
 #endif
 static bool handle(const String& cmd) {
 #ifdef OAE_TOUCH
+    if(cmd==":XUF") {ScreenRelay::stats();return true;}
     if(cmd==":XUP" || cmd==":XUT") {ScreenRelay::handlePanel(cmd==":XUP");return true;}
     if(cmd==":XUD") {Serial.print("ERR,DIAL#");return true;}
 #else

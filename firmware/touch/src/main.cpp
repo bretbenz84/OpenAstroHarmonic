@@ -314,7 +314,14 @@ void savePrefs(uint32_t now) {
 }
 void settingsTap(uint32_t now) {
     if(menu==MainMenu) {
+#ifdef OAE_PHONE
+        const Menu items[]={DisplayMenu,MountMenu,BluetoothMenu,AboutMenu};
+        for(int i=0;i<4;++i) if(hit(phoneMenuKeys[i])) menu=items[i];
+    } else if(menu==BluetoothMenu && hit(pairKey)) {
+        if(online && !Phone::connected()) Phone::setPairing(!Phone::panelPairingOpen());
+#else
         for(int i=0;i<3;++i) if(hit(menuKeys[i])) menu=Menu(i+1);
+#endif
     } else if(hit(backKey)) menu=MainMenu;
     else {
         if(menu==DisplayMenu) {
@@ -348,9 +355,14 @@ void drawSettings() {
     screen.drawCircle(120,120,118,edge);
     if(menu==MainMenu) {
         label(120,29,"SETTINGS");
+#ifdef OAE_PHONE
+        const char *names[]={"DISPLAY","MOUNT","BLUETOOTH","ABOUT"};
+        for(int i=0;i<4;++i) keyLabel(phoneMenuKeys[i],names[i],false,2);
+#else
         keyLabel(menuKeys[0],"DISPLAY",false,2);
         keyLabel(menuKeys[1],"MOUNT",false,2);
         keyLabel(menuKeys[2],"ABOUT",false,2);
+#endif
         return;
     }
     if(menu==DisplayMenu) {
@@ -362,6 +374,25 @@ void drawSettings() {
         option(displayRows[1],"AUTO DIM",dimNames[prefs.dim]);
         option(displayRows[2],"SCREEN SLEEP",sleepNames[prefs.sleep]);
         option(displayRows[3],"CLOCK FORMAT",prefs.twelveHour?"12 HOUR":"24 HOUR");
+#ifdef OAE_PHONE
+    } else if(menu==BluetoothMenu) {
+        label(120,32,"BLUETOOTH");
+        bool paired=Phone::connected(), pairing=Phone::panelPairingOpen();
+        label(120,61,"OpenAstroWedgePA",1);
+        if(pairing) {
+            unsigned left=Phone::remaining();
+            char timer[16];
+            snprintf(timer,sizeof timer,"%u:%02u LEFT",left/60,left%60);
+            label(120,182,timer,1);
+        }
+        label(120,88,!online?"OFFLINE":paired?"CONNECTED":pairing?"PAIRING":"READY");
+        char info[28];
+        if(pairing) snprintf(info,sizeof info,"PIN %06lu",(unsigned long)Phone::pin);
+        else snprintf(info,sizeof info,"SAVED PHONES  %d",Phone::bonds);
+        label(120,113,info,pairing?2:1);
+        if(online && !paired) keyLabel(pairKey,pairing?"CANCEL":"PAIR PHONE",false,2);
+        else label(120,150,paired?"SECURE LINK":"CHECK MOUNT",1);
+#endif
     } else if(menu==MountMenu) {
         static const char *const speedNames[]={"SLOW","MEDIUM","FAST"};
         label(120,31,"MOUNT");
@@ -370,7 +401,7 @@ void drawSettings() {
     } else {
         label(120,28,"ABOUT");
 #ifdef OAE_PHONE
-        label(120,55,"PANEL 1.2.0");
+        label(120,55,"PANEL 1.3.0");
 #else
         label(120,55,"PANEL 1.1.0");
 #endif
@@ -387,14 +418,8 @@ void drawSettings() {
 #endif
         snprintf(info,sizeof info,"LINK %02X  /  ADDRESS 0x%02X",unsigned(version),unsigned(address));
         label(120,120,info,1);
-#ifdef OAE_PHONE
-        snprintf(info,sizeof info,"PIN %06lu",(unsigned long)Phone::pin);
-        label(120,145,online?info:"PHONE OFF");
-        label(120,166,"BLUETOOTH SETUP",1);
-#else
         label(120,142,!online?"GPS --":state.flags&Fix?"GPS FIX":state.flags&Receiver?"NO FIX":"NO GPS");
         label(120,166,!online?"LEVEL --":state.flags&LevelOK?"LEVEL OK":"NO LEVEL");
-#endif
     }
     keyLabel(backKey,"BACK",false,2);
 }
@@ -621,11 +646,17 @@ void changePage(int delta) {
     notice=nullptr; dirty=true;
 }
 void issue(uint8_t op,uint32_t now) {
+#ifdef OAE_PHONE
+    phoneRequest={}; // Local presses never inherit a previous phone sequence.
+#endif
     do { ++sequence; } while(sequence==state.ack);
     requested=now; command=op; sent=true; dirty=true; notice=nullptr;
 }
 int lastX=0,lastY=0;
 void updatePower(uint32_t now) {
+#ifdef OAE_PHONE
+    if(Phone::panelPairingOpen()) { lastInput=now; return; }
+#endif
     if(powerState==PanelPrefs::Asleep) return;
     auto next=prefs.power(now-lastInput,online && (state.flags&Tracking));
     if(next==powerState) return;
@@ -759,7 +790,7 @@ void loop() {
     if(ScreenOta::tick()) {
         if(!updating) {
 #ifdef OAE_PHONE
-            Phone::tick(false,state,phoneRequest);
+            Phone::suspend(); phoneRequest={};
 #endif
             updating=true; command=Idle; down=false; blocked=true;
             backlight(levels[prefs.brightness]);
@@ -775,22 +806,25 @@ void loop() {
     updateLink(now);
     input(now);
 #ifdef OAE_PHONE
-    bool setupOpen=online && page==Settings && menu==AboutMenu && powerState!=PanelPrefs::Asleep;
+    const bool linked=online && Phone::connected();
+    if(Phone::panelPairingOpen() && (linked || !online || page!=Settings ||
+       menu!=BluetoothMenu || powerState==PanelPrefs::Asleep || !Phone::remaining()))
+        Phone::setPairing(false);
     // One phone press publishes one bounded jog until its first acknowledgement.
     // Never synthesize a held touch or renew a jog from a stale BLE write.
     static uint8_t pulse=Idle;
     static uint32_t pulseAt=0;
-    if(!setupOpen || down || state.ack==sequence || now-pulseAt>=180 ||
+    if(!linked || down || state.ack==sequence || now-pulseAt>=180 ||
        (state.flags&(Tracking|Remote|Moving))) pulse=Idle;
     PhoneData next;
     if(online) Phone::details(state,values,seenPages,prefs);
-    if(Phone::tick(setupOpen,state,next)) {
+    if(Phone::tick(online,state,next) && linked) {
         uint8_t op=Phone::action(next,state);
         if(op==Halt || (!down && command==Idle && op!=Idle)) {
             pulse=jog(op)?op:Idle;
             pulseAt=now;
-            phoneRequest=next;
             issue(op,now);
+            phoneRequest=next;
             sequence=next.id;
             lastInput=now;
         } else if(!down && command==Idle && next.mode>=64 && next.mode<=69) {
@@ -809,10 +843,10 @@ void loop() {
         }
     }
     if(pulse!=Idle) command=pulse;
-    // Cancel unsent phone actions when the operator leaves About.
-    if(!setupOpen && command!=Halt && command!=Idle && sequence==phoneRequest.id &&
+    // Cancel unsent phone actions on loss of the authenticated connection.
+    if(!linked && command!=Halt && command!=Idle && sequence==phoneRequest.id &&
        phoneRequest.mode!=0) command=Idle;
-    if(!setupOpen) phoneRequest={};
+    if(!linked) phoneRequest={};
 #endif
     publish(now);
     if(powerState!=PanelPrefs::Asleep && (dirty || now-lastFrame>=100)) {

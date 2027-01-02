@@ -6,6 +6,7 @@ param(
  [Parameter(Mandatory)][string]$ScreenMac,
  [string]$KeyName,
  [string]$Image,
+ [switch]$Reinstall,
  [switch]$CheckOnly
 )
 $ErrorActionPreference='Stop'
@@ -63,7 +64,7 @@ try{
  Write-Output "Screen $old"
  if($CheckOnly){return}
  if($old[1] -notin @('1','7')){throw 'Screen busy or trial pending'}
- if($id -eq $old[6]){throw 'This build is already active'}
+ if(!$Reinstall -and $id -eq $old[6]){throw 'This build is already active'}
  Confirm-PanelResponse ':XUT#' 'SWITCH460800'
  Start-Sleep -Milliseconds 90
  $wire.BaudRate=460800

@@ -33,7 +33,7 @@ static bool preservesAutoSync(const char *raw) {
         return true;
     // Firmware confirmation and screen maintenance do not configure pointing or time.
     return !strcmp(cmd,":D") || !strcmp(cmd,":Fp") || !strcmp(cmd,":FB")
-        || !strcmp(cmd,":XUT") || !strcmp(cmd,":XUP") || !strcmp(cmd,":XUI") || !strcmp(cmd,":XUC");
+        || !strcmp(cmd,":XUF") || !strcmp(cmd,":XUT") || !strcmp(cmd,":XUP") || !strcmp(cmd,":XUI") || !strcmp(cmd,":XUC");
 }
 static const char *syncState() {
     if(synced) return "SYNCED#";
