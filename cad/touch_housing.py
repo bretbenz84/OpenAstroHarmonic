@@ -105,7 +105,18 @@ def usb_post_relief(left):
     # recess in elevation and stop 0.9 mm below the M4 x 16 screw tip.
     tool = box(26.5, 53.3, 15.5, 16, 12, 13.2)
     tool = cq.Workplane(obj=tool).edges("|Y and >X").fillet(1.5).val()
-    routed = cut(left, tool)
+    # Bow a second round rib around the back of the USB opening. The
+    # horizontal sections blend into the original post at both ends.
+    rings = []
+    for t in (-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1):
+        offset = (1 - t*t)**2
+        center = (32.7 + 5.2*offset, 57.4 - 2.45*offset, 22.1 + 15*t)
+        rings.append(cq.Wire.makeCircle(4.8, center, (0, 0, 1)))
+    rib = cq.Solid.makeLoft(rings)
+    pilot = cz(1.8, 25, 20, 32.7, 57.4)
+    routed = cut(union(left, rib), tool, pilot)
+    assert routed.intersect(tool).Volume() < 1e-6
+    assert routed.intersect(pilot).Volume() < 1e-6
     # Model the 11.3 mm pigtail from X20 with a square 8.6 mm section.
     plug = box(25.65, 55, CENTER_Z - DROP - 4.3, 11.3, 8.6, 8.6)
     post = routed.intersect(box(32.7, 53.29, 7.1, 11, 12, 34))
@@ -139,7 +150,7 @@ def export_touch(left_body, left_lid, right_body, right_lid, drop=0):
         left = usb_post_relief(power_clearance(wire_relief(left)))
         jack_sample = left.intersect(box(64, -31, 16, 18, 18, 19)).clean()
         save(jack_sample, "power-jack-fit-left")
-        routed_sample = left.intersect(box(6.5, 56, 0, 63, 15, 43)).clean()
+        routed_sample = left.intersect(box(9.5, 56, 0, 69, 15, 43)).clean()
         save(routed_sample, "touch-fit-left-4pin" + suffix)
     save(left, "028-left-touch" + suffix)
     save(right, "028-right-touch" + suffix)

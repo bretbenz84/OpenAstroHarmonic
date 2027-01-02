@@ -2,13 +2,13 @@
 
 Choose one housing below and reuse lid 037 on the same side. Print the matching fit sample upright with the housing material and settings first. Dry-fit the [USB-C power pigtail and P1 lead](../../../firmware/touch/README.md#wiring) together before bonding the screen.
 
-Both housings use the Ø37.70 mm opening that passed the physical trial. The USB cutout moves 0.85 mm toward the center, keeping its taper angle and tip width. The measured 1.17 mm end gap predicts 0.32 mm remaining. This last adjustment has been checked in CAD only.
+Both housings use the Ø37.70 mm bore. The original sample fit the display, but a full left housing printed tighter. Check the fit without forcing the glass. The USB cutout moves 0.85 mm toward the center, keeping its taper angle and tip width. The measured 1.17 mm end gap predicts 0.32 mm remaining. This last adjustment has been checked in CAD only.
 
 ## Lower opening option
 
 The [lower left housing](028-left-touch-down-0.4mm.stl), [lower right housing](028-right-touch-down-0.4mm.stl) and [right-hand sample](touch-fit-down-0.4mm.stl) move the entire cutout down 0.40 mm to Z = 22.10 mm. The wall above the bore increases from 0.65 to 1.05 mm. The bore ends 0.20 mm above the pocket floor. Center the glass carefully before sticking it down. Its lower edge sits just 0.225 mm above the housing bottom and its upper edge overlaps the lid by 1.475 mm. Dry-fit this version before bonding.
 
-Use the [left-hand USB and four-pin sample](touch-fit-left-4pin-down-0.4mm.stl) for the lowered left housing. This 63 × 14.5 mm section includes the recessed M4 lid post. Keep the USB port on your left when facing the glass. The existing left lid 037 and M4 × 16 screw still fit the CAD model.
+Use the [left-hand USB and four-pin sample](touch-fit-left-4pin-down-0.4mm.stl) for the lowered left housing. This 69 × 14.5 mm section includes the full M4 lid post. A curved rib connects its upper and lower sections around the USB recess. Keep the USB port on your left when facing the glass. The existing left lid 037 and M4 × 16 screw still fit the CAD model.
 
 The recess clears a modeled 11.3 mm long plug with an 8.6 mm square cross-section by 2.3 mm at the post and 3.2 mm at the screw tip. Check the actual plug, wire bend and printed post before bonding. The original-height housing lacks this recess.
 
