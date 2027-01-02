@@ -65,6 +65,7 @@ const char *accepted(uint8_t op) {
         case Calibrate: return "LEVEL ZEROED";
         case Mark: return "HOME SET";
         case ReturnHome: return "GOING HOME";
+        case ParkMount: return "PARKING";
         case TrackOn: return "TRACKING ON";
         case TrackOff: return "TRACKING OFF";
         case Halt: return "STOP SENT";
@@ -401,7 +402,7 @@ void drawSettings() {
     } else {
         label(120,28,"ABOUT");
 #ifdef OAE_PHONE
-        label(120,55,"PANEL 1.3.0");
+        label(120,55,"PANEL 1.3.2");
 #else
         label(120,55,"PANEL 1.1.0");
 #endif
@@ -444,6 +445,7 @@ uint8_t motorAction(Region area,bool eq) {
         case West: return eq?RaMinus:AzMinus;
         case East: return eq?RaPlus:AzPlus;
         case TrackingKey: return state.flags&Tracking?TrackOff:TrackOn;
+        case ParkKey: return ParkMount;
         case SetKey: return Mark;
         case GoKey: return ReturnHome;
         default: return Idle;
@@ -475,7 +477,9 @@ void drawMotor(bool eq) {
     caption(West,56,120,eq?"<RA":"<AZ",3);
     caption(East,184,120,eq?"RA>":"AZ>",3);
     if(eq) {
-        caption(TrackingKey,120,26,state.flags&Tracking?"STOP TRK":"START TRK");
+        caption(TrackingKey,98,19,"TRK");
+        caption(TrackingKey,87,33,state.flags&Tracking?"STOP":"START");
+        caption(ParkKey,151,26,"PARK");
         caption(SetKey,89,200,"SET"); caption(SetKey,89,216,"HOME");
         caption(GoKey,151,200,"GO"); caption(GoKey,151,216,"HOME");
     } else {
@@ -579,6 +583,12 @@ void drawGPS() {
     keyLabel(syncKey,"SYNC GPS",false,2);
 }
 
+uint32_t holdTime(uint8_t op) {
+    return jog(op)?200U:op==ParkMount?2000U:1000U;
+}
+const char *holdHint(uint8_t op) {
+    return op==ParkMount?"PARK  2 SEC":"HOLD 1 SEC";
+}
 void draw() {
     screen.fillScreen(0);
     if(page==TimePage || page==GpsPage || (!online && page==Level)) {
@@ -617,9 +627,9 @@ void draw() {
     if(holding || notice) {
         int y=motorPage(page)?70:120;
         screen.fillRoundRect(26,y-18,188,36,9,holding?edge:red);
-        label(120,y-2,holding?"HOLD 1 SEC":notice,2,holding?red:0);
+        label(120,y-2,holding?holdHint(control()):notice,2,holding?red:0);
         if(holding) {
-            int extent=min(168,int((millis()-started)*168/1000));
+            int extent=min(168,int((millis()-started)*168/holdTime(control())));
             screen.fillRect(36,y+9,168,5,0);
             screen.fillRect(36,y+9,extent,5,pressedColor);
         }
@@ -696,7 +706,7 @@ void input(uint32_t now) {
                     resetLevel(); dirty=true;
                 }
 #endif
-                if(online && !sent && control()!=Idle && !jog(control())) message("HOLD 1 SEC",now);
+                if(online && !sent && control()!=Idle && !jog(control())) message(holdHint(control()),now);
                 if(page==TimePage && online && hit(localClock)) {
                     prefs.twelveHour=!prefs.twelveHour;
                     savePrefs(now);
@@ -745,7 +755,7 @@ void input(uint32_t now) {
     // Simulated zero runs on release so swipes cannot calibrate the dial.
     if(op==Calibrate) return;
 #endif
-    if(op!=Idle && now-started>=(jog(op)?200U:1000U)) issue(op,now);
+    if(op!=Idle && now-started>=holdTime(op)) issue(op,now);
 }
 } // namespace
 

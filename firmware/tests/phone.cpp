@@ -2,6 +2,7 @@
 #define OAE_PHONE 1
 #include "../esp32/src/CivilTime.hpp"
 #include <cassert>
+#include <initializer_list>
 #include "../touch/src/PhoneControl.hpp"
 using namespace TouchLink;
 
@@ -46,14 +47,42 @@ int main() {
         for(int mode=0;mode<256;++mode) {
             f.mode=mode;
             auto op=Phone::action(f,status);
-            assert(op!=ParkMount);
+            assert((op==ParkMount)==(mode==36 && (flags&Referenced) && !(flags&(Moving|Remote))));
             if(mode==32+Halt) assert(op==Halt);
             else if(flags&(Moving|Remote)) assert(op==Idle);
-            else if(flags&Tracking) assert(op==Idle || op==TrackOff);
+            else if(flags&Tracking) assert(op==Idle || op==TrackOff || op==ParkMount);
             else if(op==ReturnHome) assert(flags&Referenced);
             else if(op==PhoneSync) assert(!(flags&Referenced));
         }
     }
+    static_assert(32+ParkMount==36,"Park command");
+    f.mode=36; status.flags=Referenced|Tracking;
+    status.token=f.challenge+25;
+    assert(Phone::action(f,status)==Idle);
+    status.token=f.challenge; status.ack=f.id;
+    assert(Phone::action(f,status)==Idle);
+    Phone::ParkReport report;
+    assert(report.update(status,1)==ParkUnknown);
+    for(auto phase:{NotParked,ParkingNow,ParkComplete}) {
+        for(int sats=-1;sats<255;sats++) {
+            auto word=withPark(withView(86399,sats),phase);
+            assert(viewCount(word)==(sats<0?255:sats));
+            assert((word&0x1ffff)==86399 && parkState(word)==phase);
+        }
+    }
+    status.flags=0; status.a=withPark(0,ParkComplete);
+    assert(report.update(status,1)==ParkComplete);
+    status.page=1; status.flags=Moving;
+    assert(report.update(status,3)==ParkUnknown);
+    status.page=0; status.a=withPark(0,ParkingNow);
+    assert(report.update(status,1)==ParkingNow);
+    status.page=1; status.token+=9;
+    assert(report.update(status,3)==ParkUnknown);
+    status.page=0; status.flags=0; status.a=withPark(0,ParkComplete);
+    assert(report.update(status,1)==ParkComplete);
+    status.page=1; ++status.ack;
+    assert(report.update(status,3)==ParkUnknown);
+    assert(parkState(withView(55,6))==ParkUnknown);
     PanelPrefs prefs;
     for(unsigned i=0;i<6;i++) {
         assert(Phone::change(prefs,64+i,0));

@@ -65,7 +65,10 @@ struct MountSim {
     void panelJog(StepperAxis axis,long steps,bool fast){coarse=fast;last=axis; delta=steps; moving=true; ++jogs;}
     void panelStop(){moving=tracking=false; ++stops;}
     void panelHome(){++homes;}
-    void park(){++parks;}
+    bool parking=false,complete=false;
+    bool isParking(){return parking;}
+    bool panelParkComplete(){return complete;}
+    void park(){++parks; tracking=false;}
     void setHome(bool){++marks;}
     void setLocalStartDate(int y,int m,int d){date={y,m,d};}
     void setLocalStartTime(DayTime t){clock=t;++syncCount;}
@@ -107,7 +110,8 @@ static int gpsInView(int32_t &age){age=0; return 3;}
 #include "../firmware/esp32/src/TouchController.hpp"
 
 void send(Action op,uint8_t id=1,uint8_t rate=0) {
-    reply={statusPacket.token,version,id,op,rate,0,0};
+    reply={}; reply.token=statusPacket.token; reply.tag=version;
+    reply.id=id; reply.action=op; reply.rate=rate;
     reply.crc=checksum(reply);
     now+=50;
     Panel::tick();
@@ -120,7 +124,8 @@ int main() {
         }
         assert(viewCount(ra)==255 && viewCount(withView(ra,-1))==255);
     }
-    Request sample={17,version,3,RaPlus,2,0,0};
+    Request sample={}; sample.token=17; sample.tag=version;
+    sample.id=3; sample.action=RaPlus; sample.rate=2;
     sample.crc=checksum(sample);
     auto prepared=PanelReply::prepare(sample,18,45,true);
     assert(valid(prepared) && prepared.token==18 && prepared.action==RaPlus && prepared.id==3 && prepared.rate==2);
@@ -226,7 +231,7 @@ int main() {
     for(int i=0;i<205;++i) send(AltPlus);
     assert(!mount.moving);
     Gate gate;
-    Request r={1,version,1,Idle,0,0,0};
+    Request r={}; r.token=1; r.tag=version; r.id=1; r.action=Idle;
     r.crc=checksum(r); gate.accept(r,1,0xffffff00u);
     r.action=RaPlus; r.crc=checksum(r);
     assert(gate.accept(r,1,0xfffffffeu));
@@ -255,5 +260,36 @@ int main() {
     now+=3000; send(Idle); send(Idle);
     assert(mount.syncCount==before);
     send(SyncGPS); assert(mount.syncCount==before+1);
+#ifdef OAE_PHONE
+    Panel::referenced=true;
+    mount.tracking=true;
+    Request park={};
+    park.id=park.phone.id=42;
+    park.phone.mode=36; park.action=ParkMount;
+    park.phone.challenge=Panel::token;
+    const int count=mount.parks;
+    assert(Panel::execute(park,false)==Busy); // desktop lock
+    Panel::desktopControl=false;
+    Panel::referenced=false;
+    assert(Panel::execute(park,false)==NeedHome);
+    Panel::referenced=true;
+    mount.moving=true;
+    assert(Panel::execute(park,false)==Busy);
+    mount.moving=false;
+    --park.phone.id;
+    assert(Panel::execute(park,false)==Invalid);
+    ++park.phone.id;
+    assert(mount.parks==count && Panel::execute(park,false)==Done);
+    assert(!mount.tracking && mount.parks==count+1);
+    auto phase=[](){
+        Status s;
+        do {s=Panel::telemetry();} while(s.page!=0);
+        return parkState(s.a);
+    };
+    mount.parking=true; assert(phase()==ParkingNow);
+    mount.parking=false; assert(phase()==NotParked);
+    mount.complete=true; assert(phase()==ParkComplete);
+    mount.tracking=true; assert(phase()==NotParked);
+#endif
     puts("Touch controller tests passed");
 }

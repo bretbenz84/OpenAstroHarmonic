@@ -2150,6 +2150,11 @@ String MeadeCommandProcessor::handleMeadeQuit(String inCmd)
     // :Qq# command does not stop motors, but quits Control mode
     if (inCmd.length() == 0)
     {
+#ifdef OAE_TOUCH
+        // Cancel both park stages before decelerating, just like panel STOP.
+        if (_mount->isParking()) _mount->panelStop();
+        else
+#endif
         _mount->stopSlewing(ALL_DIRECTIONS | TRACKING);
         _mount->stopSlewing(AZIMUTH_STEPS);
         _mount->stopSlewing(ALTITUDE_STEPS);

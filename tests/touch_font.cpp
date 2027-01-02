@@ -1,5 +1,8 @@
 #include "../firmware/touch/src/PanelFont.hpp"
 #include <cassert>
+#include "../firmware/touch/src/Layout.hpp"
+#include <cstring>
+#include <cstdio>
 #include <initializer_list>
 
 int main() {
@@ -22,6 +25,20 @@ int main() {
         assert(width(s,PanelFont::Coordinate)>0 && width(s,PanelFont::Coordinate)<=98);
     }
     static uint16_t pixels[240*240];
+    auto key=[&](int x,int y,const char *text,Layout::Region keyRegion) {
+        memset(pixels,0,sizeof pixels);
+        assert(PanelFont::draw(pixels,x,y,text,2,0xf800));
+        for(int i=0;i<240*240;i++) if(pixels[i] && Layout::region(i%240,i/240,true)!=keyRegion) {
+            printf("Outside %s at %d,%d\n",text,i%240,i/240);
+            fflush(stdout);
+            assert(false);
+        }
+    };
+    key(98,19,"TRK",Layout::TrackingKey);
+    key(87,33,"START",Layout::TrackingKey);
+    key(87,33,"STOP",Layout::TrackingKey);
+    key(151,26,"PARK",Layout::ParkKey);
+    memset(pixels,0,sizeof pixels);
     assert(PanelFont::draw(pixels,120,120,"STOP",2,0xf800));
     bool edge=false, solid=false;
     for(auto pixel:pixels) {

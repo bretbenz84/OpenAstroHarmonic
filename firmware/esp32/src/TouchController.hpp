@@ -63,7 +63,9 @@ static uint8_t execute(const Request &r,bool repeat,bool automatic=false) {
     if(r.phone.mode>=32) {
         if(r.phone.mode!=32+r.action || r.phone.id!=r.id || token-r.phone.challenge>24) return Invalid;
         if(desktopControl || (r.action==SyncGPS && referenced)) return Busy;
-        if(mount.isSlewingTRK() && r.action!=TrackOff) return StopTracking;
+        if(r.action==ParkMount && (mount.isAxisRunning(RA_STEPS) ||
+           mount.isAxisRunning(DEC_STEPS) || mount.isParking())) return Busy;
+        if(mount.isSlewingTRK() && r.action!=TrackOff && r.action!=ParkMount) return StopTracking;
     }
 #endif
     if(remote() && !(automatic && r.action==SyncGPS && !desktopControl)) return Busy;
@@ -182,6 +184,11 @@ static Status telemetry() {
         int32_t age;
         const int count=gpsInView(age);
         s.a=withView(mount.currentRA().getTotalSeconds(),(s.flags&Receiver)?count:-1);
+#ifdef OAE_PHONE
+        const auto park=mount.isParking()?ParkingNow:
+            (mount.panelParkComplete() && !(s.flags&(Moving|Tracking)))?ParkComplete:NotParked;
+        s.a=withPark(s.a,park);
+#endif
         s.b=lroundf((90-fabsf(mount.currentDEC().getTotalDegrees()))*(inNorthernHemisphere?3600:-3600));
     } else if(s.page==1 && (s.flags&Fix)) {
         auto site=gps.location; // Preserve TinyGPS++ isUpdated for desktop sync.

@@ -1955,6 +1955,9 @@ void Mount::setAZALTHome()
 /////////////////////////////////
 void Mount::park()
 {
+#ifdef OAE_TOUCH
+    _parkComplete=false;
+#endif
     stopGuiding();
     stopSlewing(ALL_DIRECTIONS | TRACKING);
     waitUntilStopped(ALL_DIRECTIONS);
@@ -3104,6 +3107,9 @@ void Mount::loop()
         raStillRunning = true;
     }
 
+#ifdef OAE_TOUCH
+    if (_mountStatus!=STATUS_PARKED || raStillRunning || decStillRunning) _parkComplete=false;
+#endif
     if (raStillRunning || decStillRunning)
     {
         displayStepperPositionThrottled();
@@ -3250,6 +3256,10 @@ void Mount::loop()
                     {
                         LOG(DEBUG_MOUNT | DEBUG_STEPPERS, "[MOUNT]: Loop:   Already at Parking pos, so done.");
                         _mountStatus = STATUS_PARKED;
+#ifdef OAE_TOUCH
+                        _slewingToPark = false;
+                        _parkComplete = true;
+#endif
                     }
                 }
                 else
@@ -3271,6 +3281,10 @@ void Mount::loop()
             {
                 LOG(DEBUG_MOUNT | DEBUG_STEPPERS, "[MOUNT]: Loop:   Arrived at park position...");
                 _mountStatus   = STATUS_PARKED;
+#ifdef OAE_TOUCH
+                _parkComplete = _stepperRA->currentPosition()==-getHomingOffset(RA_STEPS)
+                             && _stepperDEC->currentPosition()==-getHomingOffset(DEC_STEPS);
+#endif
                 _slewingToPark = false;
             }
 #ifdef OAE_TOUCH
@@ -3305,6 +3319,10 @@ void Mount::loop()
 #endif
 
     _stepperWasRunning = raStillRunning || decStillRunning;
+#ifdef OAE_TOUCH
+    // A short offset leg can finish between calls to loop().
+    if (_slewingToPark && isParking()) _stepperWasRunning=true;
+#endif
 #if INFO_DISPLAY_TYPE != INFO_DISPLAY_TYPE_NONE
     updateInfoDisplay();
 #endif
@@ -3459,6 +3477,9 @@ void Mount::getDecLimitPositions(float &lowerLimit, float &upperLimit)
 /////////////////////////////////
 void Mount::setHome(bool clearZeroPos)
 {
+#ifdef OAE_TOUCH
+    _parkComplete=false;
+#endif
     LOG(DEBUG_MOUNT, "[MOUNT]: setHome() called. Stopping steppers");
     bool wasTracking = isSlewingTRK();
     stopSlewing(ALL_DIRECTIONS);

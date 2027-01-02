@@ -11,6 +11,7 @@ inline uint8_t action(const PhoneData &f,const Status &s) {
     if(f.mode==32+Halt) return Halt;
     if(s.flags&(Moving|Remote)) return Idle;
     if(f.mode==32+TrackOff) return (s.flags&Tracking)?TrackOff:Idle;
+    if(f.mode==32+ParkMount) return (s.flags&Referenced)?ParkMount:Idle;
     if(s.flags&Tracking) return Idle;
     switch(f.mode) {
         case 32+Mark: return Mark;
@@ -21,6 +22,20 @@ inline uint8_t action(const PhoneData &f,const Status &s) {
         default: return f.mode>=32+RaMinus && f.mode<=32+AzPlus ? f.mode-32 : Idle;
     }
 }
+struct ParkReport {
+    ParkState value=ParkUnknown;
+    uint32_t token=0;
+    uint8_t ack=0;
+    ParkState update(const Status &s,uint8_t pages) {
+        if(!(pages&1) || ack!=s.ack) value=ParkUnknown;
+        ack=s.ack;
+        if(s.page==0) { value=parkState(s.a); token=s.token; }
+        if(s.token-token>8) value=ParkUnknown;
+        // Never carry an earlier completion through motion or a fresh park.
+        if(value==ParkComplete && (s.flags&(Moving|Tracking))) value=ParkUnknown;
+        return value;
+    }
+};
 inline bool change(PanelPrefs &p,uint8_t mode,int32_t value) {
     if(mode<64 || mode>69 || value<0) return false;
     const uint8_t count[]={3,4,3,3,2,2};

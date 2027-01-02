@@ -46,14 +46,14 @@ constexpr int displayHour(int hour,bool twelveHour) {
 }
 constexpr const char *satUnit(int count) { return count==1?"SAT":"SATS"; }
 
-enum Region {Outside,Center,North,South,West,East,TrackingKey,SetKey,GoKey};
+enum Region {Outside,Center,North,South,West,East,TrackingKey,ParkKey,SetKey,GoKey};
 // The outer rim follows the glass. Reserve the two side strips for navigation.
 // The four wedges share a neutral gap around STOP and along the diagonals.
 inline Region region(int x,int y,bool eq) {
     int dx=x-120,dy=y-120;
     int r2=dx*dx+dy*dy;
     if(r2>116*116) return Outside;
-    if(eq && y<=41) return TrackingKey;
+    if(eq && y<=41) return dx< -2?TrackingKey:dx>2?ParkKey:Outside;
     if(eq && y>=190) return dx< -2?SetKey:dx>2?GoKey:Outside;
     if(eq && (y<46 || y>185)) return Outside;
     int ax=dx<0?-dx:dx,ay=dy<0?-dy:dy;

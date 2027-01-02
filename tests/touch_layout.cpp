@@ -53,13 +53,15 @@ int main() {
         assert(area[West]==area[East] && area[West]>54*36);
         assert(area[SetKey]==area[GoKey]);
         if(eq) {
-            assert(area[TrackingKey]>108*28 && area[SetKey]>68*32);
-            assert(region(120,41,true)==TrackingKey);
+            assert(area[TrackingKey]>50*28 && area[TrackingKey]==area[ParkKey] && area[SetKey]>68*32);
+            assert(region(87,32,true)==TrackingKey && region(151,26,true)==ParkKey);
+            for(int y=0;y<=41;y++)
+                for(int x=118;x<=122;x++) assert(region(x,y,true)==Outside);
             for(int y=42;y<46;++y) assert(region(120,y,true)==Outside);
             for(int y=46;y<=55;++y)
                 for(int x=60;x<=180;++x) assert(region(x,y,true)==North);
         }
-        else assert(!area[TrackingKey] && !area[SetKey]);
+        else assert(!area[TrackingKey] && !area[ParkKey] && !area[SetKey]);
         printf("%s up %d down %d sides %d stop %d home %d\n",eq?"RA":"AZ",area[North],area[South],area[West],area[Center],area[SetKey]);
     }
 }

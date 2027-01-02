@@ -47,9 +47,20 @@ inline int32_t withView(int32_t ra,int count) {
     if(ra<0 || ra>=86400 || count<0 || count>=255) return ra;
     return int32_t(0x56000000U | (uint32_t(count)<<17) | uint32_t(ra));
 }
+// B4 page 0 leaves 7 tag bits above RA and satellite count. Legacy
+// 0x56 means no park telemetry. A count of 255 means no fresh GSV.
+enum ParkState : uint8_t { ParkUnknown=0, NotParked=1, ParkingNow=2, ParkComplete=3 };
+inline ParkState parkState(int32_t word) {
+    const uint32_t tag=uint32_t(word)>>25;
+    return tag>=44 && tag<=46 ? ParkState(tag-43) : ParkUnknown;
+}
 inline uint8_t viewCount(int32_t word) {
     uint32_t v=uint32_t(word);
-    return (v&0xfe000000U)==0x56000000U ? uint8_t(v>>17) : 255;
+    return (v>>25)==43 || parkState(word)!=ParkUnknown ? uint8_t(v>>17) : 255;
+}
+inline int32_t withPark(int32_t word,ParkState state) {
+    return int32_t(((43U+state)<<25) | (uint32_t(viewCount(word))<<17) |
+                   (uint32_t(word)&0x1ffffU));
 }
 // Page 1 with Fix uses signed 1e-5 degrees. Without Fix, send the
 // saved hundredths, biasing latitude so legacy (0,0) means no site.

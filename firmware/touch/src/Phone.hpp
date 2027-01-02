@@ -59,11 +59,13 @@ struct __attribute__((packed)) Report {
     uint32_t options;
     char versionText[8];
     int8_t sign;
-    uint8_t prefAck,prefResult,reserved;
+    uint8_t prefAck,prefResult,park;
 };
 static_assert(sizeof(Report)==64,"BLE status");
 
+static_assert(offsetof(Report,park)==63,"BLE park byte");
 static Report r={};
+static ParkReport parkReport;
 static void details(const Status &s,int32_t values[4][2],uint8_t pages,const PanelPrefs &prefs) {
     if(s.page==1) {
         Site site;
@@ -73,6 +75,7 @@ static void details(const Status &s,int32_t values[4][2],uint8_t pages,const Pan
         r.lon=site.lon;
     }
     r.pages=pages;
+    r.park=parkReport.update(s,pages);
     r.year=s.year;
     r.inView=viewCount(values[0][0]);
     r.ra=values[0][0]&0x1ffff;
