@@ -93,7 +93,17 @@ int main() {
     assert(prefs.pack()==0x564b6800U && prefs.metric && prefs.radius==4826);
     assert(Phone::change(prefs,67,1) && prefs.radiusWord()==0x92da);
     for(int n:{-1,0,32768,65536}) assert(!Phone::change(prefs,70,n));
-    assert(!Phone::change(prefs,71,1));
+    const auto metricPrefs=prefs.pack();
+    assert(Phone::change(prefs,71,0) && !prefs.metric);
+    assert((prefs.pack()^metricPrefs)==(1U<<25));
+    assert(Phone::change(prefs,71,1) && prefs.pack()==metricPrefs);
+    for(int n:{-1,2,256,65536}) assert(!Phone::change(prefs,71,n));
+    assert(prefs.pack()==metricPrefs && !Phone::change(prefs,72,0));
+    f.mode=71; f.id=1; status.ack=0; status.token=f.challenge;
+    for(int flags=0;flags<256;flags++) {
+        status.flags=flags;
+        assert(Phone::action(f,status)==Idle);
+    }
     f.mode=70; f.id=1; status.ack=0; status.flags=0; status.token=f.challenge;
     assert(Phone::action(f,status)==Idle);
     f.mode=Halt+10;

@@ -117,6 +117,9 @@ Settings are stored on the touchscreen in ESP32 nonvolatile storage. Changes app
 | Mount | Slew speed | Slow, Medium, Fast | Fast |
 | Mount | Sleep while tracking | 30 seconds, Off | 30 seconds |
 | Mount | Tripod radius | Inches or millimeters | 19 in |
+| Mount | Units | Metric or Imperial | Imperial |
+
+Tap **Settings → Mount → Units** to switch the radius and leveling corrections between millimeters and inches. The screen saves the choice without changing the physical radius. On Bluetooth panel 1.3.4 or later, OpenAstro Control 0.3.16 or later matches these units to the iPhone once per connection. A manual change lasts until the next phone connection. Standalone screens retain the manual choice.
 
 Measure horizontally from the tripod center to one foot. In **Settings → Mount → Tripod radius**, use the large or small steps to adjust the value. TO MM and TO IN convert the same length. SAVE stores the radius and unit on the screen. CANCEL discards edits. Only the displayed leg correction changes. Motor calibration, tilt angles and tracking are unaffected. Existing settings upgrade with a 19-inch default.
 
@@ -172,6 +175,8 @@ BLE v2 uses the same service with an extended report. Use app 0.3.1 or newer and
 ### Bluetooth tripod radius
 
 When the top six bits of the 32-bit options word at status offset 48 are 0x15, bits 10–25 contain a 16-bit radius field. Bits 0–14 of that field encode 1–32767 tenths of a millimeter. Bit 15 selects millimeters when set, inches otherwise. The six existing settings retain bits 0–9 of the options word. For a write, use preference mode 70 with this field little-endian at bytes 6–7 and zero all remaining payload bytes. Check the preference acknowledgement and result at 61–62 and read back the setting. This stays on the screen and requires no mount update.
+
+Bit 7 of status byte 23 advertises unit-only writes. The lower four bits still indicate received telemetry pages. When supported, preference mode 71 takes 0 (Imperial) or 1 (Metric) at byte 6 with remaining payload bytes zero. It changes only the unit flag, preserves the stored radius and leaves the backlight and tracking state alone. Use the same preference acknowledgement as mode 70. Skip automatic writes if the flag already matches or the capability is absent.
 
 ## Bluetooth Park for app developers
 

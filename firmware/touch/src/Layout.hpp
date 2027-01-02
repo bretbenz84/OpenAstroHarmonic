@@ -18,7 +18,8 @@ constexpr Key displayRows[]={{120,55,160,34},{120,93,172,34},
 constexpr Key phoneMenuKeys[]={{120,59,148,34},{120,99,164,34},
                                {120,139,164,34},{120,179,148,34}};
 constexpr Key pairKey{120,150,160,40};
-constexpr Key rateKey{120,64,160,38},trackingKey{120,108,170,38},radiusKey{120,152,166,38};
+constexpr Key rateKey=displayRows[0],trackingKey=displayRows[1],
+              radiusKey=displayRows[2],unitsKey=displayRows[3];
 constexpr Key radiusSteps[]={{76,94,80,36},{164,94,80,36},{76,135,80,36},{164,135,80,36}};
 constexpr Key unitKey{77,176,72,34},saveKey{163,176,72,34},cancelKey{120,212,84,28};
 constexpr Key backKey{120,206,102,30};

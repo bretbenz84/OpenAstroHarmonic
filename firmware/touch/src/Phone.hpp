@@ -74,7 +74,7 @@ static void details(const Status &s,int32_t values[4][2],uint8_t pages,const Pan
         r.lat=site.lat;
         r.lon=site.lon;
     }
-    r.pages=pages;
+    r.pages=pages | unitsCapability;
     r.park=parkReport.update(s,pages);
     r.year=s.year;
     r.inView=viewCount(values[0][0]);

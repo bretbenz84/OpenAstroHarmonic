@@ -4,6 +4,7 @@
 
 namespace Phone {
 using namespace TouchLink;
+constexpr uint8_t unitsMode=71, unitsCapability=0x80;
 // Keep BLE opcodes separate from the I2C action enum. Only expose panel keys.
 inline uint8_t action(const PhoneData &f,const Status &s) {
     if(f.id==s.ack || s.token-f.challenge>24) return Idle;
@@ -37,6 +38,11 @@ struct ParkReport {
     }
 };
 inline bool change(PanelPrefs &p,uint8_t mode,int32_t value) {
+    if(mode==unitsMode) {
+        if(value!=0 && value!=1) return false;
+        p.metric=value==1;
+        return true;
+    }
     if(mode==70) return p.setRadius(value);
     if(mode<64 || mode>69 || value<0) return false;
     const uint8_t count[]={3,4,3,3,2,2};

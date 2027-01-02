@@ -356,6 +356,7 @@ void settingsTap(uint32_t now) {
             }
             if(hit(rateKey)) prefs.rate=(prefs.rate+1)%3;
             else if(hit(trackingKey)) prefs.trackingSleep=!prefs.trackingSleep;
+            else if(hit(unitsKey)) prefs.metric=!prefs.metric;
             else return;
         } else return;
         savePrefs(now);
@@ -428,18 +429,19 @@ void drawSettings() {
         return;
     } else if(menu==MountMenu) {
         static const char *const speedNames[]={"SLOW","MEDIUM","FAST"};
-        label(120,31,"MOUNT");
+        label(120,22,"MOUNT");
         char distance[20];
         snprintf(distance,sizeof distance,prefs.metric?"%.1f mm":"%.2f in",prefs.length());
         option(radiusKey,"TRIPOD RADIUS",distance);
+        option(unitsKey,"UNITS",prefs.metric?"METRIC":"IMPERIAL");
         option(rateKey,"SLEW SPEED",speedNames[prefs.rate]);
         option(trackingKey,"SLEEP WHILE TRACKING",prefs.trackingSleep?"30 SEC":"OFF");
     } else {
         label(120,28,"ABOUT");
 #ifdef OAE_PHONE
-        label(120,55,"PANEL 1.3.3");
+        label(120,55,"PANEL 1.3.4");
 #else
-        label(120,55,"PANEL 1.1.1");
+        label(120,55,"PANEL 1.1.2");
 #endif
         char info[28];
 #ifdef OAE_TOUCH_DEMO
@@ -872,16 +874,23 @@ void loop() {
             phoneRequest=next;
             sequence=next.id;
             lastInput=now;
-        } else if(!down && command==Idle && next.mode>=64 && next.mode<=70) {
+        } else if(!down && command==Idle && next.mode>=64 && next.mode<=Phone::unitsMode) {
             PanelPrefs changed=prefs;
-            bool ok=Phone::change(changed,next.mode,next.latitude) && storageReady &&
-                storage.putUInt("options",changed.pack())==sizeof(uint32_t);
+            const bool unitsOnly=next.mode==Phone::unitsMode;
+            bool ok=Phone::change(changed,next.mode,next.latitude) &&
+                ((unitsOnly && changed.metric==prefs.metric) ||
+                 (storageReady && storage.putUInt("options",changed.pack())==sizeof(uint32_t)));
             if(ok) {
                 prefs=changed;
-                if(next.mode==70 && menu==RadiusMenu) menu=MountMenu;
-                lastInput=now;
-                powerState=PanelPrefs::Awake;
-                backlight(levels[prefs.brightness]);
+                if(unitsOnly) {
+                    // Preserve edits and keep a sleeping screen dark during reconnect.
+                    if(menu==RadiusMenu) radiusDraft.metric=prefs.metric;
+                } else {
+                    if(next.mode==70 && menu==RadiusMenu) menu=MountMenu;
+                    lastInput=now;
+                    powerState=PanelPrefs::Awake;
+                    backlight(levels[prefs.brightness]);
+                }
                 dirty=true;
             }
             Phone::r.prefAck=next.id;
