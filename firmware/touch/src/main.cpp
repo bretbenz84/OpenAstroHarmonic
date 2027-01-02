@@ -14,6 +14,8 @@
 #include "TouchLink.hpp"
 #include "PanelPrefs.hpp"
 #include "PanelFont.hpp"
+#include "PanelText.hpp"
+#include "LanguageFont.hpp"
 #include <Preferences.h>
 #include "TouchPad.hpp"
 #include "Orientation.hpp"
@@ -49,6 +51,8 @@ Site panelSite;
 bool online=false, dirty=true, blocked=true, down=false, sent=false, dragged=false;
 uint8_t page=0, sequence=0, command=Idle;
 PanelPrefs prefs;
+uint8_t language=0,languagePage=0;
+const char *tr(const char *key) { return PanelText::lookup(key,language); }
 Preferences storage;
 bool storageReady=false;
 PanelPrefs::Power powerState=PanelPrefs::Awake;
@@ -77,7 +81,7 @@ int originX=0,originY=0,heldLeg=-1;
 const char *notice=nullptr;
 constexpr uint16_t red=0xf800, soft=0xa000, edge=0x6000, fill=0x2800;
 constexpr uint8_t levels[]={12,60,170};
-const char *titles[]={"TIME","GPS","LEVEL","RA / DEC","ADJUSTMENT","SETTINGS"};
+const char *titles[]={"TIME","GPS","LEVEL","RA / DEC","ALT / AZ","SETTINGS"};
 
 #ifndef OAE_TOUCH_DEMO
 // Wire callbacks run on a different task. Never draw or operate motors here.
@@ -183,7 +187,13 @@ void backlight(int duty) {
     ledcWrite(0,duty);
 #endif
 }
-void label(int x,int y,const char *text,int size=2,uint16_t color=red) {
+void label(int x,int y,const char *text,int size=2,uint16_t color=red,int limit=172) {
+    if(language && size!=3 && size!=5) {
+        const char *translated=tr(text);
+        if(translated!=text || uint8_t(*text)>=128 || strpbrk(text," ")!=nullptr) {
+            if(LanguageFont::draw(screen.getBuffer(),x,y,translated,language,size==1,limit,color)) return;
+        }
+    }
     if(size>1 && PanelFont::draw(screen.getBuffer(),x,y,text,size,color)) return;
     screen.setTextSize(size); screen.setTextColor(color);
     screen.setCursor(x-int(strlen(text))*3*size+size/2,y-4*size+1);
@@ -263,7 +273,7 @@ void drawLevel() {
     // Move text out of the bubble's path near the vertical axis.
     int top=abs(bubbleX-120)<42 && bubbleY<51 ? 62 : 28;
     int tenths=tiltReading.add(mag);
-    char text[24];
+    char text[48];
     snprintf(text,sizeof(text),"%d.%d",tenths/10,tenths%10);
     int size=tenths<1000?2:1;
     screen.fillRect(89,top-12,62,24,0);
@@ -277,16 +287,16 @@ void drawLevel() {
     if(heldLeg>=0) screen.fillRect(71,line+9,98,29,0);
     else screen.fillRect(90,line+9,60,24,0);
     if(heldLeg>=0) {
-        snprintf(text,sizeof(text),"%s %c",cue.correction>0?"RAISE":"LOWER","NWE"[heldLeg]);
-        label(120,line,text);
+        snprintf(text,sizeof(text),"%s %c",tr(cue.correction>0?"RAISE":"LOWER"),"NWE"[heldLeg]);
+        label(120,line,text,2,red,96);
         if(mag>500) strcpy(text,"COARSE");
         else snprintf(text,sizeof(text),prefs.metric?"%.1f mm":"%.2f in",prefs.lift(cue.correction));
-        label(120,line+21,text,PanelFont::Coordinate);
+        label(120,line+21,text,PanelFont::Coordinate,red,96);
         int bar=min(26,int(26.f*sqrtf(fabsf(float(cue.correction))/450000.f)));
         screen.fillRect(94,line+33,52,4,grid);
         screen.fillRect(120-bar,line+33,2*bar,4,ink);
     } else {
-        label(120,line,mag<=10?"PERFECT":"LEVEL");
+        label(120,line,mag<=10?"PERFECT":"LEVEL",2,red,96);
         screen.fillRect(100,line+14,40,3,ink);
     }
 }
@@ -304,7 +314,7 @@ void keyLabel(Key k,const char *text,bool active=false,int size=1) {
     bool pressed=showPress && hit(k);
     screen.fillRoundRect(k.x-k.w/2,k.y-k.h/2,k.w,k.h,8,pressed?pressedColor:active?red:fill);
     screen.drawRoundRect(k.x-k.w/2,k.y-k.h/2,k.w,k.h,8,active?red:soft);
-    label(k.x,k.y,text,size,(pressed||active)?0:red);
+    label(k.x,k.y,text,size,(pressed||active)?0:red,k.w-8);
 }
 Menu menu=MainMenu;
 PanelPrefs radiusDraft;
@@ -313,16 +323,43 @@ void savePrefs(uint32_t now) {
         message("NOT SAVED",now);
     dirty=true;
 }
+bool saveLanguage(int32_t id) {
+    if(!PanelText::validLanguage(id)) return false;
+    if(id==language) return true;
+    if(!storageReady || storage.putUChar("language",uint8_t(id))!=1) return false;
+    language=uint8_t(id);
+#ifdef OAE_PHONE
+    Phone::setLanguage(language);
+#endif
+    dirty=true;
+    return true;
+}
 void settingsTap(uint32_t now) {
     if(menu==MainMenu) {
 #ifdef OAE_PHONE
-        const Menu items[]={DisplayMenu,MountMenu,BluetoothMenu,AboutMenu};
-        for(int i=0;i<4;++i) if(hit(phoneMenuKeys[i])) menu=items[i];
+        const Menu items[]={DisplayMenu,MountMenu,BluetoothMenu,LanguageMenu,AboutMenu};
+        for(int i=0;i<5;++i) if(hit(settingsRows[i])) menu=items[i];
+#else
+        const Menu items[]={DisplayMenu,MountMenu,LanguageMenu,AboutMenu};
+        for(int i=0;i<4;++i) if(hit(standaloneRows[i])) menu=items[i];
+#endif
+        if(menu==LanguageMenu) languagePage=language/4;
+#ifdef OAE_PHONE
     } else if(menu==BluetoothMenu && hit(pairKey)) {
         if(online && !Phone::connected()) Phone::setPairing(!Phone::panelPairingOpen());
-#else
-        for(int i=0;i<3;++i) if(hit(menuKeys[i])) menu=Menu(i+1);
 #endif
+    } else if(menu==LanguageMenu) {
+        constexpr unsigned pages=(PanelText::count+3)/4;
+        if(hit(languagePrev)) languagePage=(languagePage+pages-1)%pages;
+        else if(hit(languageNext)) languagePage=(languagePage+1)%pages;
+        else if(hit(languageBack)) menu=MainMenu;
+        else for(int i=0;i<4;++i) {
+            int id=4*languagePage+i;
+            if(hit(displayRows[i]) && PanelText::validLanguage(id)) {
+                if(saveLanguage(id)) menu=MainMenu;
+                else message("NOT SAVED",now);
+            }
+        }
     } else if(menu==RadiusMenu) {
         const int steps[]={-10,10,-1,1};
         for(int i=0;i<4;++i) if(hit(radiusSteps[i])) {
@@ -370,32 +407,59 @@ void option(Key k,const char *title,const char *value) {
     screen.fillRoundRect(k.x-k.w/2,k.y-k.h/2,k.w,k.h,8,pressed?pressedColor:fill);
     screen.drawRoundRect(k.x-k.w/2,k.y-k.h/2,k.w,k.h,8,soft);
     int gap=k.h>40?12:9;
-    label(k.x,k.y-gap,title,1,pressed?0:red);
-    label(k.x,k.y+5,value,2,pressed?0:red);
+    label(k.x,k.y-gap,title,1,pressed?0:red,k.w-6);
+    label(k.x,k.y+5,value,2,pressed?0:red,k.w-6);
 }
 void drawSettings() {
     screen.drawCircle(120,120,118,edge);
     if(menu==MainMenu) {
-        label(120,29,"SETTINGS");
+        label(120,21,"SETTINGS",2,red,116);
 #ifdef OAE_PHONE
-        const char *names[]={"DISPLAY","MOUNT","BLUETOOTH","ABOUT"};
-        for(int i=0;i<4;++i) keyLabel(phoneMenuKeys[i],names[i],false,2);
+        const char *names[]={"DISPLAY","MOUNT","BLUETOOTH","LANGUAGE","ABOUT"};
+        const Key *rows=settingsRows;
+        constexpr int globeRow=3;
 #else
-        keyLabel(menuKeys[0],"DISPLAY",false,2);
-        keyLabel(menuKeys[1],"MOUNT",false,2);
-        keyLabel(menuKeys[2],"ABOUT",false,2);
+        const char *names[]={"DISPLAY","MOUNT","LANGUAGE","ABOUT"};
+        const Key *rows=standaloneRows;
+        constexpr int globeRow=2;
 #endif
+        for(unsigned i=0;i<sizeof(names)/sizeof(names[0]);++i) keyLabel(rows[i],names[i],false,2);
+        const Key &k=rows[globeRow];
+        int x=k.x-k.w/2+15;
+        uint16_t color=showPress && hit(k)?0:red;
+        screen.drawCircle(x,k.y,8,color);
+        screen.drawFastHLine(x-8,k.y,17,color);
+        for(int y=-7;y<=7;++y) {
+            int dx=3-y*y/18;
+            screen.drawPixel(x-dx,k.y+y,color);
+            screen.drawPixel(x+dx,k.y+y,color);
+        }
+        return;
+    }
+    if(menu==LanguageMenu) {
+        label(120,22,"LANGUAGE",2,red,116);
+        for(int i=0;i<4;++i) {
+            unsigned id=languagePage*4+i;
+            if(id>=PanelText::count) break;
+            Key k=displayRows[i];
+            keyLabel(k,"",id==language);
+            LanguageFont::draw(screen.getBuffer(),k.x,k.y,PanelText::names[id],id,false,k.w-8,
+                               id==language || (showPress && hit(k))?0:red);
+        }
+        keyLabel(languagePrev,"<",false,2);
+        keyLabel(languageNext,">",false,2);
+        keyLabel(languageBack,"BACK");
         return;
     }
     if(menu==DisplayMenu) {
         static const char *const lightNames[]={"LOW","MEDIUM","HIGH"};
-        static const char *const dimNames[]={"30 SEC","60 SEC","5 MIN","OFF"};
-        static const char *const sleepNames[]={"5 MIN","15 MIN","NEVER"};
-        label(120,22,"DISPLAY");
+        static const char *const dimNames[]={"30 s","60 s","5 min","OFF"};
+        static const char *const sleepNames[]={"5 min","15 min","NEVER"};
+        label(120,22,"DISPLAY",2,red,116);
         option(displayRows[0],"BRIGHTNESS",lightNames[prefs.brightness]);
         option(displayRows[1],"AUTO DIM",dimNames[prefs.dim]);
         option(displayRows[2],"SCREEN SLEEP",sleepNames[prefs.sleep]);
-        option(displayRows[3],"CLOCK FORMAT",prefs.twelveHour?"12 HOUR":"24 HOUR");
+        option(displayRows[3],"CLOCK FORMAT",prefs.twelveHour?"12 h":"24 h");
 #ifdef OAE_PHONE
     } else if(menu==BluetoothMenu) {
         label(120,32,"BLUETOOTH");
@@ -404,13 +468,13 @@ void drawSettings() {
         if(pairing) {
             unsigned left=Phone::remaining();
             char timer[16];
-            snprintf(timer,sizeof timer,"%u:%02u LEFT",left/60,left%60);
+            snprintf(timer,sizeof timer,language?"%u:%02u":"%u:%02u LEFT",left/60,left%60);
             label(120,182,timer,1);
         }
         label(120,88,!online?"OFFLINE":paired?"CONNECTED":pairing?"PAIRING":"READY");
-        char info[28];
+        char info[64];
         if(pairing) snprintf(info,sizeof info,"PIN %06lu",(unsigned long)Phone::pin);
-        else snprintf(info,sizeof info,"SAVED PHONES  %d",Phone::bonds);
+        else snprintf(info,sizeof info,"%s  %d",tr("SAVED PHONES"),Phone::bonds);
         label(120,113,info,pairing?2:1);
         if(online && !paired) keyLabel(pairKey,pairing?"CANCEL":"PAIR PHONE",false,2);
         else label(120,150,paired?"SECURE LINK":"CHECK MOUNT",1);
@@ -418,7 +482,7 @@ void drawSettings() {
     } else if(menu==RadiusMenu) {
         char distance[20];
         snprintf(distance,sizeof distance,radiusDraft.metric?"%.1f mm":"%.2f in",radiusDraft.length());
-        label(120,28,"TRIPOD RADIUS");
+        label(120,28,"TRIPOD RADIUS",2,red,132);
         label(120,55,distance,2);
         const char *inches[]={"-1","+1","-0.1","+0.1"};
         const char *mm[]={"-10","+10","-1","+1"};
@@ -429,35 +493,37 @@ void drawSettings() {
         return;
     } else if(menu==MountMenu) {
         static const char *const speedNames[]={"SLOW","MEDIUM","FAST"};
-        label(120,22,"MOUNT");
+        label(120,22,"MOUNT",2,red,116);
         char distance[20];
         snprintf(distance,sizeof distance,prefs.metric?"%.1f mm":"%.2f in",prefs.length());
         option(radiusKey,"TRIPOD RADIUS",distance);
         option(unitsKey,"UNITS",prefs.metric?"METRIC":"IMPERIAL");
         option(rateKey,"SLEW SPEED",speedNames[prefs.rate]);
-        option(trackingKey,"SLEEP WHILE TRACKING",prefs.trackingSleep?"30 SEC":"OFF");
+        option(trackingKey,"SLEEP WHILE TRACKING",prefs.trackingSleep?"30 s":"OFF");
     } else {
         label(120,28,"ABOUT");
 #ifdef OAE_PHONE
-        label(120,55,"PANEL 1.3.4");
+        label(120,55,"LCD 1.4.0");
 #else
-        label(120,55,"PANEL 1.1.2");
+        label(120,55,"LCD 1.2.0");
 #endif
-        char info[28];
+        char info[64];
 #ifdef OAE_TOUCH_DEMO
         label(120,80,"SIMULATOR");
-        label(120,102,"USB DEMO / NO MOUNT",1);
+        label(120,102,"NO MOUNT",1);
 #else
         char versionText[9]={};
         if(online && (seenPages&8)) memcpy(versionText,values[3],8);
-        snprintf(info,sizeof info,"MOUNT %s",versionText[0]?versionText:"--");
+        snprintf(info,sizeof info,"%s %s",tr("MOUNT"),versionText[0]?versionText:"--");
         label(120,80,info);
-        label(120,102,online?"I2C CONNECTED":"I2C OFFLINE",1);
+        snprintf(info,sizeof info,"I2C %s",tr(online?"CONNECTED":"OFFLINE"));
+        label(120,102,info,1);
 #endif
-        snprintf(info,sizeof info,"LINK %02X  /  ADDRESS 0x%02X",unsigned(version),unsigned(address));
+        snprintf(info,sizeof info,language?"I2C %02X / 0x%02X":"LINK %02X  /  ADDRESS 0x%02X",unsigned(version),unsigned(address));
         label(120,120,info,1);
-        label(120,142,!online?"GPS --":state.flags&Fix?"GPS FIX":state.flags&Receiver?"NO FIX":"NO GPS");
-        label(120,166,!online?"LEVEL --":state.flags&LevelOK?"LEVEL OK":"NO LEVEL");
+        label(120,142,!online?"GPS --":state.flags&Fix?"GPS  FIX":state.flags&Receiver?"GPS  NO FIX":"NO GPS DATA");
+        snprintf(info,sizeof info,"%s %s",tr("LEVEL"),!online?"--":state.flags&LevelOK?"OK":tr("NO DATA"));
+        label(120,166,info);
     }
     keyLabel(backKey,"BACK",false,2);
 }
@@ -501,7 +567,8 @@ void drawMotor(bool eq) {
     for(int y=4;y<=236;++y)
         for(int x=4;x<=236;++x) pixels[y*240+x]=colors[region(x,y,eq)];
     auto caption=[&](Region area,int x,int y,const char *text,int size=2) {
-        label(x,y,text,size,(area==pressed || colors[area]==red)?0:red);
+        int limit=area==Center?48:area==TrackingKey?51:area>=ParkKey?52:160;
+        label(x,y,text,size,(area==pressed || colors[area]==red)?0:red,limit);
     };
     // Inset black keyline on the octagonal STOP target.
     for(int dy=-28;dy<=28;++dy)
@@ -534,7 +601,9 @@ void drawTime() {
     label(120,24,"LOCAL TIME",1);
     static const char *const months[]={"JAN","FEB","MAR","APR","MAY","JUN",
                                        "JUL","AUG","SEP","OCT","NOV","DEC"};
-    if(state.month>=1 && state.month<=12)
+    if(language && state.month>=1 && state.month<=12)
+        snprintf(text,sizeof text,"20%02u-%02u-%02u",state.year,state.month,state.day);
+    else if(state.month>=1 && state.month<=12)
         snprintf(text,sizeof text,"%02u %s 20%02u",state.day,months[state.month-1],state.year);
     else strcpy(text,"-- --- ----");
     label(120,46,text);
@@ -563,12 +632,12 @@ void drawTime() {
             if(minutes) snprintf(text,sizeof text,"%c%d:%02d",offset<0?'-':'+',abs(offset)/60,minutes);
             else snprintf(text,sizeof text,"%+d",offset/60);
             char line[32];
-            snprintf(line,sizeof line,"%s%sUTC Offset %s",named?tz.name:"",named?" ":"",text);
+            snprintf(line,sizeof line,language?"%s%sUTC %s":"%s%sUTC Offset %s",named?tz.name:"",named?" ":"",text);
             if(PanelFont::width(line,2)<=180) {
                 label(120,126,line);
             } else {
                 // Long zones and fractional offsets need a second line.
-                label(120,117,"UTC Offset");
+                label(120,117,language?"UTC":"UTC Offset");
                 snprintf(line,sizeof line,"%s%s%s",named?tz.name:"",named?" ":"",text);
                 label(120,136,line);
             }
@@ -585,27 +654,37 @@ void drawTime() {
 void drawGPS() {
     char text[32];
     bool fixed=state.flags&Fix;
-    label(120,25,fixed?"GPS  FIX":"GPS  NO FIX");
+    label(120,25,fixed?"GPS  FIX":"GPS  NO FIX",2,red,122);
     const uint8_t view=(seenPages&1) && (state.flags&Receiver) && millis()-viewAt<2000
         ? viewCount(values[0][0]) : 255;
-    char visible[16];
-    if(view==255) strcpy(visible,"-- IN VIEW");
-    else snprintf(visible,sizeof visible,"%u IN VIEW",unsigned(view));
-    if(state.satellites==255) strcpy(text,"-- USED");
-    else snprintf(text,sizeof text,"%u USED",unsigned(state.satellites));
-    int left=PanelFont::width(visible,2),right=PanelFont::width(text,2);
+    char visible[48];
+    char count[5]="--";
+    if(view!=255) snprintf(count,sizeof count,"%u",unsigned(view));
+    snprintf(visible,sizeof visible,"%s %s",count,tr("IN VIEW"));
+    strcpy(count,"--");
+    if(state.satellites!=255) snprintf(count,sizeof count,"%u",unsigned(state.satellites));
+    snprintf(text,sizeof text,"%s %s",count,tr("USED"));
+    int left=language?LanguageFont::width(visible,language,false):PanelFont::width(visible,2);
+    int right=language?LanguageFont::width(text,language,false):PanelFont::width(text,2);
     const int size=left+right<=165?2:1;
-    if(size==1) {left=strlen(visible)*6;right=strlen(text)*6;}
+    if(size==1) {
+        left=language?LanguageFont::width(visible,language,true):strlen(visible)*6;
+        right=language?LanguageFont::width(text,language,true):strlen(text)*6;
+    }
+    if(language && left+right>165) {
+        left=165*left/(left+right);
+        right=165-left;
+    }
     const int divider=120+(left-right)/2;
-    label(divider-6-left/2,51,visible,size);
+    label(divider-6-left/2,51,visible,size,red,left);
     screen.drawFastVLine(divider,43,16,edge);
-    label(divider+6+right/2,51,text,size);
+    label(divider+6+right/2,51,text,size,red,right);
     screen.drawFastHLine(47,70,147,edge);
     bool stored=panelSite.source==Site::MountSite;
     if(panelSite.source!=Site::Empty && !(fixed && stored)) {
         if(!fixed) {
             screen.fillRect(62,61,116,18,0);
-            label(120,70,stored?"MOUNT SITE":"LAST FIX");
+            label(120,70,stored?"MOUNT SITE":"LAST FIX",2,red,108);
         }
         label(120,90,"LATITUDE");
         snprintf(text,sizeof text,"%.*f %c",stored?2:5,fabs(panelSite.lat/100000.),panelSite.lat<0?'S':'N');
@@ -648,7 +727,7 @@ void draw() {
         if(!levelBusy()) keyLabel(levelAction,"ZERO LEVEL",false,2);
         else {
             screen.fillRect(65,193,110,19,0);
-            label(120,202,state.flags&Moving?"MOVING":"TRACKING");
+            label(120,202,state.flags&Moving?"MOVING":"TRACKING",2,red,108);
         }
     } else if(motorPage(page)) drawMotor(page==Equatorial);
     if(!motorPage(page))
@@ -810,7 +889,14 @@ void setup() {
     ledcAttachPin(3,0);
 #endif
     storageReady=storage.begin("oah-panel",false);
-    if(storageReady) prefs.load(storage.getUInt("options",prefs.pack()));
+    if(storageReady) {
+        prefs.load(storage.getUInt("options",prefs.pack()));
+        uint8_t saved=storage.getUChar("language",0);
+        if(PanelText::validLanguage(saved)) language=saved;
+    }
+#ifdef OAE_PHONE
+    Phone::setLanguage(language);
+#endif
     lastInput=millis();
     backlight(levels[prefs.brightness]);
     Pad::begin();
@@ -874,6 +960,11 @@ void loop() {
             phoneRequest=next;
             sequence=next.id;
             lastInput=now;
+        } else if(!down && command==Idle && next.mode==Phone::languageMode) {
+            bool ok=saveLanguage(next.latitude);
+            if(ok && menu==LanguageMenu) languagePage=language/4;
+            Phone::r.prefAck=next.id;
+            Phone::r.prefResult=ok?Done:Invalid;
         } else if(!down && command==Idle && next.mode>=64 && next.mode<=Phone::unitsMode) {
             PanelPrefs changed=prefs;
             const bool unitsOnly=next.mode==Phone::unitsMode;

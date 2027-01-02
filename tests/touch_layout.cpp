@@ -7,7 +7,7 @@
 int main() {
     using namespace Layout;
     assert(Count==6 && TimePage==0 && GpsPage==1 && Level==2 && Equatorial==3 && Adjustment==4 && Settings==5);
-    assert(menuKeys[1].contains(120,120));
+    assert(settingsRows[2].contains(120,120));
     assert(!motorPage(Settings) && motorPage(Equatorial) && motorPage(Adjustment));
     assert(arrow(14,120)==-1 && arrow(226,120)==1);
     assert(!strcmp(satUnit(0),"SATS") && !strcmp(satUnit(1),"SAT") && !strcmp(satUnit(12),"SATS"));
@@ -27,11 +27,12 @@ int main() {
                 }
                 assert(matches<=1);
             };
-            check({phoneMenuKeys[0],phoneMenuKeys[1],phoneMenuKeys[2],phoneMenuKeys[3]});
+            check({standaloneRows[0],standaloneRows[1],standaloneRows[2],standaloneRows[3]});
+            check({settingsRows[0],settingsRows[1],settingsRows[2],settingsRows[3],settingsRows[4]});
+            check({displayRows[0],displayRows[1],displayRows[2],displayRows[3],languagePrev,languageBack,languageNext});
             check({pairKey,backKey});
             check({localClock});
             check({syncKey});
-            check({menuKeys[0],menuKeys[1],menuKeys[2]});
             check({displayRows[0],displayRows[1],displayRows[2],displayRows[3],backKey});
             check({rateKey,trackingKey,radiusKey,unitsKey,backKey});
             check({radiusSteps[0],radiusSteps[1],radiusSteps[2],radiusSteps[3],unitKey,saveKey,cancelKey});

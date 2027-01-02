@@ -102,6 +102,9 @@ int main() {
     f.mode=71; f.id=1; status.ack=0; status.token=f.challenge;
     for(int flags=0;flags<256;flags++) {
         status.flags=flags;
+        f.mode=Phone::languageMode;
+        assert(Phone::action(f,status)==Idle);
+        f.mode=71;
         assert(Phone::action(f,status)==Idle);
     }
     f.mode=70; f.id=1; status.ack=0; status.flags=0; status.token=f.challenge;

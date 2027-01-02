@@ -11,12 +11,14 @@ struct Key {
 constexpr Key localClock{120,86,180,52},
     syncKey{120,198,132,38},
     levelAction{120,202,132,34};
-enum Menu { MainMenu, DisplayMenu, MountMenu, AboutMenu, BluetoothMenu, RadiusMenu };
-constexpr Key menuKeys[]={{120,70,158,42},{120,120,158,42},{120,170,158,42}};
+enum Menu { MainMenu, DisplayMenu, MountMenu, AboutMenu, BluetoothMenu, RadiusMenu, LanguageMenu };
 constexpr Key displayRows[]={{120,55,160,34},{120,93,172,34},
                              {120,131,172,34},{120,169,166,34}};
-constexpr Key phoneMenuKeys[]={{120,59,148,34},{120,99,164,34},
+constexpr Key standaloneRows[]={{120,59,148,34},{120,99,164,34},
                                {120,139,164,34},{120,179,148,34}};
+constexpr Key settingsRows[]={{120,49,142,30},{120,83,162,30},{120,117,168,30},
+                              {120,151,162,30},{120,185,142,30}};
+constexpr Key languagePrev{66,201,32,30}, languageNext{174,201,32,30}, languageBack{120,201,68,30};
 constexpr Key pairKey{120,150,160,40};
 constexpr Key rateKey=displayRows[0],trackingKey=displayRows[1],
               radiusKey=displayRows[2],unitsKey=displayRows[3];

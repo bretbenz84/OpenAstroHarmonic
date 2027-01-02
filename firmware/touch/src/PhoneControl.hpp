@@ -1,10 +1,11 @@
 #pragma once
 #include "../../esp32/src/TouchLink.hpp"
 #include "PanelPrefs.hpp"
+#include "PanelText.hpp"
 
 namespace Phone {
 using namespace TouchLink;
-constexpr uint8_t unitsMode=71, unitsCapability=0x80;
+constexpr uint8_t unitsMode=71, languageMode=72, unitsCapability=0x80;
 // Keep BLE opcodes separate from the I2C action enum. Only expose panel keys.
 inline uint8_t action(const PhoneData &f,const Status &s) {
     if(f.id==s.ack || s.token-f.challenge>24) return Idle;

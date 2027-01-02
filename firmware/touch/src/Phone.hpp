@@ -5,7 +5,15 @@
 
 namespace Phone {
 using namespace TouchLink;
-static NimBLECharacteristic *status;
+static NimBLECharacteristic *status, *languageValue;
+static bool connected();
+static uint8_t currentLanguage=0;
+static void setLanguage(uint8_t id) {
+    currentLanguage=id;
+    if(!languageValue) return;
+    languageValue->setValue(&currentLanguage,1);
+    if(connected()) languageValue->notify();
+}
 static NimBLEServer *server;
 static portMUX_TYPE lock=portMUX_INITIALIZER_UNLOCKED;
 static PhoneData queued={};
@@ -114,6 +122,10 @@ static void begin() {
     auto write=svc->createCharacteristic("94db7a02-eb23-440c-a312-32af1aca3600",
         NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC | NIMBLE_PROPERTY::WRITE_AUTHEN,20);
     write->setCallbacks(new Writer());
+    languageValue=svc->createCharacteristic("94db7a03-eb23-440c-a312-32af1aca3600",
+        NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC | NIMBLE_PROPERTY::READ_AUTHEN |
+        NIMBLE_PROPERTY::NOTIFY,1);
+    languageValue->setValue(&currentLanguage,1);
     svc->start();
     auto adv=NimBLEDevice::getAdvertising();
     // The 128-bit service plus flags and the full name exceed 31 bytes.

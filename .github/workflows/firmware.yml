@@ -20,6 +20,7 @@ jobs:
       - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_layout.cpp -o /tmp/layout && /tmp/layout
       - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_prefs.cpp -o /tmp/prefs && /tmp/prefs
       - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_font.cpp -o /tmp/font-test && /tmp/font-test
+      - run: g++ -std=c++11 -Wall -Wextra -Werror tests/touch_languages.cpp -o /tmp/language-test && /tmp/language-test
       - run: g++ -std=c++11 -Wall -Wextra -Werror -DOAE_TOUCH_LEFT -Ifirmware/esp32/src tests/touch_demo.cpp -o /tmp/left-test && /tmp/left-test
       - run: g++ -std=c++11 -Wall -Wextra -Werror firmware/tests/level_bus.cpp -o /tmp/bus-test && /tmp/bus-test
   build:

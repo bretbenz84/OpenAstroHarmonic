@@ -119,6 +119,16 @@ Settings are stored on the touchscreen in ESP32 nonvolatile storage. Changes app
 | Mount | Tripod radius | Inches or millimeters | 19 in |
 | Mount | Units | Metric or Imperial | Imperial |
 
+### Screen language
+
+On Bluetooth panel 1.4.0 or standalone panel 1.2.0, open **Settings → Language** (globe). Tap the arrows to see more choices. Tap a language to apply and save it. The language names always use their own scripts. English is the default. This setting survives restarts and phone connections.
+
+With the Bluetooth build, Open AstroWedgePA Control 0.4.2 or newer also offers **Settings → Display → Screen language**. The phone reads the saved choice on connection. Changing it on either device updates the other. The iPhone app keeps its own language. Update only the screen using the matching orientation and existing update method. No motion controller update is required.
+
+The font data in `src/LanguageGlyphs.hpp` is a subset of [Noto Sans CJK Medium](https://github.com/notofonts/noto-cjk/blob/main/Sans/OTC/NotoSansCJK-Medium.ttc) under the [SIL Open Font License](LICENSE-Noto.txt). After editing `src/PanelText.hpp`, run `python3 firmware/tools/build_language_font.py /path/to/NotoSansCJK-Medium.ttc` from the repo root with Pillow installed. The generator checks the source file digest. Normal builds use the checked-in glyphs.
+
+### Measurement units
+
 Tap **Settings → Mount → Units** to switch the radius and leveling corrections between millimeters and inches. The screen saves the choice without changing the physical radius. On Bluetooth panel 1.3.4 or later, OpenAstro Control 0.3.16 or later matches these units to the iPhone once per connection. A manual change lasts until the next phone connection. Standalone screens retain the manual choice.
 
 Measure horizontally from the tripod center to one foot. In **Settings → Mount → Tripod radius**, use the large or small steps to adjust the value. TO MM and TO IN convert the same length. SAVE stores the radius and unit on the screen. CANCEL discards edits. Only the displayed leg correction changes. Motor calibration, tilt angles and tracking are unaffected. Existing settings upgrade with a 19-inch default.
@@ -177,6 +187,8 @@ BLE v2 uses the same service with an extended report. Use app 0.3.1 or newer and
 When the top six bits of the 32-bit options word at status offset 48 are 0x15, bits 10–25 contain a 16-bit radius field. Bits 0–14 of that field encode 1–32767 tenths of a millimeter. Bit 15 selects millimeters when set, inches otherwise. The six existing settings retain bits 0–9 of the options word. For a write, use preference mode 70 with this field little-endian at bytes 6–7 and zero all remaining payload bytes. Check the preference acknowledgement and result at 61–62 and read back the setting. This stays on the screen and requires no mount update.
 
 Bit 7 of status byte 23 advertises unit-only writes. The lower four bits still indicate received telemetry pages. When supported, preference mode 71 takes 0 (Imperial) or 1 (Metric) at byte 6 with remaining payload bytes zero. It changes only the unit flag, preserves the stored radius and leaves the backlight and tracking state alone. Use the same preference acknowledgement as mode 70. Skip automatic writes if the flag already matches or the capability is absent.
+
+Bluetooth panel 1.4.0 adds an optional authenticated read/notify characteristic `94db7a03-eb23-440c-a312-32af1aca3600`. Read and subscribe after pairing. Its single byte is the language ID. In order from 0 to 13 these are English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian, Turkish, Japanese, Simplified Chinese, Traditional Chinese and Korean. Ignore unknown IDs. Only when this characteristic is available, use preference mode 72 on the existing write characteristic with the chosen ID at byte 6 and zero bytes 7–19. Use a fresh challenge and check bytes 61–62 as for mode 70. Read back the saved ID after acknowledgement. Send only on explicit user selection. The status packet stays unchanged.
 
 ## Bluetooth Park for app developers
 
