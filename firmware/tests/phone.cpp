@@ -88,7 +88,14 @@ int main() {
         assert(Phone::change(prefs,64+i,0));
         assert(!Phone::change(prefs,64+i,4));
     }
-    assert(prefs.pack()==0x4f410400);
+    assert((prefs.pack()&1023)==0);
+    assert(Phone::change(prefs,70,0x92da)); // 482.6 mm
+    assert(prefs.pack()==0x564b6800U && prefs.metric && prefs.radius==4826);
+    assert(Phone::change(prefs,67,1) && prefs.radiusWord()==0x92da);
+    for(int n:{-1,0,32768,65536}) assert(!Phone::change(prefs,70,n));
+    assert(!Phone::change(prefs,71,1));
+    f.mode=70; f.id=1; status.ack=0; status.flags=0; status.token=f.challenge;
+    assert(Phone::action(f,status)==Idle);
     f.mode=Halt+10;
     assert(!f.allowed(f.challenge,0));
 }

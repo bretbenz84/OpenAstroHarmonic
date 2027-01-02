@@ -33,7 +33,8 @@ int main() {
             check({syncKey});
             check({menuKeys[0],menuKeys[1],menuKeys[2]});
             check({displayRows[0],displayRows[1],displayRows[2],displayRows[3],backKey});
-            check({rateKey,trackingKey,backKey});
+            check({rateKey,trackingKey,radiusKey,backKey});
+            check({radiusSteps[0],radiusSteps[1],radiusSteps[2],radiusSteps[3],unitKey,saveKey,cancelKey});
             check({levelAction});
             int outward=x<120?120-x:x-120;
             if(arrowPixel(outward,y-120)) {

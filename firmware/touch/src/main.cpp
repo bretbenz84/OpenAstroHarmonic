@@ -279,9 +279,8 @@ void drawLevel() {
     if(heldLeg>=0) {
         snprintf(text,sizeof(text),"%s %c",cue.correction>0?"RAISE":"LOWER","NWE"[heldLeg]);
         label(120,line,text);
-        int amount=liftHundredths(cue.correction);
         if(mag>500) strcpy(text,"COARSE");
-        else snprintf(text,sizeof(text),"%d.%02d in",amount/100,amount%100);
+        else snprintf(text,sizeof(text),prefs.metric?"%.1f mm":"%.2f in",prefs.lift(cue.correction));
         label(120,line+21,text,PanelFont::Coordinate);
         int bar=min(26,int(26.f*sqrtf(fabsf(float(cue.correction))/450000.f)));
         screen.fillRect(94,line+33,52,4,grid);
@@ -308,6 +307,7 @@ void keyLabel(Key k,const char *text,bool active=false,int size=1) {
     label(k.x,k.y,text,size,(pressed||active)?0:red);
 }
 Menu menu=MainMenu;
+PanelPrefs radiusDraft;
 void savePrefs(uint32_t now) {
     if(!storageReady || storage.putUInt("options",prefs.pack())!=sizeof(uint32_t))
         message("NOT SAVED",now);
@@ -323,6 +323,19 @@ void settingsTap(uint32_t now) {
 #else
         for(int i=0;i<3;++i) if(hit(menuKeys[i])) menu=Menu(i+1);
 #endif
+    } else if(menu==RadiusMenu) {
+        const int steps[]={-10,10,-1,1};
+        for(int i=0;i<4;++i) if(hit(radiusSteps[i])) {
+            radiusDraft.stepRadius(steps[i]);
+            return;
+        }
+        if(hit(unitKey)) radiusDraft.metric=!radiusDraft.metric;
+        else if(hit(cancelKey)) menu=MountMenu;
+        else if(hit(saveKey)) {
+            prefs.setRadius(radiusDraft.radiusWord());
+            savePrefs(now);
+            menu=MountMenu;
+        }
     } else if(hit(backKey)) menu=MainMenu;
     else {
         if(menu==DisplayMenu) {
@@ -334,6 +347,13 @@ void settingsTap(uint32_t now) {
             else if(hit(displayRows[3])) prefs.twelveHour=!prefs.twelveHour;
             else return;
         } else if(menu==MountMenu) {
+            if(hit(radiusKey)) {
+                radiusDraft=prefs;
+                menu=RadiusMenu;
+                showPress=false;
+                dirty=true;
+                return;
+            }
             if(hit(rateKey)) prefs.rate=(prefs.rate+1)%3;
             else if(hit(trackingKey)) prefs.trackingSleep=!prefs.trackingSleep;
             else return;
@@ -394,17 +414,32 @@ void drawSettings() {
         if(online && !paired) keyLabel(pairKey,pairing?"CANCEL":"PAIR PHONE",false,2);
         else label(120,150,paired?"SECURE LINK":"CHECK MOUNT",1);
 #endif
+    } else if(menu==RadiusMenu) {
+        char distance[20];
+        snprintf(distance,sizeof distance,radiusDraft.metric?"%.1f mm":"%.2f in",radiusDraft.length());
+        label(120,28,"TRIPOD RADIUS");
+        label(120,55,distance,2);
+        const char *inches[]={"-1","+1","-0.1","+0.1"};
+        const char *mm[]={"-10","+10","-1","+1"};
+        for(int i=0;i<4;++i) keyLabel(radiusSteps[i],radiusDraft.metric?mm[i]:inches[i],false,2);
+        keyLabel(unitKey,radiusDraft.metric?"TO IN":"TO MM");
+        keyLabel(saveKey,"SAVE",true);
+        keyLabel(cancelKey,"CANCEL");
+        return;
     } else if(menu==MountMenu) {
         static const char *const speedNames[]={"SLOW","MEDIUM","FAST"};
         label(120,31,"MOUNT");
+        char distance[20];
+        snprintf(distance,sizeof distance,prefs.metric?"%.1f mm":"%.2f in",prefs.length());
+        option(radiusKey,"TRIPOD RADIUS",distance);
         option(rateKey,"JOG SPEED",speedNames[prefs.rate]);
         option(trackingKey,"SLEEP WHILE TRACKING",prefs.trackingSleep?"30 SEC":"OFF");
     } else {
         label(120,28,"ABOUT");
 #ifdef OAE_PHONE
-        label(120,55,"PANEL 1.3.2");
+        label(120,55,"PANEL 1.3.3");
 #else
-        label(120,55,"PANEL 1.1.0");
+        label(120,55,"PANEL 1.1.1");
 #endif
         char info[28];
 #ifdef OAE_TOUCH_DEMO
@@ -837,12 +872,13 @@ void loop() {
             phoneRequest=next;
             sequence=next.id;
             lastInput=now;
-        } else if(!down && command==Idle && next.mode>=64 && next.mode<=69) {
+        } else if(!down && command==Idle && next.mode>=64 && next.mode<=70) {
             PanelPrefs changed=prefs;
             bool ok=Phone::change(changed,next.mode,next.latitude) && storageReady &&
                 storage.putUInt("options",changed.pack())==sizeof(uint32_t);
             if(ok) {
                 prefs=changed;
+                if(next.mode==70 && menu==RadiusMenu) menu=MountMenu;
                 lastInput=now;
                 powerState=PanelPrefs::Awake;
                 backlight(levels[prefs.brightness]);

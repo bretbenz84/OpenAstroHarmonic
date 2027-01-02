@@ -31,10 +31,32 @@ int main() {
         uint32_t word=0x4f410400u|mask;
         if(loaded.load(word)) {
             ++valid;
-            assert(loaded.pack()==word);
+            assert((loaded.pack()&1023)==mask);
+            assert(loaded.radius==4826 && !loaded.metric);
+            PanelPrefs restored;
+            assert(restored.load(loaded.pack()) && restored.pack()==loaded.pack());
             assert(loaded.brightness<3 && loaded.rate<3 && loaded.sleep<3 && loaded.dim<4);
         }
     }
     assert(valid==3*3*3*4*2*2);
+    PanelPrefs tripod;
+    assert(tripod.length()==19 && tripod.lift(-150000)>0.497f && tripod.lift(150000)<0.498f);
+    tripod.stepRadius(10);
+    assert(tripod.length()==20);
+    tripod.stepRadius(-10);
+    for(int i=0;i<10;i++) tripod.stepRadius(1);
+    assert(tripod.length()==20);
+    tripod.stepRadius(-10);
+    tripod.metric=true;
+    assert(tripod.lift(150000)>12.63f && tripod.lift(-150000)<12.64f);
+    tripod.stepRadius(1);
+    assert(tripod.radius==4836);
+    tripod.stepRadius(-1);
+    assert(loaded.load(tripod.pack()) && loaded.radius==4826 && loaded.metric);
+    for(int word=0;word<=65535;word++) {
+        bool ok=tripod.setRadius(word);
+        assert(ok==((word&32767)!=0));
+        if(ok) assert(loaded.load(tripod.pack()) && loaded.radiusWord()==word);
+    }
     puts("Panel preference and timer tests passed");
 }

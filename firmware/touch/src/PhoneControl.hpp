@@ -37,6 +37,7 @@ struct ParkReport {
     }
 };
 inline bool change(PanelPrefs &p,uint8_t mode,int32_t value) {
+    if(mode==70) return p.setRadius(value);
     if(mode<64 || mode>69 || value<0) return false;
     const uint8_t count[]={3,4,3,3,2,2};
     int index=mode-64;
