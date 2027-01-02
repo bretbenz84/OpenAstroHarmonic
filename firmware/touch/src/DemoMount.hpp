@@ -16,6 +16,7 @@ struct Mount {
     bool returning=false, autoTilt=true;
 
     Mount() {
+        home[0]=axis[0]; home[1]=axis[1];
         s.tag=version;
         s.offset=-8;
         s.flags=LevelOK|Receiver;
@@ -58,8 +59,7 @@ struct Mount {
         } else if(r.action==Mark) {
             home[0]=axis[0]; home[1]=axis[1];
             s.flags|=Referenced;
-        } else if((r.action==ReturnHome || r.action==ParkMount) && !(s.flags&Referenced)) return NeedHome;
-        else if(r.action==TrackOn) s.flags|=Tracking;
+        } else if(r.action==TrackOn) s.flags|=Tracking;
         else if(r.action==ReturnHome || r.action==ParkMount) {
             if(r.action==ParkMount) s.flags&=~Tracking;
             from[0]=axis[0]; from[1]=axis[1];

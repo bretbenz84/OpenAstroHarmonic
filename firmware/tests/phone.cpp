@@ -47,11 +47,11 @@ int main() {
         for(int mode=0;mode<256;++mode) {
             f.mode=mode;
             auto op=Phone::action(f,status);
-            assert((op==ParkMount)==(mode==36 && (flags&Referenced) && !(flags&(Moving|Remote))));
+            assert((op==ParkMount)==(mode==36 && !(flags&(Moving|Remote))));
             if(mode==32+Halt) assert(op==Halt);
             else if(flags&(Moving|Remote)) assert(op==Idle);
             else if(flags&Tracking) assert(op==Idle || op==TrackOff || op==ParkMount);
-            else if(op==ReturnHome) assert(flags&Referenced);
+            else if(mode==35) assert(op==ReturnHome);
             else if(op==PhoneSync) assert(!(flags&Referenced));
         }
     }

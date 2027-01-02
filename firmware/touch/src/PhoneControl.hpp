@@ -11,11 +11,11 @@ inline uint8_t action(const PhoneData &f,const Status &s) {
     if(f.mode==32+Halt) return Halt;
     if(s.flags&(Moving|Remote)) return Idle;
     if(f.mode==32+TrackOff) return (s.flags&Tracking)?TrackOff:Idle;
-    if(f.mode==32+ParkMount) return (s.flags&Referenced)?ParkMount:Idle;
+    if(f.mode==32+ParkMount) return ParkMount;
     if(s.flags&Tracking) return Idle;
     switch(f.mode) {
         case 32+Mark: return Mark;
-        case 32+ReturnHome: return (s.flags&Referenced)?ReturnHome:Idle;
+        case 32+ReturnHome: return ReturnHome;
         case 32+TrackOn: return TrackOn;
         case 32+SyncGPS: return (s.flags&Fix) && !(s.flags&Referenced)?SyncGPS:Idle;
         case 32+Calibrate: return (s.flags&LevelOK)?Calibrate:Idle;

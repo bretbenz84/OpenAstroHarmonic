@@ -154,7 +154,7 @@ int main() {
     memcpy(reported,&statusPacket.a,4);
     memcpy(reported+4,&statusPacket.b,4);
     assert(!strcmp(reported,&VERSION[1]));
-    assert(statusPacket.result==NeedHome && !mount.homes);
+    assert(statusPacket.result==Done && mount.homes==1 && !mount.marks);
     send(Idle); send(SyncGPS);
     assert(statusPacket.result==NeedFix);
     gps.time.fresh=gps.location.fresh=gps.date.fresh=true;
@@ -176,12 +176,12 @@ int main() {
     assert(statusPacket.result==Done && mount.tracking && !Panel::referenced);
     send(Idle); send(TrackOff);
     assert(statusPacket.result==Done && !mount.tracking && !Panel::referenced);
-    send(Idle); send(ParkMount); assert(statusPacket.result==NeedHome && !mount.parks);
-    send(Idle); send(ReturnHome); assert(statusPacket.result==NeedHome && !mount.homes);
+    send(Idle); send(ParkMount); assert(statusPacket.result==Done && mount.parks==1 && !mount.marks);
+    send(Idle); send(ReturnHome); assert(statusPacket.result==Done && mount.homes==2 && !mount.marks);
     send(Idle); send(Mark); send(Mark);
     assert(mount.marks==1 && (statusPacket.flags&Referenced));
     send(Idle); send(ReturnHome); send(Idle); send(ParkMount);
-    assert(mount.homes==1 && mount.parks==1);
+    assert(mount.homes==3 && mount.parks==2);
     send(Idle); send(TrackOn); send(Idle); send(RaPlus);
     assert(statusPacket.result==StopTracking && !mount.jogs);
     send(Idle); send(TrackOff);
@@ -271,8 +271,14 @@ int main() {
     assert(Panel::execute(park,false)==Busy); // desktop lock
     Panel::desktopControl=false;
     Panel::referenced=false;
-    assert(Panel::execute(park,false)==NeedHome);
-    Panel::referenced=true;
+    Request home=park;
+    home.action=ReturnHome; home.phone.mode=35;
+    assert(Panel::execute(home,false)==StopTracking);
+    mount.tracking=false;
+    const int homes=mount.homes, marks=mount.marks;
+    assert(Panel::execute(home,false)==Done && mount.homes==homes+1);
+    assert(!Panel::referenced && mount.marks==marks);
+    mount.tracking=true;
     mount.moving=true;
     assert(Panel::execute(park,false)==Busy);
     mount.moving=false;

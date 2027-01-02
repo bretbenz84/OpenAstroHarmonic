@@ -43,8 +43,12 @@ int main() {
     assert(s.result==Done && (s.flags&Tracking) && !(s.flags&Referenced));
     step(Idle); step(TrackOff);
     assert(s.result==Done && !(s.flags&(Tracking|Referenced)));
-    step(Idle); step(ParkMount); assert(s.result==NeedHome);
-    step(Idle); step(ReturnHome); assert(s.result==NeedHome);
+    const int initial=demo.axis[0];
+    step(Idle); step(RaPlus); assert(demo.axis[0]!=initial);
+    step(Idle); step(ParkMount); assert(s.result==Done);
+    step(Idle,2300); assert(demo.axis[0]==initial && !(s.flags&Referenced));
+    step(Idle); step(ReturnHome); assert(s.result==Done);
+    step(Idle,2300);
     step(Idle); step(Mark); assert(s.flags&Referenced);
     for(int i=0;i<8;++i) {
         int before=demo.axis[i/2];

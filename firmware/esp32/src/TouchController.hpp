@@ -144,8 +144,9 @@ static uint8_t execute(const Request &r,bool repeat,bool automatic=false) {
     } else if(r.action==Mark) {
         mount.setHome(false);
         referenced=true;
-    } else if((r.action==ReturnHome || r.action==ParkMount) && !referenced) return NeedHome;
-    else if(r.action==ReturnHome) mount.panelHome();
+    // Use the native axis zero just like desktop Home and Park. Referenced
+    // records an explicit Mark for sync protection, not a motion prerequisite.
+    } else if(r.action==ReturnHome) mount.panelHome();
     else if(r.action==ParkMount) mount.park();
     else if(r.action==TrackOn) mount.startSlewing(TRACKING);
     else return Invalid;
